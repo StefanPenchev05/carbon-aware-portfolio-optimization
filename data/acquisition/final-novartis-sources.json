@@ -1,0 +1,40 @@
+{
+  "source_name": "Novartis Integrated Report 2024 private pilot v1",
+  "reference": "https://www.novartis.com/sites/novartis_com/files/novartis-integrated-report-2024.pdf",
+  "retrieved_at": "2026-11-30T16:20:47.073664+00:00",
+  "license_reference": "https://www.novartis.com/terms-use#3-use-of-information",
+  "synthetic": false,
+  "coverage": {
+    "companies": 1,
+    "price_rows": 0,
+    "membership_rows": 0,
+    "disclosure_rows": 6,
+    "company_years": 3,
+    "years": [
+      2022,
+      2023,
+      2024
+    ],
+    "scope2_bases": [
+      "market-based",
+      "location-based"
+    ]
+  },
+  "manifest_sha256": "06ca84fc4950bc38362364cc54b2131167929555f2006be9dede4be7bf8cac14",
+  "file_hashes": {
+    "companies.csv": "5a06a7441282fbec3f255a40a29068a8f9bf4003ffdd6f3d1f23dcdff8eef95c",
+    "emissions.csv": "8d4b2bf19852fdb3334492e43cf2a1645a31fdb04abfe28c96de2347fed404e1"
+  },
+  "raw_file_hashes": {
+    "sources/publication.html": "9fe44d0daa4b710fb54a8c266710389d2382eadb123e11dd21a52b6d9bedcfd0",
+    "sources/terms.html": "c4988e40afa01c785e77946923545e107599e05217069c24da9ec296710a5078",
+    "sources/integrated-report-2024.pdf": "7898ce336a3073f92d44a3ca36d9e1deefb6fcd0647ae4605e167aaa85e73285",
+    "sources/reporting-criteria-2024.pdf": "beb8949ad764199c13bb48375c07c1bccd14f6645a4371b80244d7c59f0baeff",
+    "extraction-reviewed.json": "36c66506ef3309d08fae6685099c4d37da49f1a7e4f48313229a1cf9fb5d7746"
+  },
+  "status": "PRIVATE_LOCAL_NONCOMMERCIAL_PILOT",
+  "redistribution_authorized": false,
+  "publication_date": "2025-01-31",
+  "historical_membership_verified": false,
+  "notes": "No numeric disclosure values redistributed. 2024 Scope1/2 estimated; Scope3 estimated throughout. Source pp3,28,61 visually reviewed; data/private contains review evidence."
+}
