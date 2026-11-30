@@ -1,0 +1,23 @@
+{
+  "experiment_id": "real-readiness-v1",
+  "data_mode": "real",
+  "dataset_version": "local-verified-corporate-pilots-2026-11-30",
+  "analysis": {
+    "start_year": 2022,
+    "end_year": 2025,
+    "mode": "panel"
+  },
+  "portfolio": {
+    "data_mode": "real"
+  },
+  "evaluation": {
+    "data_mode": "real"
+  },
+  "source_manifests": [
+    "data/private/novartis_pilot_v1/manifest.json"
+  ],
+  "access_blockers": [
+    "BLOCKED_BY_LICENSE",
+    "BLOCKED_BY_ACCESS"
+  ]
+}

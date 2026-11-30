@@ -51,6 +51,30 @@ class MembershipEvent(BaseModel):
     effective: date
     published: date
     active: bool
+    evidence: str | None = None
+
+
+class ClassificationEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    company_id: int = Field(gt=0)
+    effective: date
+    published: date
+    sector: Literal["Energy", "Industrials", "Pharmaceuticals"]
+    evidence: str = Field(min_length=8)
+
+
+class SecurityEvent(BaseModel):
+    """Evidence only: never automatically splice prices or relabel a share class."""
+
+    model_config = ConfigDict(extra="forbid")
+    company_id: int = Field(gt=0)
+    effective: date
+    published: date
+    kind: Literal["identifier-change", "name-change", "corporate-action"]
+    previous: str = Field(min_length=1)
+    current: str = Field(min_length=1)
+    evidence: str = Field(min_length=8)
+    price_continuity_verified: bool = False
 
 
 class HistoricalReview(PortfolioReview):
@@ -69,6 +93,8 @@ class HistoryReviewFile(BaseModel):
     membership_history_verified: bool = False
     historical_classification_verified: bool = False
     membership_events: list[MembershipEvent]
+    classification_events: list[ClassificationEvent] = Field(default_factory=list)
+    security_events: list[SecurityEvent] = Field(default_factory=list)
     reviews: dict[str, list[HistoricalReview]]
 
 

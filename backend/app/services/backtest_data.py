@@ -47,12 +47,37 @@ def membership(data, cid, decision):
 
 def at_decision(data, config, window):
     decision = window["decision_date"]
-    companies = [
-        c
-        for c in data["companies"]
-        if (not config.company_ids or c["id"] in config.company_ids)
-        and (not config.sectors or c["sector"] in config.sectors)
-    ]
+    companies = []
+    for original in data["companies"]:
+        c = dict(original)
+        if config.company_ids and c["id"] not in config.company_ids:
+            continue
+        history = [e for e in data.get("classification_events", []) if e["company_id"] == c["id"]]
+        if history:
+            known = [e for e in history if day(e["published"]) < decision and day(e["effective"]) <= decision]
+            known.sort(key=lambda e: (day(e["effective"]), day(e["published"])))
+            if not known:
+                raise PortfolioError(
+                    "No prior classification event; current sector cannot be backdated", "insufficient"
+                )
+            if len(known) > 1 and (known[-1]["effective"], known[-1]["published"]) == (
+                known[-2]["effective"],
+                known[-2]["published"],
+            ):
+                raise PortfolioError("Ambiguous historical classification events", "insufficient")
+            c["sector"] = known[-1]["sector"]
+        if not config.sectors or c["sector"] in config.sectors:
+            companies.append(c)
+    for event in data.get("security_events", []):
+        if (
+            event["company_id"] in {c["id"] for c in companies}
+            and day(event["published"]) < decision
+            and day(event["effective"]) <= decision
+            and not event.get("price_continuity_verified")
+        ):
+            raise PortfolioError(
+                "Unreviewed security/corporate-action transition; no automatic price splice", "insufficient"
+            )
     exclusions = {}
     chosen = {}
     eligible = []
@@ -113,7 +138,7 @@ def at_decision(data, config, window):
             "insufficient",
         )
     pc = portfolio_config(config, window, eligible)
-    selected = {**data, "reviews": chosen}
+    selected = {**data, "companies": companies, "reviews": chosen}
     prepared, ready = prepare(selected, pc)
     if prepared is None:
         raise PortfolioError(f"{decision}: {'; '.join(ready['blockers'])}", ready["status"])
