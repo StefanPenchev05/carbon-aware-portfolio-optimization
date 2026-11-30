@@ -79,7 +79,7 @@ def write_json(path, value):
 
 def write_csv(path, rows, fields):
     with path.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         writer.writerows(encoded(rows))
 
@@ -499,6 +499,8 @@ def figures(output, results, quality, mode):
         ax.set_title(f"{label}: {title}")
         draw(ax)
         fig.savefig(output / f"{name}.svg", metadata={"Date": None})
+        path = output / f"{name}.svg"
+        path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
         plt.close(fig)
 
     if quality:
