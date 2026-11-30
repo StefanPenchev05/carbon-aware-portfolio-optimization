@@ -192,3 +192,12 @@ Costs, short-borrow availability/fees, recalls, collateral segregation, margin c
 **154 backend tests and 12 frontend tests passed**, including all prior suites. Strict TypeScript/production build, Ruff lint/format, Prettier and Git whitespace checks passed. Live Docker/API verification passed the default 24-period/521-return comparison, expanding/quarterly 8-period protocol, explicit null risk-free/Sharpe handling, short-window annualization suppression and the API’s 252-session annualization floor. The existing portfolio, Explorer/FX smoke checks and private Siemens manifest verifier passed unchanged.
 
 Chromium confirmed the disabled real action and specific PIT/data blockers, switching to explicitly synthetic history, functional API-driven evaluation, all result sections, reference currency and training/holding labels. Desktop and mobile result layouts were inspected; mobile page width remains within its viewport. No raw/private dataset or observation schema changed. Nonblocking warnings remain the Starlette/httpx TestClient deprecation and Vite’s main-chunk warning (about 699 kB).
+
+
+## Final evidence and export extensions
+
+The optional historical review accepts `classification_events` with company_id, publication/effective dates, sector and evidence. Classification is resolved before the decision's sector filter; a later label is never backdated. If a company has an event stream but no earlier eligible classification, evaluation is insufficient. Duplicate effective/publication events are rejected as ambiguous.
+
+`security_events` preserve identifier changes, name changes and corporate actions with previous/current labels, dates, evidence and explicit price_continuity_verified (default false). A known effective unresolved transition blocks construction; no prices are automatically spliced, identifiers rewritten or adjustments invented. This extends the existing analyst review contract without changing immutable company master records. Real users must review transition evidence; a boolean supplied without truth does not certify a dataset.
+
+The configured runner exports complete API-equivalent histories, equity, metrics, target carbon/concentration/turnover and security weights. See ../research/README.md. Genuine evaluation remains blocked after the second disclosure-only issuer pilot; only artificial evaluation is executed successfully.

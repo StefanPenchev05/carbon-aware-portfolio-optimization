@@ -2,9 +2,11 @@
 
 University of Luxembourg · Bachelor Semester Project · Winter 2026/2027
 
+Preparing a presentation? See the [presentation README](PRESENTATION_README.md) for the project explanation, slide outline, demo walkthrough, results and questions to prepare for.
+
 This research platform will investigate relationships between corporate emissions and financial performance across Energy, Industrials and Pharmaceuticals in a selected STOXX Europe 600 universe. Research questions include whether these relationships differ by sector and how a carbon penalty changes a Long-Short portfolio's risk, return and exposure.
 
-Milestone 1 provides a Company Explorer, provenance-aware CSV ingestion, data coverage API and PostgreSQL foundation. Tasks 04–05 add exploratory analysis and fixed-sleeve portfolio optimization. Task 06 adds walk-forward evaluation with synthetic validation; genuine corporate evaluation remains data-blocked. Company/price/emissions samples remain **synthetic**, not actual constituents or historical disclosures. Task 02 adds real ECB FX reference data and research-quality import/preparation infrastructure. Task 03 adds a private Siemens pilot: one real company, seven sparse unadjusted Xetra closes and two Scope 1/2 reporting years; full daily return history remains unavailable. This is academic software, not investment advice.
+Milestone 1 provides a Company Explorer, provenance-aware CSV ingestion, data coverage API and PostgreSQL foundation. Tasks 04–05 add exploratory analysis and fixed-sleeve portfolio optimization. Task 06 adds walk-forward evaluation with synthetic validation; genuine corporate evaluation remains data-blocked. Company/price/emissions samples remain **synthetic**, not actual constituents or historical disclosures. Task 02 adds real ECB FX reference data and research-quality import/preparation infrastructure. Task 03 adds a private Siemens pilot: one real company, seven sparse unadjusted Xetra closes and two Scope 1/2 reporting years; full daily return history remains unavailable. The final completion pass adds a second private issuer pilot (Novartis: three reporting years, six separate Scope 2-basis records), a configured research runner, exports and a report draft. Current genuine totals are two companies, seven sparse unadjusted prices and eight disclosure rows; zero eligible daily return/emissions pairs remain. This is academic software, not investment advice.
 
 ## Architecture and files
 
@@ -145,3 +147,37 @@ New endpoints: GET `/api/portfolio/readiness`; POST `/api/portfolio/optimize`, `
 Open **Evaluation** for rolling/expanding walk-forward comparisons and carbon-penalty sensitivity. The existing optimizer is reused at each rebalance with past-only training, dated universe/disclosure eligibility, and the same inputs/constraints for all penalties. Subsequent signed-equity P&L uses explicitly documented zero-cost cash/notional accounting and drifting weights; it is separate from in-sample estimates. Every synthetic result is labelled, and current real Siemens evaluation remains unavailable.
 
 GET `/api/backtest/readiness`; POST `/api/backtest/run`, `/api/backtest/compare`. See [historical evaluation methodology](docs/historical-evaluation.md) for timing, accounting, metrics, real-data blockers, optional `BACKTEST_REVIEW_FILE` evidence and reproduction. After rebuilding the backend, run `python3 scripts/smoke_backtest.py`. No new corporate acquisition or observation migration was needed.
+
+
+## Final research workflow and academic deliverables
+
+Current status and evidence: [final audit](docs/final-completion-audit.md), [data acquisition](docs/final-data-acquisition.md), [validation](docs/final-validation.md), and [research status](docs/final-research-status.md). The engineering prototype is implemented; genuine empirical objectives remain data-blocked. The report is a draft, not a submission-ready empirical study.
+
+- [Research report draft](reports/final-report.md) and [PDF](reports/final-report.pdf)
+- [Presentation outline](reports/presentation-outline.md) and [demo script](reports/demo-script.md)
+- [Reproducible runner and output conventions](research/README.md)
+- [Executed artificial reference outputs](research/outputs/synthetic/reference-2026-11-30/README.md)
+
+From the repository root with an activated Python 3.12 virtual environment:
+
+```sh
+python -m pip install -c backend/research-requirements.lock -e './backend[test,research]'
+python scripts/run_research.py --config research/configs/synthetic.json --output research/outputs/synthetic/my-run
+python -m pytest -q backend/tests
+python -m ruff check --config backend/pyproject.toml backend/app
+python scripts/build_report_pdf.py
+```
+
+The synthetic runner executes annual correlation demonstration, fitted portfolio comparison/sensitivity and subsequent walk-forward comparison, exporting JSON/CSV/SVG plus a run manifest. It needs no private files or PostgreSQL connection. All artificial outputs remain visibly labeled. The status/exit conventions distinguish a recorded insufficient run from failed execution; inspect manifest.steps.
+
+For real runs, configure a local DATABASE_URL without committing credentials and import permitted source bundles using [the existing workflow](docs/manual-data-import.md). Then run:
+
+```sh
+python scripts/run_research.py --config research/configs/real.json
+```
+
+This supplied configuration requires the private Novartis bundle. Adapt source-manifest paths to the exact lawfully acquired local dataset. Genuine outputs are restricted to ignored data/private/research-runs/. Existing review-file conventions remain mandatory; observations or counts do not generate automatic approvals. The current run reports INSUFFICIENT_DATA for genuine statistics, portfolio comparisons and evaluation.
+
+To replay the new local Novartis pilot, import only companies.csv and emissions.csv with its manifest as described in docs/final-data-acquisition.md. It adds no prices or historical membership. The older Siemens bundle and ECB observations are preserved.
+
+Dependency audits: `npm audit` in frontend; `python -m pip_audit --disable-pip --no-deps -r backend/research-requirements.lock` after installing pip-audit separately. Static/frontend verification remains `npm test`, `npm run build`, and `npm run format:check`. Pytest now requires >=9.0.3 following the final dependency audit; use the updated constraints rather than the earlier test environment.
