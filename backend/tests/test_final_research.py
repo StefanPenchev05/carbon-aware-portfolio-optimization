@@ -172,3 +172,25 @@ def test_synthetic_pipeline_exports_and_records_independent_failure(tmp_path, mo
     assert result["steps"]["figures"]["status"] == "FAILED"
     assert result["random_seeds"] == {"portfolio": 20261103, "evaluation": 20261106}
     assert (tmp_path / "synthetic/weights.csv").read_text().count("\n") > 8
+
+
+def test_dataset_access_failure_is_persisted_not_unrecorded(tmp_path, monkeypatch):
+    from app.services import research
+
+    cfg = ResearchConfig(
+        experiment_id="unavailable",
+        dataset_version="v1",
+        data_mode="synthetic",
+        portfolio={"data_mode": "synthetic"},
+        evaluation={"data_mode": "synthetic"},
+    )
+
+    def unavailable(*args):
+        raise OSError("fixture dataset access failure")
+
+    monkeypatch.setattr(research, "load_dataset", unavailable)
+    result = run(cfg, tmp_path / "run", tmp_path)
+    assert result["status"] == "FAILED"
+    for name in ("dataset_loading", "statistics", "sectors", "portfolio", "evaluation"):
+        assert result["steps"][name]["status"] == "FAILED"
+    assert (tmp_path / "run/manifest.json").exists()

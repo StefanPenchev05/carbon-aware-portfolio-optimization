@@ -306,17 +306,21 @@ def run(config, output, root, db=None):
                     ),
                 )
         else:
-            data = inputs.get("evaluation", {})
-            analysis_data = synthetic_analysis(data, f)
-            manifest["input_hashes"]["analysis"] = digest(analysis_data)
-            corr = step("statistics", lambda: calculation(analysis_data, f))
+            data = inputs.get("evaluation")
+
+            def synthetic_statistics():
+                if data is None:
+                    raise ValueError("Synthetic historical dataset unavailable")
+                analysis_data = synthetic_analysis(data, f)
+                manifest["input_hashes"]["analysis"] = digest(analysis_data)
+                return calculation(analysis_data, f)
+
+            corr = step("statistics", synthetic_statistics)
             step(
                 "sectors",
                 lambda: dict(
                     status="success",
-                    summaries=sector_summary(
-                        data.get("companies", []), data.get("emissions", []), (corr or {}).get("points", [])
-                    ),
+                    summaries=sector_summary(data["companies"], data["emissions"], (corr or {}).get("points", [])),
                     correlations={
                         s: calculation(synthetic_analysis(data, f.model_copy(update={"sector": s})), f) for s in SECTORS
                     },
