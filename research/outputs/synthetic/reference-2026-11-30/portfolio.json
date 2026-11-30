@@ -1,0 +1,634 @@
+{
+  "comparison": {
+    "carbon_aware": {
+      "carbon_exposure_score": 0.30440202292174473,
+      "carbon_penalty": 0.1,
+      "expected_return_annual": 0.11822493222594335,
+      "gross_exposure": 0.9999999999999901,
+      "long_exposure": 0.4999999999999998,
+      "max_constraint_violation": 9.880984919163893e-15,
+      "net_exposure": 9.547918011776346e-15,
+      "objective_value": 0.06182076164926678,
+      "positions": [
+        {
+          "carbon_score": 1.0,
+          "company_id": 10001,
+          "emissions_tco2e": 900000.0,
+          "name": "SYNTHETIC Company 01",
+          "sleeve": "long",
+          "weight": 0.1324068735698913
+        },
+        {
+          "carbon_score": 0.7142857142857143,
+          "company_id": 10002,
+          "emissions_tco2e": 600000.0,
+          "name": "SYNTHETIC Company 02",
+          "sleeve": "long",
+          "weight": 0.16191259210709225
+        },
+        {
+          "carbon_score": 0.42857142857142855,
+          "company_id": 10003,
+          "emissions_tco2e": 180000.0,
+          "name": "SYNTHETIC Company 03",
+          "sleeve": "long",
+          "weight": 0.13146769497583757
+        },
+        {
+          "carbon_score": 0.0,
+          "company_id": 10004,
+          "emissions_tco2e": 40000.0,
+          "name": "SYNTHETIC Company 04",
+          "sleeve": "long",
+          "weight": 0.07421283934717873
+        },
+        {
+          "carbon_score": 0.8571428571428571,
+          "company_id": 10005,
+          "emissions_tco2e": 700000.0,
+          "name": "SYNTHETIC Company 05",
+          "sleeve": "short",
+          "weight": -1.4785078789712887e-08
+        },
+        {
+          "carbon_score": 0.2857142857142857,
+          "company_id": 10006,
+          "emissions_tco2e": 120000.0,
+          "name": "SYNTHETIC Company 06",
+          "sleeve": "short",
+          "weight": -0.10283452181131233
+        },
+        {
+          "carbon_score": 0.5714285714285714,
+          "company_id": 10007,
+          "emissions_tco2e": 350000.0,
+          "name": "SYNTHETIC Company 07",
+          "sleeve": "short",
+          "weight": -0.1912211062732415
+        },
+        {
+          "carbon_score": 0.14285714285714285,
+          "company_id": 10008,
+          "emissions_tco2e": 80000.0,
+          "name": "SYNTHETIC Company 08",
+          "sleeve": "short",
+          "weight": -0.20594435713035764
+        }
+      ],
+      "short_exposure": -0.49999999999999023,
+      "solver": "CLARABEL",
+      "solver_status": "optimal",
+      "variance_annual": 0.00865465609483403,
+      "volatility_annual": 0.09303040414205471
+    },
+    "difference": {
+      "carbon_exposure_score": -0.11475589202901532,
+      "composition_l1": 0.37481468229040477,
+      "expected_return_annual": -0.015559114697640042,
+      "long_exposure": -4.440892098500626e-16,
+      "short_exposure": 8.43769498715119e-15,
+      "volatility_annual": -0.012804492111657226,
+      "weights": {
+        "10001": -0.11759312603230829,
+        "10002": -0.055140111020193616,
+        "10003": 0.09852039770800625,
+        "10004": 0.07421283934449532,
+        "10005": -1.3708267902485395e-08,
+        "10006": -0.009764533502451628,
+        "10007": -0.004909556881976945,
+        "10008": 0.014674104092704837
+      }
+    },
+    "traditional": {
+      "carbon_exposure_score": 0.41915791495076005,
+      "carbon_penalty": 0.0,
+      "expected_return_annual": 0.1337840469235834,
+      "gross_exposure": 0.9999999999999988,
+      "long_exposure": 0.5000000000000002,
+      "max_constraint_violation": 1.6653345369377348e-15,
+      "net_exposure": 1.6653345369377348e-15,
+      "objective_value": 0.10018097112848148,
+      "positions": [
+        {
+          "carbon_score": 1.0,
+          "company_id": 10001,
+          "emissions_tco2e": 900000.0,
+          "name": "SYNTHETIC Company 01",
+          "sleeve": "long",
+          "weight": 0.2499999996021996
+        },
+        {
+          "carbon_score": 0.7142857142857143,
+          "company_id": 10002,
+          "emissions_tco2e": 600000.0,
+          "name": "SYNTHETIC Company 02",
+          "sleeve": "long",
+          "weight": 0.21705270312728586
+        },
+        {
+          "carbon_score": 0.42857142857142855,
+          "company_id": 10003,
+          "emissions_tco2e": 180000.0,
+          "name": "SYNTHETIC Company 03",
+          "sleeve": "long",
+          "weight": 0.032947297267831334
+        },
+        {
+          "carbon_score": 0.0,
+          "company_id": 10004,
+          "emissions_tco2e": 40000.0,
+          "name": "SYNTHETIC Company 04",
+          "sleeve": "long",
+          "weight": 2.6834042818793418e-12
+        },
+        {
+          "carbon_score": 0.8571428571428571,
+          "company_id": 10005,
+          "emissions_tco2e": 700000.0,
+          "name": "SYNTHETIC Company 05",
+          "sleeve": "short",
+          "weight": -1.0768108872274922e-09
+        },
+        {
+          "carbon_score": 0.2857142857142857,
+          "company_id": 10006,
+          "emissions_tco2e": 120000.0,
+          "name": "SYNTHETIC Company 06",
+          "sleeve": "short",
+          "weight": -0.09306998830886071
+        },
+        {
+          "carbon_score": 0.5714285714285714,
+          "company_id": 10007,
+          "emissions_tco2e": 350000.0,
+          "name": "SYNTHETIC Company 07",
+          "sleeve": "short",
+          "weight": -0.18631154939126454
+        },
+        {
+          "carbon_score": 0.14285714285714285,
+          "company_id": 10008,
+          "emissions_tco2e": 80000.0,
+          "name": "SYNTHETIC Company 08",
+          "sleeve": "short",
+          "weight": -0.22061846122306247
+        }
+      ],
+      "short_exposure": -0.49999999999999867,
+      "solver": "CLARABEL",
+      "solver_status": "optimal",
+      "variance_annual": 0.01120102526503397,
+      "volatility_annual": 0.10583489625371194
+    }
+  },
+  "configuration": {
+    "as_of": "2025-01-02",
+    "carbon_metric": "scope1+2-market-based",
+    "carbon_penalty": 0.1,
+    "company_ids": [],
+    "data_mode": "synthetic",
+    "end_date": "2024-12-31",
+    "long_gross": 0.5,
+    "long_ids": [],
+    "max_weight": 0.25,
+    "min_assets": 4,
+    "min_candidates": 2,
+    "min_observations": 60,
+    "penalties": [
+      0.0,
+      0.01,
+      0.05,
+      0.1,
+      0.25
+    ],
+    "risk_aversion": 3.0,
+    "selection": "auto",
+    "short_gross": 0.5,
+    "short_ids": [],
+    "shrinkage": 0.05,
+    "start_date": "2024-01-02"
+  },
+  "estimates": {
+    "as_of": "2025-01-02",
+    "assets": [
+      {
+        "carbon_score": 1.0,
+        "company_id": 10001,
+        "disclosure_date": "2024-09-01",
+        "disclosure_year": 2023,
+        "dropped_return_intervals": 0,
+        "emission_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "emissions_tco2e": 900000.0,
+        "expected_return_annual": 0.2199999999999992,
+        "name": "SYNTHETIC Company 01",
+        "original_emission": {
+          "company_id": 10001,
+          "disclosure_date": "2024-09-01",
+          "disclosure_reference": "SYNTHETIC disclosure; no real issuer",
+          "methodology": "SYNTHETIC consistent group boundary v1",
+          "notes": "Simulated observations; reported is a test field, not a real disclosure claim",
+          "scope1": 630000.0,
+          "scope1_status": "reported",
+          "scope2": 270000.0,
+          "scope2_basis": "market-based",
+          "scope2_status": "reported",
+          "scope3": null,
+          "scope3_status": "unknown",
+          "source_id": 1,
+          "synthetic": true,
+          "units": "tCO2e",
+          "year": 2023
+        },
+        "price_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "sector": "Energy"
+      },
+      {
+        "carbon_score": 0.7142857142857143,
+        "company_id": 10002,
+        "disclosure_date": "2024-09-01",
+        "disclosure_year": 2023,
+        "dropped_return_intervals": 0,
+        "emission_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "emissions_tco2e": 600000.0,
+        "expected_return_annual": 0.17999999999999938,
+        "name": "SYNTHETIC Company 02",
+        "original_emission": {
+          "company_id": 10002,
+          "disclosure_date": "2024-09-01",
+          "disclosure_reference": "SYNTHETIC disclosure; no real issuer",
+          "methodology": "SYNTHETIC consistent group boundary v1",
+          "notes": "Simulated observations; reported is a test field, not a real disclosure claim",
+          "scope1": 420000.0,
+          "scope1_status": "reported",
+          "scope2": 180000.0,
+          "scope2_basis": "market-based",
+          "scope2_status": "reported",
+          "scope3": null,
+          "scope3_status": "unknown",
+          "source_id": 1,
+          "synthetic": true,
+          "units": "tCO2e",
+          "year": 2023
+        },
+        "price_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "sector": "Industrials"
+      },
+      {
+        "carbon_score": 0.42857142857142855,
+        "company_id": 10003,
+        "disclosure_date": "2024-09-01",
+        "disclosure_year": 2023,
+        "dropped_return_intervals": 0,
+        "emission_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "emissions_tco2e": 180000.0,
+        "expected_return_annual": 0.14000000000000146,
+        "name": "SYNTHETIC Company 03",
+        "original_emission": {
+          "company_id": 10003,
+          "disclosure_date": "2024-09-01",
+          "disclosure_reference": "SYNTHETIC disclosure; no real issuer",
+          "methodology": "SYNTHETIC consistent group boundary v1",
+          "notes": "Simulated observations; reported is a test field, not a real disclosure claim",
+          "scope1": 125999.99999999999,
+          "scope1_status": "reported",
+          "scope2": 54000.0,
+          "scope2_basis": "market-based",
+          "scope2_status": "reported",
+          "scope3": null,
+          "scope3_status": "unknown",
+          "source_id": 1,
+          "synthetic": true,
+          "units": "tCO2e",
+          "year": 2023
+        },
+        "price_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "sector": "Pharmaceuticals"
+      },
+      {
+        "carbon_score": 0.0,
+        "company_id": 10004,
+        "disclosure_date": "2024-09-01",
+        "disclosure_year": 2023,
+        "dropped_return_intervals": 0,
+        "emission_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "emissions_tco2e": 40000.0,
+        "expected_return_annual": 0.10000000000000211,
+        "name": "SYNTHETIC Company 04",
+        "original_emission": {
+          "company_id": 10004,
+          "disclosure_date": "2024-09-01",
+          "disclosure_reference": "SYNTHETIC disclosure; no real issuer",
+          "methodology": "SYNTHETIC consistent group boundary v1",
+          "notes": "Simulated observations; reported is a test field, not a real disclosure claim",
+          "scope1": 28000.0,
+          "scope1_status": "reported",
+          "scope2": 12000.0,
+          "scope2_basis": "market-based",
+          "scope2_status": "reported",
+          "scope3": null,
+          "scope3_status": "unknown",
+          "source_id": 1,
+          "synthetic": true,
+          "units": "tCO2e",
+          "year": 2023
+        },
+        "price_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "sector": "Energy"
+      },
+      {
+        "carbon_score": 0.8571428571428571,
+        "company_id": 10005,
+        "disclosure_date": "2024-09-01",
+        "disclosure_year": 2023,
+        "dropped_return_intervals": 0,
+        "emission_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "emissions_tco2e": 700000.0,
+        "expected_return_annual": 0.019999999999998533,
+        "name": "SYNTHETIC Company 05",
+        "original_emission": {
+          "company_id": 10005,
+          "disclosure_date": "2024-09-01",
+          "disclosure_reference": "SYNTHETIC disclosure; no real issuer",
+          "methodology": "SYNTHETIC consistent group boundary v1",
+          "notes": "Simulated observations; reported is a test field, not a real disclosure claim",
+          "scope1": 489999.99999999994,
+          "scope1_status": "reported",
+          "scope2": 210000.0,
+          "scope2_basis": "market-based",
+          "scope2_status": "reported",
+          "scope3": null,
+          "scope3_status": "unknown",
+          "source_id": 1,
+          "synthetic": true,
+          "units": "tCO2e",
+          "year": 2023
+        },
+        "price_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "sector": "Industrials"
+      },
+      {
+        "carbon_score": 0.2857142857142857,
+        "company_id": 10006,
+        "disclosure_date": "2024-09-01",
+        "disclosure_year": 2023,
+        "dropped_return_intervals": 0,
+        "emission_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "emissions_tco2e": 120000.0,
+        "expected_return_annual": -0.020000000000000358,
+        "name": "SYNTHETIC Company 06",
+        "original_emission": {
+          "company_id": 10006,
+          "disclosure_date": "2024-09-01",
+          "disclosure_reference": "SYNTHETIC disclosure; no real issuer",
+          "methodology": "SYNTHETIC consistent group boundary v1",
+          "notes": "Simulated observations; reported is a test field, not a real disclosure claim",
+          "scope1": 84000.0,
+          "scope1_status": "reported",
+          "scope2": 36000.0,
+          "scope2_basis": "market-based",
+          "scope2_status": "reported",
+          "scope3": null,
+          "scope3_status": "unknown",
+          "source_id": 1,
+          "synthetic": true,
+          "units": "tCO2e",
+          "year": 2023
+        },
+        "price_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "sector": "Pharmaceuticals"
+      },
+      {
+        "carbon_score": 0.5714285714285714,
+        "company_id": 10007,
+        "disclosure_date": "2024-09-01",
+        "disclosure_year": 2023,
+        "dropped_return_intervals": 0,
+        "emission_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "emissions_tco2e": 350000.0,
+        "expected_return_annual": -0.06000000000000172,
+        "name": "SYNTHETIC Company 07",
+        "original_emission": {
+          "company_id": 10007,
+          "disclosure_date": "2024-09-01",
+          "disclosure_reference": "SYNTHETIC disclosure; no real issuer",
+          "methodology": "SYNTHETIC consistent group boundary v1",
+          "notes": "Simulated observations; reported is a test field, not a real disclosure claim",
+          "scope1": 244999.99999999997,
+          "scope1_status": "reported",
+          "scope2": 105000.0,
+          "scope2_basis": "market-based",
+          "scope2_status": "reported",
+          "scope3": null,
+          "scope3_status": "unknown",
+          "source_id": 1,
+          "synthetic": true,
+          "units": "tCO2e",
+          "year": 2023
+        },
+        "price_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "sector": "Energy"
+      },
+      {
+        "carbon_score": 0.14285714285714285,
+        "company_id": 10008,
+        "disclosure_date": "2024-09-01",
+        "disclosure_year": 2023,
+        "dropped_return_intervals": 0,
+        "emission_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "emissions_tco2e": 80000.0,
+        "expected_return_annual": -0.1000000000000005,
+        "name": "SYNTHETIC Company 08",
+        "original_emission": {
+          "company_id": 10008,
+          "disclosure_date": "2024-09-01",
+          "disclosure_reference": "SYNTHETIC disclosure; no real issuer",
+          "methodology": "SYNTHETIC consistent group boundary v1",
+          "notes": "Simulated observations; reported is a test field, not a real disclosure claim",
+          "scope1": 56000.0,
+          "scope1_status": "reported",
+          "scope2": 24000.0,
+          "scope2_basis": "market-based",
+          "scope2_status": "reported",
+          "scope3": null,
+          "scope3_status": "unknown",
+          "source_id": 1,
+          "synthetic": true,
+          "units": "tCO2e",
+          "year": 2023
+        },
+        "price_source": "SYNTHETIC portfolio v1; NumPy seed 20261103",
+        "sector": "Industrials"
+      }
+    ],
+    "covariance_annual": [
+      [
+        0.05759999999999994,
+        0.0030519727253008147,
+        0.005858213801182857,
+        0.004956855498789185,
+        0.001335658649621264,
+        0.0011256265043577576,
+        0.00849644456341895,
+        0.006257808930579156
+      ],
+      [
+        0.0030519727253008147,
+        0.03999999999999989,
+        0.0016824757056453665,
+        0.0011891552588028662,
+        0.004457674449026972,
+        -0.000663900493044373,
+        0.0041016453721035755,
+        0.010435617504640903
+      ],
+      [
+        0.005858213801182857,
+        0.0016824757056453665,
+        0.032399999999999964,
+        0.0030832570651482703,
+        0.00561836208999641,
+        0.004218387757836309,
+        0.010697520446164961,
+        0.0030929948205797174
+      ],
+      [
+        0.004956855498789185,
+        0.0011891552588028662,
+        0.0030832570651482703,
+        0.025600000000000008,
+        0.0025428491245545323,
+        0.0010100031270503468,
+        0.004237227399359557,
+        -0.003186892581820271
+      ],
+      [
+        0.001335658649621264,
+        0.004457674449026972,
+        0.00561836208999641,
+        0.0025428491245545323,
+        0.032400000000000005,
+        0.004780631236100286,
+        0.0018964196939859493,
+        -0.0011758784477936151
+      ],
+      [
+        0.0011256265043577576,
+        -0.000663900493044373,
+        0.004218387757836309,
+        0.0010100031270503468,
+        0.004780631236100286,
+        0.04839999999999996,
+        7.216103028135131e-05,
+        0.0040377863955063115
+      ],
+      [
+        0.00849644456341895,
+        0.0041016453721035755,
+        0.010697520446164961,
+        0.004237227399359557,
+        0.0018964196939859493,
+        7.216103028135131e-05,
+        0.06760000000000005,
+        0.011624961080938984
+      ],
+      [
+        0.006257808930579156,
+        0.010435617504640903,
+        0.0030929948205797174,
+        -0.003186892581820271,
+        -0.0011758784477936151,
+        0.0040377863955063115,
+        0.011624961080938984,
+        0.08999999999999989
+      ]
+    ],
+    "covariance_repair": "none",
+    "end_date": "2024-12-31",
+    "interval_end": "2024-12-31",
+    "interval_start": "2024-01-02",
+    "observations": 260,
+    "selection_method": "descending estimation-window sample mean; ties by ascending company ID; upper half long",
+    "shrinkage": 0.05,
+    "start_date": "2024-01-02",
+    "units": "annual arithmetic return; annual variance; dimensionless relative carbon score"
+  },
+  "message": "SYNTHETIC in-sample optimization",
+  "portfolio": null,
+  "readiness": {
+    "adjusted_price_count": 2088,
+    "aligned_observations": 260,
+    "available_companies": [
+      {
+        "id": 10001,
+        "name": "SYNTHETIC Company 01",
+        "sector": "Energy"
+      },
+      {
+        "id": 10002,
+        "name": "SYNTHETIC Company 02",
+        "sector": "Industrials"
+      },
+      {
+        "id": 10003,
+        "name": "SYNTHETIC Company 03",
+        "sector": "Pharmaceuticals"
+      },
+      {
+        "id": 10004,
+        "name": "SYNTHETIC Company 04",
+        "sector": "Energy"
+      },
+      {
+        "id": 10005,
+        "name": "SYNTHETIC Company 05",
+        "sector": "Industrials"
+      },
+      {
+        "id": 10006,
+        "name": "SYNTHETIC Company 06",
+        "sector": "Pharmaceuticals"
+      },
+      {
+        "id": 10007,
+        "name": "SYNTHETIC Company 07",
+        "sector": "Energy"
+      },
+      {
+        "id": 10008,
+        "name": "SYNTHETIC Company 08",
+        "sector": "Industrials"
+      }
+    ],
+    "blockers": [],
+    "data_mode": "synthetic",
+    "eligible_count": 8,
+    "emission_count": 8,
+    "long_ids": [
+      10001,
+      10002,
+      10003,
+      10004
+    ],
+    "price_count": 2088,
+    "provenance": "SYNTHETIC portfolio v1 seed 20261103; artificial weekday calendar, not an exchange history",
+    "selected_count": 8,
+    "short_ids": [
+      10005,
+      10006,
+      10007,
+      10008
+    ],
+    "status": "ready",
+    "synthetic": true
+  },
+  "sensitivity": null,
+  "status": "success",
+  "warnings": [
+    "SYNTHETIC demonstration only: every company, price, disclosure and result is artificial.",
+    "In-sample historical sample means are uncertain estimates, not forecasts or realized/backtested returns.",
+    "Long-book rank-carbon exposure is a relative research proxy, not intensity, financed/avoided emissions or decarbonization.",
+    "Short carbon measurements are context only; shorts never cancel long-book carbon exposure.",
+    "Equal long/short gross allocations imply dollar neutrality, not market-beta neutrality.",
+    "No transaction costs, borrow fees, execution, out-of-sample validation or historical constituent reconstruction."
+  ]
+}

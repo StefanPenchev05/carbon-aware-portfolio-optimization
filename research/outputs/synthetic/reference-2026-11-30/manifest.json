@@ -1,0 +1,295 @@
+{
+  "access_blockers": [],
+  "carbon_metric": "Scope1 + market-based Scope2; contemporaneous average ranks; target long-book only",
+  "config_sha256": "c35a82b7572f5eb3886d3e46afd07ec6845c10d46318c6634b04454b5cbdab36",
+  "configuration": {
+    "access_blockers": [],
+    "analysis": {
+      "end_year": 2024,
+      "start_year": 2024
+    },
+    "data_mode": "synthetic",
+    "dataset_version": "portfolio-v1 + evaluation-v1",
+    "evaluation": {
+      "carbon_penalty": 0.1,
+      "company_ids": [],
+      "data_mode": "synthetic",
+      "end_date": "2025-12-31",
+      "frequency": "monthly",
+      "long_gross": 0.5,
+      "max_weight": 0.25,
+      "min_annual_observations": 252,
+      "min_assets": 4,
+      "min_candidates": 2,
+      "min_observations": 60,
+      "penalties": [
+        0.0,
+        0.05,
+        0.1,
+        0.25
+      ],
+      "risk_aversion": 3.0,
+      "risk_free_rate": 0.0,
+      "sectors": [],
+      "short_gross": 0.5,
+      "shrinkage": 0.05,
+      "start_date": "2024-01-02",
+      "training_sessions": 126,
+      "window": "rolling"
+    },
+    "experiment_id": "synthetic-reference-v1",
+    "portfolio": {
+      "as_of": "2025-01-02",
+      "carbon_metric": "scope1+2-market-based",
+      "carbon_penalty": 0.1,
+      "company_ids": [],
+      "data_mode": "synthetic",
+      "end_date": "2024-12-31",
+      "long_gross": 0.5,
+      "long_ids": [],
+      "max_weight": 0.25,
+      "min_assets": 4,
+      "min_candidates": 2,
+      "min_observations": 60,
+      "penalties": [
+        0.0,
+        0.01,
+        0.05,
+        0.1,
+        0.25
+      ],
+      "risk_aversion": 3.0,
+      "selection": "auto",
+      "short_gross": 0.5,
+      "short_ids": [],
+      "shrinkage": 0.05,
+      "start_date": "2024-01-02"
+    },
+    "source_manifests": []
+  },
+  "created_at": "2026-11-30T16:38:21.356648+00:00",
+  "data_mode": "synthetic",
+  "dataset_version": "portfolio-v1 + evaluation-v1",
+  "estimator": "252 * sample daily mean; 252 * sample covariance ddof=1; configured diagonal shrinkage",
+  "experiment_id": "synthetic-reference-v1",
+  "git_commit": "6932afa772e16a70dcad614684ef1caadaacc3c9",
+  "git_dirty": true,
+  "input_hashes": {
+    "analysis": "42a4ea33f3eb8533200aef00c2576b436c61af84a89b615566d41246aaeb3d15",
+    "evaluation": "977a66981dce7a5428d75beaaa0989a054c429150747e663f04838633b32b3a5",
+    "portfolio": "b6fe3b2cfe3d427d4fddbfb93fdcaec71517adbed94031c713f77a8cdcfc46fd"
+  },
+  "notes": [
+    "COMPLETED means executed, not empirical adequacy or scientific significance.",
+    "No best-penalty selection; all sensitivity values are exploratory."
+  ],
+  "output_hashes": {
+    "carbon_history.svg": "ed8e1bbdcd6a6b6c5c4c41f1441d0cadfe7c7aa6b14951ce046cc4d0a8f07836",
+    "company_year_pairs.csv": "281c49823aeb16fb9a7a21ee73643fc462776f0bc1085fd2dfd5300af5e2f725",
+    "correlations.csv": "87fbd171575567680b227cf655d54a143bde23d971de320584903742306f0a38",
+    "emissions_returns.svg": "dc94d89fa83caebac087a88ed9986ac9b16d059fa156bc7511dddc3cfa56a4c3",
+    "equity.csv": "7341a995c0a67086b9c9147254ae23d22adcb38ecca1a7a5cd014f6cf47232ec",
+    "equity.svg": "e1d20c3ed717c64b2fa72ff9d496313e243964944aee2c90a1e8102fe65863ac",
+    "evaluation.json": "82b72c865280658dde3c4a2c76c47849a367495bf0f770210375357657577f3b",
+    "evaluation_metrics.csv": "67f36e27ce0fac61bc7cbf60133270278f3cc24248093e17e67f81fd204aeb0a",
+    "exports.json": "36f579d4c4606f9ff3c022585bab9c993c9fb9f0aec51523d0a81a7065d0eb31",
+    "figures.json": "461288735f91fed36a3dbbf58f76c69ab359ac48e8401b94bfbefe916968e759",
+    "optimization.csv": "c9b91e5b8c09b851f924273b8c1559839e17fd91fccc10bda2d8da944d49468e",
+    "penalty_sensitivity.svg": "b8e108348a1480902285f1f03035b50481f73d902e73d1c644060b5fbda3ca5a",
+    "portfolio.json": "a06dd8cb513dc9d27810c2fe33a3d024cd41e579b0d816b7ddc8b36bb8aaa52e",
+    "rebalances.csv": "123adbd7cbbfe42a28dbd386c798f0026b45e1d0bd35b06015e6ceee15049d48",
+    "sector_summary.csv": "cdb63fd5ac8d94acf22a7df434156d06ce31b14902be7eade827d7c10c58c5c6",
+    "sectors.json": "d9d4831acb6f78f705dd6ab3cd89e9a7c79f9b53d23bf976ba76c1efc4b6d7ca",
+    "sensitivity.json": "f643cc67517ccdaa7eeb3167ecae4be4cb7cf6577239a5fc140d2a1c2e043b43",
+    "sources.json": "a415708849a796984cded7956b88efd0bb3ec9333681f8c9648f28edd99c1ebb",
+    "statistics.json": "c6ac9b494580399a733e15f95e08516777646a2b90955368cab1f94839fb2ee9",
+    "weights.csv": "928944833b6ad8b9cf971ad0da10e909ee67cf8177c2683a3b2cf6e0de3e5396"
+  },
+  "random_seeds": {
+    "evaluation": 20261106,
+    "portfolio": 20261103
+  },
+  "selected_companies": {
+    "evaluation": [
+      20001,
+      20002,
+      20003,
+      20004,
+      20005,
+      20006,
+      20007,
+      20008
+    ],
+    "portfolio": [
+      10001,
+      10002,
+      10003,
+      10004,
+      10005,
+      10006,
+      10007,
+      10008
+    ]
+  },
+  "source_files": {
+    "backend/app/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "backend/app/api/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "backend/app/api/analysis.py": "cebea4d3d9de9429008ab290e571b134786223634d8d074a6d3f11190d9c84fb",
+    "backend/app/api/backtest.py": "cd9a3e9a336a52f64c69407934a36119481d75c950c4e84bcbafb3e4acb0e619",
+    "backend/app/api/portfolio.py": "78fa785b768c5a5c8bd33cf5d0c3555c8604f7a4e7d4cf4ba9f45f2ff9737173",
+    "backend/app/api/routes.py": "11e3d518c92ce37a5ca710e9c3f830dfdcb1471cebcf8e3fe6a9d1246b059aa8",
+    "backend/app/core/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "backend/app/core/database.py": "5c3c7800efe3b64f7e3e180f2913e7381dd0b95f2e1b77fec71dfff03056f9cc",
+    "backend/app/main.py": "0728001c43c685e5139d021e0481b65f7af21f157fd28acdd22f28836c47df61",
+    "backend/app/models/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "backend/app/models/entities.py": "f1b8aed920d15a9c915791e12c5fff441df060455924ebb7c0a831720c835a3b",
+    "backend/app/repositories/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "backend/app/repositories/backtest.py": "be029001f4542f1db4ab9e585fe181df05a45bf158c94833afeb3f9046aafb4a",
+    "backend/app/repositories/catalog.py": "94e9ba8df1a5fbb35c35fb2642a0ca8ccac47c478cd3779e9c49e214e83d9fb1",
+    "backend/app/repositories/portfolio.py": "07721a497ae130f3303218fcb4e1daed8669b7970d5bd4a191e67ddcf95cd06f",
+    "backend/app/schemas/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "backend/app/schemas/backtest.py": "93fbe0313766602e7a2d61f6d12f03d1d1939e7ae54f6a46d6a640c8d6db547f",
+    "backend/app/schemas/data.py": "4ffea5bb8d4cdc7f720bf93fde1a1bb9555f8648ee39095b892c116e40e048fe",
+    "backend/app/schemas/portfolio.py": "aff9f15ce4e0b40367a47936a8a6e3aa3375de9054d325d510afadd63c47e9cc",
+    "backend/app/services/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "backend/app/services/analysis.py": "1f1a10ce12c6c69c9975743dcfa8ecc6fe0ed856e1a8b7a26f52ccc04b37a8e3",
+    "backend/app/services/backtest_accounting.py": "5e5c56d2bf5f82185b32fda552e6a68301286c503ce40cd62c4e867b744b474d",
+    "backend/app/services/backtest_data.py": "fdc6b44e3d6dc82d3e590626ecaf0c570dd17ccb3d48f9b95783617d9032ac90",
+    "backend/app/services/backtest_engine.py": "a39fe44fbb3471f2a3345a61ed0bd5c3ad793c8c693308fdba5e50b4ad002bbb",
+    "backend/app/services/backtest_execution.py": "88607c5a047d7c3074ea5ec36e4237dec32c6af9d05ae187d1801203608fcb17",
+    "backend/app/services/backtest_metrics.py": "42bc592298e0d6fb48fa8de813341f6f86d8459aaee2b0a227febc50af4a2ac5",
+    "backend/app/services/backtest_schedule.py": "6c58869e609f36ba0afe407e48b24e09628d78ab2b290be0a9c857a1a2e887f1",
+    "backend/app/services/ecb.py": "3ca16cfb936d59c7b96af64917d1be3bc8dbca39be3a8d2eaabebd08250b7022",
+    "backend/app/services/ingest.py": "5a7df3801158fce0089d45f4db7ef7684f32c37c589192c1721495f1d8027418",
+    "backend/app/services/portfolio.py": "efc7d074cd225a0d79cddafdda5774d16671d578463dbf053a1c88b33b9ac4a0",
+    "backend/app/services/portfolio_data.py": "0b9872d161d6604a69e8cad6a33665d77224c32b93f419370afba820890a8e49",
+    "backend/app/services/portfolio_experiment.py": "dab618a85d944b88ec4cb03cfc92e0fc9b4c7617fce726ffaa2bb899ce7ed798",
+    "backend/app/services/preparation.py": "fccbb57ab479e3620dea9ea54b0e793d66db3ecdff1e1d26560edd7d550b491c",
+    "backend/app/services/provenance.py": "98d575ec935d3322e59417f1c445ec04bcdd6a65e6a98451ddbc9f71a30a87a0",
+    "backend/app/services/quality.py": "02e347d56e237d8c9ab436ef81ae8b905432d216b78642213e7e055471adb8bb",
+    "backend/app/services/research.py": "566eef79000238081301719e8267554fd8b4d58649d04380186d1bee22965203",
+    "backend/app/services/synthetic_history.py": "e7ab2795d5f3db96ee15cc8e1fc3d199a45a58645320ee6506f206d0ca8d305d",
+    "backend/app/services/synthetic_portfolio.py": "4adf9e109d0ee8bca748d8895077de7348453095b0c3ffc69bb2deea0c051b09",
+    "backend/pyproject.toml": "f9af7ff8d095d18ce99b024756e7ca3d135b96c746a33dc8e2739e02f835a526",
+    "backend/requirements.lock": "18b19170427b3d14cea94728d07b0b6f825368ef46bbe0c0bafb8075455f519e",
+    "frontend/src/App.test.tsx": "f2578be42a797c69fdf3b96f5f55b1e5c64f88497d8dd7485ee6e2fdc4b00ade",
+    "frontend/src/App.tsx": "fe7c64f95365ec9321aa92391e8ac3ca90197c8179d678922dd95baa04be2422",
+    "frontend/src/components/Analysis.test.tsx": "b8ae2e41541007280e6d5573772a91da80f703fb03a1521798dd225e00913114",
+    "frontend/src/components/Analysis.tsx": "ceb864488b13da6e2b8ea4a0a30c8c730337d69d4ef8ea0e6debd780d16bc2e5",
+    "frontend/src/components/Evaluation.test.tsx": "a16c35c9619229ccc135d990bc57e335b1f2880c3498a131550951f28514b63b",
+    "frontend/src/components/Evaluation.tsx": "196b5aecb08c15538836ae992d88af9ffc050352326e111dcf1dd66c860ed300",
+    "frontend/src/components/Observations.test.tsx": "01d7898160f3a6c3d0ff4255c7a4e94e8fccc75730f45145a9804bae312f85f5",
+    "frontend/src/components/Observations.tsx": "2915ad5752054647fa8df4c13c4f7425228de3755d64f59711cb48ad882a3190",
+    "frontend/src/components/Portfolio.test.tsx": "6a6fc608f70fbde2477c0501f78297e355b69597b31e5dfac6b25cb6d1c476d2",
+    "frontend/src/components/Portfolio.tsx": "a8bfee993f200d513e87ebc9a77531cad26465ea9476b605ffcd515d34652d93",
+    "frontend/src/main.tsx": "6c2ca5004122cdf590685261371a807fcaaaac7e5f00f82cb74967d49817a79f",
+    "frontend/src/services/api.ts": "508559896db1dad5074e23d7829d995f0d15c2f2789be5bf7be1b34a792bf59c",
+    "frontend/src/styles.css": "d88d981f3eaae0529e2466354932f892ecb14ba6373f9c209507e8d1b76170ce",
+    "frontend/src/types/analysis.ts": "f479c9664f8d3806525d6dae06d0956c1b0ca0c2350d4d9515e1222c213df949",
+    "frontend/src/types/backtest.ts": "6f9e7a65f40aaabe345ac7659c4c43d21adb3391dbbc33b0bf0464551916580d",
+    "frontend/src/types/data.ts": "3a1363fe0544e516dbb59c2fac5744ec186eb074d600a16b7c589cee437c9020",
+    "frontend/src/types/portfolio.ts": "bf9adb77fd01bec1a4a73b28dc35d06b47169032707ba731c105c23f5adb2831",
+    "frontend/src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+    "scripts/build_report_pdf.py": "8f6543cec0f97999d863a69f40e24332b0e45a6cc44645db2f215d34af2e82c8",
+    "scripts/extract_disclosures.py": "9cccc1ee8aaf1b4d1bdfa068f80bc8b7f8918edad1fff6125e3f7b2d34e92a39",
+    "scripts/run_research.py": "5fbf6910a98d0d75f43f52da8c44eafef937bd98dfe424942018213bf1b86a55",
+    "scripts/smoke.py": "99c53dccb75e59eb3513372945d51d3e9685a5c52c9d569f4ed27414894778da",
+    "scripts/smoke_backtest.py": "0e75f83adefd2e652486e905c4aa29acf4cfb157412401d407a923a97672fc8b",
+    "scripts/smoke_portfolio.py": "b6508c2c25608fea6c92b979cd5f36d39aed64f58d38c7a287ecb31933812ecf",
+    "scripts/smoke_research.py": "3d3af9517e552c8b48df6d134fcfa9abc287a2b81e64a2af9038d275407d6604",
+    "scripts/validate_corporate_pilot.py": "a808dacddb9fee788cf9a42e35096863577f591f773529efb965b0616c824249"
+  },
+  "source_manifest_hashes": {},
+  "source_sha256": "470f78f06bb4c274071f470d6cbb1a543a2d0b14ba9e05a7feb80963b09e74ca",
+  "status": "COMPLETED",
+  "steps": {
+    "evaluation": {
+      "exclusions": {
+        "Not in documented contemporaneous universe": 12
+      },
+      "reason": "SYNTHETIC walk-forward demonstration",
+      "status": "COMPLETED",
+      "warnings": [
+        "SYNTHETIC demonstration: simulated histories and subsequent P&L, not empirical corporate performance.",
+        "Subsequent historical P&L is conditional on idealized execution/financing, not a promise of realizable returns or forecasts.",
+        "Rank carbon scores are contemporaneous long-book proxies, not financed/avoided emissions or real decarbonization.",
+        "Cross-date scores can change with universe/rank changes; simultaneous baseline comparisons use identical scores.",
+        "Sensitivity is descriptive; no penalty is selected or tuned on this evaluation period.",
+        "Estimation, survivorship/selection, vintage, missing-disclosure and parameter-overfitting risks remain."
+      ]
+    },
+    "exports": {
+      "exclusions": {},
+      "reason": null,
+      "status": "COMPLETED",
+      "warnings": []
+    },
+    "figures": {
+      "exclusions": {},
+      "reason": null,
+      "status": "COMPLETED",
+      "warnings": []
+    },
+    "portfolio": {
+      "exclusions": {},
+      "reason": "SYNTHETIC in-sample optimization",
+      "status": "COMPLETED",
+      "warnings": [
+        "SYNTHETIC demonstration only: every company, price, disclosure and result is artificial.",
+        "In-sample historical sample means are uncertain estimates, not forecasts or realized/backtested returns.",
+        "Long-book rank-carbon exposure is a relative research proxy, not intensity, financed/avoided emissions or decarbonization.",
+        "Short carbon measurements are context only; shorts never cancel long-book carbon exposure.",
+        "Equal long/short gross allocations imply dollar neutrality, not market-beta neutrality.",
+        "No transaction costs, borrow fees, execution, out-of-sample validation or historical constituent reconstruction."
+      ]
+    },
+    "quality": {
+      "reason": "Separate deterministic synthetic recipes; no DB inputs",
+      "status": "COMPLETED"
+    },
+    "sectors": {
+      "exclusions": {},
+      "reason": null,
+      "status": "COMPLETED",
+      "warnings": []
+    },
+    "sensitivity": {
+      "exclusions": {},
+      "reason": "SYNTHETIC in-sample optimization",
+      "status": "COMPLETED",
+      "warnings": [
+        "SYNTHETIC demonstration only: every company, price, disclosure and result is artificial.",
+        "In-sample historical sample means are uncertain estimates, not forecasts or realized/backtested returns.",
+        "Long-book rank-carbon exposure is a relative research proxy, not intensity, financed/avoided emissions or decarbonization.",
+        "Short carbon measurements are context only; shorts never cancel long-book carbon exposure.",
+        "Equal long/short gross allocations imply dollar neutrality, not market-beta neutrality.",
+        "No transaction costs, borrow fees, execution, out-of-sample validation or historical constituent reconstruction."
+      ]
+    },
+    "sources": {
+      "exclusions": {},
+      "reason": null,
+      "status": "COMPLETED",
+      "warnings": []
+    },
+    "statistics": {
+      "exclusions": {},
+      "reason": null,
+      "status": "COMPLETED",
+      "warnings": [
+        "Exploratory association; no causal interpretation or investment conclusion",
+        "P-values require reviewed independent sampling; Pearson also requires bivariate normality; Spearman asymptotic significance is restricted to n > 500"
+      ]
+    }
+  },
+  "synthetic": true,
+  "versions": {
+    "carbon-aware-api": "0.1.0",
+    "clarabel": "0.11.1",
+    "cvxpy": "1.9.3",
+    "matplotlib": "3.10.8",
+    "numpy": "2.5.4",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1"
+  }
+}

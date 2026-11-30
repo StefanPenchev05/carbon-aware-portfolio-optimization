@@ -1,0 +1,5 @@
+group,status,valid_pairs,distinct_companies,coefficient_pearson,coefficient_spearman,p_value_pearson,p_value_spearman
+all,exploratory,8,8,0.6574665593244462,0.5714285714285715,,
+Energy,insufficient,3,3,,,,
+Industrials,insufficient,3,3,,,,
+Pharmaceuticals,insufficient,2,2,,,,

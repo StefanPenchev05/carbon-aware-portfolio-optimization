@@ -1,0 +1,125 @@
+{
+  "alignment": "point-in-time",
+  "coefficient_pearson": 0.6574665593244462,
+  "coefficient_spearman": 0.5714285714285715,
+  "distinct_companies": 8,
+  "exclusions": {},
+  "message": null,
+  "mode": "cross-section",
+  "p_value_pearson": null,
+  "p_value_spearman": null,
+  "periods": [
+    2024
+  ],
+  "points": [
+    {
+      "company": "SYNTHETIC History 01",
+      "company_id": 20001,
+      "comparability_group": "SYNTHETIC comparable group",
+      "currency": "EUR",
+      "disclosure_date": "2023-04-03",
+      "disclosure_year": 2022,
+      "period": 2024,
+      "sector": "Energy",
+      "x": 900000.0,
+      "y": 0.2007177514551497
+    },
+    {
+      "company": "SYNTHETIC History 02",
+      "company_id": 20002,
+      "comparability_group": "SYNTHETIC comparable group",
+      "currency": "EUR",
+      "disclosure_date": "2023-04-03",
+      "disclosure_year": 2022,
+      "period": 2024,
+      "sector": "Industrials",
+      "x": 600000.0,
+      "y": -0.08543641202796703
+    },
+    {
+      "company": "SYNTHETIC History 03",
+      "company_id": 20003,
+      "comparability_group": "SYNTHETIC comparable group",
+      "currency": "EUR",
+      "disclosure_date": "2023-04-03",
+      "disclosure_year": 2022,
+      "period": 2024,
+      "sector": "Pharmaceuticals",
+      "x": 180000.0,
+      "y": -0.038275665536531056
+    },
+    {
+      "company": "SYNTHETIC History 04",
+      "company_id": 20004,
+      "comparability_group": "SYNTHETIC comparable group",
+      "currency": "EUR",
+      "disclosure_date": "2023-04-03",
+      "disclosure_year": 2022,
+      "period": 2024,
+      "sector": "Energy",
+      "x": 40000.0,
+      "y": -0.4405724228430876
+    },
+    {
+      "company": "SYNTHETIC History 05",
+      "company_id": 20005,
+      "comparability_group": "SYNTHETIC comparable group",
+      "currency": "EUR",
+      "disclosure_date": "2023-04-03",
+      "disclosure_year": 2022,
+      "period": 2024,
+      "sector": "Industrials",
+      "x": 700000.0,
+      "y": -0.14178034282837104
+    },
+    {
+      "company": "SYNTHETIC History 06",
+      "company_id": 20006,
+      "comparability_group": "SYNTHETIC comparable group",
+      "currency": "EUR",
+      "disclosure_date": "2023-04-03",
+      "disclosure_year": 2022,
+      "period": 2024,
+      "sector": "Pharmaceuticals",
+      "x": 120000.0,
+      "y": -0.031016054310875063
+    },
+    {
+      "company": "SYNTHETIC History 07",
+      "company_id": 20007,
+      "comparability_group": "SYNTHETIC comparable group",
+      "currency": "EUR",
+      "disclosure_date": "2023-04-03",
+      "disclosure_year": 2022,
+      "period": 2024,
+      "sector": "Energy",
+      "x": 350000.0,
+      "y": -0.32682575359124955
+    },
+    {
+      "company": "SYNTHETIC History 08",
+      "company_id": 20008,
+      "comparability_group": "SYNTHETIC comparable group",
+      "currency": "EUR",
+      "disclosure_date": "2023-04-03",
+      "disclosure_year": 2022,
+      "period": 2024,
+      "sector": "Industrials",
+      "x": 80000.0,
+      "y": -0.5819611490234617
+    }
+  ],
+  "status": "exploratory",
+  "synthetic": true,
+  "thresholds": {
+    "min_companies": 5,
+    "min_daily_returns": 60,
+    "min_pairs": 5,
+    "min_panel_years": 3
+  },
+  "valid_pairs": 8,
+  "warnings": [
+    "Exploratory association; no causal interpretation or investment conclusion",
+    "P-values require reviewed independent sampling; Pearson also requires bivariate normality; Spearman asymptotic significance is restricted to n > 500"
+  ]
+}
