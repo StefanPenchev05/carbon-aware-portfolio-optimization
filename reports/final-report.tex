@@ -41,7 +41,6 @@
 \raggedbottom
 \clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
 \newcommand{\coeq}{\ensuremath{\mathrm{tCO}_{2}\mathrm{e}}}
-\newcommand{\state}[1]{\textsf{\textbf{\color{ink}#1}}}
 \newcommand{\sourcepath}[1]{\texttt{\small\detokenize{#1}}}
 \newcommand{\draftdate}{13 December 2026}
 \newcommand{\screensource}[1]{\includegraphics[width=\linewidth,height=.395\textheight,keepaspectratio]{figures/ui/#1.png}}
@@ -67,7 +66,7 @@
 \thispagestyle{plain}
 
 \section*{Abstract}
-An emissions figure labelled 2024 may first appear after the last trading day of that year. Using it to construct a portfolio in January 2024 would give the model information it could not have had. This project implements a web application that preserves disclosure vintages, checks the trading sessions behind each return and applies the same eligibility rules to two long--short portfolios. A relative emissions penalty distinguishes the carbon-aware allocation from its traditional counterpart. The intended study covers Energy, Industrials and Pharmaceuticals in a European equity universe during 2022--2025. The pilot contains 64 disclosure records for 12 issuers across 38 distinct company--years. It yields no eligible annual return--emissions pairs and no evaluable holding periods. Its evidence supports a coverage audit. Separate experiments on artificial histories exercise the statistical, optimization and accounting procedures. They illustrate why a lower fitted carbon score alone says little about subsequent risk or the physical emissions of an issuer.
+An emissions figure labelled 2024 may first appear after the last trading day of that year. Using it to construct a portfolio in January 2024 would give the model information it could not have had. This project implements a web application that preserves disclosure vintages, checks the trading sessions behind each return and applies the same eligibility rules to two long--short portfolios. A relative emissions penalty distinguishes the carbon-aware allocation from its traditional counterpart. The intended study covers Energy, Industrials and Pharmaceuticals in a European equity universe during 2022--2025. The pilot contains 72 disclosure records for 13 issuers across 42 distinct company--years. The 31 closing observations permit a price-only comparison of two London listings. They yield no eligible annual return--emissions pairs and no evaluable holding periods. Separate experiments on artificial histories exercise the statistical, optimization and accounting procedures. They illustrate why a lower fitted carbon score alone says little about subsequent risk or the physical emissions of an issuer.
 
 \medskip\noindent\textbf{Keywords}\quad
 Portfolio optimization, greenhouse gas accounting, point-in-time data, long--short portfolios, walk-forward evaluation.
@@ -109,7 +108,7 @@ Scope~3 covers other indirect emissions along the value chain. Category coverage
 \label{sec:data}
 
 \subsection{Universe and evidence}
-The design targets a pilot of roughly four to six issuers per research sector. The STOXX Europe 600 provides the selection context~\cite{stoxx}. The cohort is retrospective. An issuer named in a later factsheet cannot be presumed to have been investable throughout 2022--2025. Index observations from the original pilot are excluded from model construction.
+The retrospective cohort contains four to five issuers per sector. The original pilot records Siemens in a September 2026 STOXX Europe 600 factsheet~\cite{stoxx}. All 13 identifiers also appear in a \href{https://en.wikipedia.org/w/index.php?title=STOXX_Europe_600\&oldid=1388023549}{secondary list dated 30 October 2026} (Wikipedia contributors). Neither source establishes investability in 2022--2025. Both are excluded from model construction.
 
 The security record associates a company with an International Securities Identification Number (ISIN), ticker, venue, quote currency and classification. A valid ISIN checksum is a useful transcription check, but the listing and share class still require independent confirmation. An ordinary share and its depositary receipt can differ in currency and conversion ratio. Even for a single listing, confusing pence with pounds introduces a factor of 100 into a price level.
 
@@ -120,7 +119,7 @@ The Siemens 2024 sustainability report supplies two fiscal years of Scope~1 and 
 
 The Novartis 2024 report presents three years of comparatives and two bases for Scope~2~\cite{novartis}. The importer stores six rows. They represent three issuer--years. Scope~1 appears in both rows for a given year and must be counted only once. The 2024 operational figures include estimates, which remain flagged. All three years belong to the 31 January 2025 release. Consequently, this vintage cannot inform an annual return window starting on 1 January 2025, even for its 2022 figures.
 
-The expansion draws on foreign issuers' public filings in the US Securities and Exchange Commission's EDGAR archive~\cite{edgar}, together with DSV's annual report~\cite{dsv}. The recorded date normally follows the filing or the dated release containing the figures. For example, Eni's full-year release contains direct emissions only in the selected table~\cite{eni}. Rentokil Initial supplies a location-based series~\cite{rentokil}. Neither record can be used to calculate the required market-based sum. In contrast, Shell and AstraZeneca present both Scope~2 bases in their selected annual tables~\cite{shell,azn}.
+The expansion draws on foreign issuers' public filings in the US Securities and Exchange Commission's EDGAR archive~\cite{edgar}, together with reports from DSV and Sandvik~\cite{dsv,sandvik}. The recorded date normally follows the filing or the dated release containing the figures. For example, Eni's full-year release contains direct emissions only in the selected table~\cite{eni}. Rentokil Initial supplies a location-based series~\cite{rentokil}. Neither record can be used to calculate the required market-based sum. In contrast, Shell and AstraZeneca present both Scope~2 bases in their selected annual tables~\cite{shell,azn}. Sandvik reports Scope~2 in CO$_2$ equivalents but explains that its 2024 factors cover only CO$_2$~\cite{sandvik}. A recorded basis and unit alone cannot establish compatibility.
 
 \begin{table}[t]
 \caption{Dates kept separate by the research protocol.}
@@ -227,7 +226,7 @@ Short positions make no direct contribution to $C$. A short sale cannot cancel a
 \subsection{Objective and constraints}
 Let $g_L,g_S$ be positive long and short exposure magnitudes and $b$ the absolute position cap. The optimization is
 \begin{equation}
- \max_{\mathbf w}\ 
+ \max_{\mathbf w}\;
  \boldsymbol\mu^\top\mathbf w
  -\gamma\big(\mathbf w^\top\Sigma\mathbf w\big)
  -\lambda C(\mathbf w)
@@ -355,6 +354,7 @@ Energy & \href{https://www.sec.gov/Archives/edgar/data/313807/000031380724000008
 \midrule
 Industrials & \href{https://www.globenewswire.com/news-release/2025/02/04/3019988/0/en/dsv-1150-2024-annual-report.html}{DSV} & DKK & 2022--24 & 6 & 3 & 3 & 3\\
 & \href{https://www.sec.gov/Archives/edgar/data/930157/000110465925027955/tm251260d2_ex99-1.pdf}{Rentokil Initial} & GBX & 2022--24 & 3 & 0 & 3 & 0\\
+& \href{https://www.annualreport.sandvik/en/2024/_assets/downloads/entire-en-svk-ar24.pdf}{Sandvik} & SEK & 2022--25 & 8 & 4 & 4 & 2\\
 & \href{https://assets.new.siemens.com/siemens/assets/api/uuid:32a7154d-edba-47bc-8e9b-9761617ba774/sustainability-report.pdf}{Siemens} & EUR & 2023--24 & 2 & 2 & 0 & 0\\
 \midrule
 Pharmaceuticals & \href{https://www.sec.gov/Archives/edgar/data/901832/000110465925014750/azn-20241231xex15d4.htm}{AstraZeneca} & GBX & 2022--25 & 8 & 4 & 4 & 4\\
@@ -362,7 +362,7 @@ Pharmaceuticals & \href{https://www.sec.gov/Archives/edgar/data/901832/000110465
 & \href{https://www.novartis.com/sites/novartis_com/files/novartis-integrated-report-2024.pdf}{Novartis} & CHF & 2022--24 & 6 & 3 & 3 & 3\\
 & \href{https://www.sec.gov/Archives/edgar/data/353278/000162828025003920/nvo-20241231_d2.htm}{Novo Nordisk} & DKK & 2023--25 & 5 & 3 & 2 & 3\\
 \midrule
-\multicolumn{4}{@{}l}{\textbf{Total across the retrospective cohort}} & 64 & 31 & 29 & 13\\
+\multicolumn{4}{@{}l}{\textbf{Total across the retrospective cohort}} & 72 & 35 & 33 & 15\\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -370,7 +370,7 @@ Pharmaceuticals & \href{https://www.sec.gov/Archives/edgar/data/901832/000110465
 \section{Corporate results}
 \label{sec:results}
 \subsection{Coverage audit}
-The retrospective sample contains 12 issuers and 38 distinct company--years. Table~\ref{tab:firms} separates the 64 recorded rows from the years covered by each measure. All 38 company--years include a Scope~1 figure. Of these, 31 have market-based Scope~2, 29 have location-based Scope~2 and 13 contain Scope~3. An absent value describes the collection, since additional reports may contain information outside the selected source tables.
+The retrospective sample contains 13 issuers and 42 distinct company--years. Table~\ref{tab:firms} separates the 72 recorded rows from the years covered by each measure. All 42 company--years include a Scope~1 figure. Of these, 35 have market-based Scope~2, 33 have location-based Scope~2 and 15 contain Scope~3. An absent value describes the collection, since additional reports may contain information outside the selected source tables.
 
 \begin{table}[htbp]
 \caption{Issuers with a published Scope~1 and market-based Scope~2 record strictly before 1 January. Counts include flagged estimates and apply no financial, historical universe or boundary review.}
@@ -381,18 +381,36 @@ The retrospective sample contains 12 issuers and 38 distinct company--years. Tab
 Sector & 2022 & 2023 & 2024 & 2025\\
 \midrule
 Energy & 0 & 0 & 4 & 4\\
-Industrials & 0 & 0 & 0 & 1\\
+Industrials & 0 & 0 & 1 & 2\\
 Pharmaceuticals & 0 & 0 & 2 & 3\\
 \midrule
-Total & 0 & 0 & 6 & 8\\
+Total & 0 & 0 & 7 & 9\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-The difference between publication and reporting year is material. Table~\ref{tab:pilot} counts each company once if any qualifying record had been published by the relevant cutoff. At the start of 2024, only six issuers meet the date and scope screen. At the start of 2025, the count reaches eight. Even if all price histories were complete, no sector could reach five firms at either cutoff with these disclosures.
+The difference between publication and reporting year is material. Table~\ref{tab:pilot} counts each company once if any qualifying record had been published by the relevant cutoff. At the start of 2024, only seven issuers meet the date and scope screen. At the start of 2025, the count reaches nine. Even if all price histories were complete, no sector could reach five firms at either cutoff with these disclosures.
 
 \subsection{Financial coverage}
-The financial pilot includes seven unadjusted Siemens closing observations, one DSV close and two Rentokil Initial closes~\cite{siemensprices,dsv,rentokil}. They refer to specific dates and have no documented total-return adjustment. A table of selected closes cannot establish the intervening price path, the treatment of distributions or the depth of a drawdown.
+The collection contains 31 dated equity closes for seven issuers. The industrial observations comprise seven Siemens closes, one DSV close and two Rentokil Initial closes~\cite{siemensprices,dsv,rentokil}. The remaining 21 observations come from public filings by Shell, AstraZeneca, Novartis and GSK. None has a documented total-return adjustment.
+
+Two London listings have consecutive year-end closing observations. Shell's remuneration disclosures identify the final market dates as 30 December 2022, 29 December 2023 and 31 December in 2024 and 2025~\cite{shellprices}. AstraZeneca's year-end ordinary share quotes were matched to the same exchange dates~\cite{aznprices}. After expressing sterling prices consistently in pence, the proportional price change between successive endpoints is $Q_y/Q_{y-1}-1$, where $Q_y$ denotes the raw closing quote at year end.
+
+\begin{table}[htbp]
+\caption{Observed changes between London year-end closes. The calculation uses unadjusted ordinary share prices and includes no dividend reinvestment.}
+\label{tab:prices}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Issuer & 2023 & 2024 & 2025\\
+\midrule
+Shell & $+10.576\%$ & $-3.733\%$ & $+10.662\%$\\
+AstraZeneca & $-5.509\%$ & $-1.245\%$ & $+31.735\%$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The two price changes differ in sign in 2023, are both negative in 2024 and are both positive in 2025 (Table~\ref{tab:prices}). This is a description of two securities. The price endpoints do not establish total returns, the intervening daily path or the depth of a drawdown. They are excluded from correlations, covariance estimation and historical evaluation.
 
 \subsection{Research questions}
 \textbf{RQ1.} The 2022--2025 panel has no eligible pairs after financial and methodological review. There is no empirical Pearson or Spearman coefficient to interpret and no return comparison by sector. Pooling dates or companies with unreviewed histories cannot repair this absence. The source coverage itself is informative about availability, publication lag and methodological differences.
@@ -437,7 +455,7 @@ This working draft uses the Winter project declaration, the November report and 
 \appendix
 \section{Synthetic validation}
 \label{app:synthetic}
-All numerical results in this appendix use artificial companies. They concern implementation behaviour under fixed inputs. The annual and historical procedures use seed 20261106. The one-time optimization uses a different generator with seed 20261103. The artificial weekday calendar deliberately omits real exchange holidays.
+All numerical results in this appendix use artificial companies. They concern implementation behaviour under fixed inputs. The annual and historical procedures use seed 20261106. The one-time optimization uses a different generator with seed 20261103. The artificial calendar treats every weekday as a session, including real exchange holidays.
 
 \subsection{Annual observations}
 The 2024 cross-section has eight fictional companies. Its latest eligible disclosures concern 2022 and were published on 3 April 2023 in the simulated record. The next vintage becomes available on 15 July 2024, too late to enter this annual calculation.
@@ -517,13 +535,20 @@ The historical grid also includes $\lambda=0.05$ and $0.25$. Their cumulative re
 
 \section{Reproduction notes}
 \label{app:repro}
-The public demonstration uses the file \sourcepath{synthetic.json} in the configuration directory. Its manifest records the configuration, input digests, code identity and output hashes. The tables here round the exported values only for display. Reproduction should compare unrounded quantities within solver tolerance.
+The public demonstration uses the file \sourcepath{synthetic.json} in the configuration directory. Run the following command at the project root after installing the Python research dependencies. Use a new directory for every repetition.
+\begin{flushleft}
+\footnotesize\ttfamily
+python scripts/run\_research.py \textbackslash\\
+\hspace*{1em}--config research/configs/synthetic.json \textbackslash\\
+\hspace*{1em}--output research/outputs/synthetic/replay
+\end{flushleft}
+\noindent The comparison run is \sourcepath{reference-2026-11-30} in the same parent directory. Its manifest records the configuration, input digests, code identity and output hashes. The tables here round the exported values only for display. Reproduction should compare unrounded quantities within solver tolerance.
 
 A reviewer can trace Figure~\ref{fig:pairs} to the company--year pairs, Figure~\ref{fig:weights} to the weights table and Figure~\ref{fig:history} to daily equity. The plotting script checks each CSV against its manifest. The nine paired reductions can be reproduced by joining the two rebalance series on decision date and counting differences below $-10^{-7}$.
 
-Tests verify the sign of a short loss and the treatment of future prices, late disclosures and missing holding observations. The latter must stop the comparison rather than select survivors. The repository's validation record documents the test execution, browser checks, commands and environment. These checks assess the implementation. A genuine replication also requires authorized source bundles, original trading calendars and independent review of inventory boundaries and historical inclusion.
+Tests verify the sign of a short loss and the treatment of future prices, late disclosures and missing holding observations. The latter must stop the comparison rather than select survivors. The public report can be recompiled with Tectonic and the checked-in figures by running \sourcepath{python scripts/build_report_pdf.py}. The repository's validation record documents the test execution, browser checks, commands and environment. These checks assess the implementation. A genuine replication also requires authorized source bundles, original trading calendars and independent review of inventory boundaries and historical inclusion.
 
-\balance
+\IfFileExists{\jobname.bbl}{\balance}{}
 {\small\raggedright
 \bibliographystyle{unsrt}
 \bibliography{references}
@@ -568,7 +593,7 @@ Tests verify the sign of a short loss and the treatment of future prices, late d
 \noindent These views use different synthetic protocols. Their fitted returns and subsequent gains or losses refer to distinct experiments.
 
 \begin{center}
-  \screensource{portfolio}
+  \includegraphics[width=\linewidth,height=.481\textheight,keepaspectratio]{figures/ui/portfolio.png}
   \captionof{figure}{Portfolio optimization. The sensitivity plot shows how the fitted long-book score changes as the penalty increases.}
   \label{fig:portfolio}
 \end{center}
