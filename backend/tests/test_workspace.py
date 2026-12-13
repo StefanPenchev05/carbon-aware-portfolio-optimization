@@ -89,3 +89,10 @@ def test_membership_audit_keeps_distinct_sources_and_dates_in_order(client, seed
         dict(index_name="Test", as_of="2026-09-01", manifest_sha256="1" * 64),
         dict(index_name="Test", as_of="2026-10-01", manifest_sha256="0" * 64),
     ]
+
+
+def test_company_observations_carry_the_selected_listing_isin(client):
+    for company in client.get("/api/companies").json():
+        for name in ("prices", "emissions"):
+            rows = client.get(f"/api/companies/{company['id']}/{name}").json()
+            assert all(row["isin"] == company["isin"] for row in rows)

@@ -85,6 +85,7 @@ class CompanyOut(CompanyCSV, ORM):
 
 
 class PriceOut(ORM):
+    isin: str | None = None
     date: date
     close: float
     adjusted_close: float | None

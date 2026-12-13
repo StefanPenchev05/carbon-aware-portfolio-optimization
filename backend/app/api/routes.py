@@ -41,10 +41,13 @@ def company(company_id: int, db=Depends(get_db)):
 
 @router.get("/companies/{company_id}/prices", response_model=list[PriceOut])
 def prices(company_id: int, start: date | None = None, end: date | None = None, db=Depends(get_db)):
-    require_company(db, company_id)
+    company = require_company(db, company_id)
     if start and end and start > end:
         raise HTTPException(422, "start must not be after end")
-    return [catalog.serialize(db, p) for p in catalog.observations(db, StockPrice, company_id, start, end)]
+    return [
+        {**catalog.serialize(db, p), "isin": company.isin}
+        for p in catalog.observations(db, StockPrice, company_id, start, end)
+    ]
 
 
 @router.get("/companies/{company_id}/emissions", response_model=list[EmissionOut])
@@ -54,11 +57,12 @@ def emissions(
     end_year: int | None = Query(None, ge=1900, le=2200),
     db=Depends(get_db),
 ):
-    require_company(db, company_id)
+    company = require_company(db, company_id)
     if start_year is not None and end_year is not None and start_year > end_year:
         raise HTTPException(422, "start_year must not be after end_year")
     return [
-        catalog.serialize(db, p) for p in catalog.observations(db, CarbonEmission, company_id, start_year, end_year)
+        {**catalog.serialize(db, p), "isin": company.isin}
+        for p in catalog.observations(db, CarbonEmission, company_id, start_year, end_year)
     ]
 
 

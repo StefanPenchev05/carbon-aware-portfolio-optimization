@@ -1,0 +1,317 @@
+{
+  "bundles": [
+    {
+      "source_name": "DSV annual report 2024 | announcement 1150 v1",
+      "reference": "https://ml-eu.globenewswire.com/Resource/Download/c688394c-bc90-4e16-a8b4-779b40d5afbd",
+      "retrieved_at": "2026-12-13T11:42:10.288862+00:00",
+      "license_reference": "https://www.dsv.com/en/about-dsv/legal-notice",
+      "usage_permission": "Private non-commercial use with original notices retained. Original issuer public announcement, no republication.",
+      "notes": "Annual report 4 February 2025 issued by DSV A/S via GlobeNewswire. Printed p.41/PDF 43: ISIN, Nasdaq Copenhagen, closing price 3 Oct 2024 in DKK. Year-end labels not inferred as sessions. Pp.49 and 62-63: ESRS E1-6 with estimates. See https://www.globenewswire.com/news-release/2025/02/04/3019988/0/en/dsv-1150-2024-annual-report.html",
+      "synthetic": false,
+      "files": {
+        "companies.csv": "3319de9f75f34ae098e4e6f0f32be7093c3c5b31a6daca6443e4ba7d110a0910",
+        "prices.csv": "16b6d73c5f1b8aa8567ddfdf7252cb73aebdd02bb944e52d19fdab81ed2dbc3c",
+        "emissions.csv": "8357d9549487e119aaabedfa16166fccdfa1aecd41749fe80accec266e0acf6d"
+      },
+      "raw_files": {
+        "sources/dsv2024.pdf": "ad1823fbce784f8b1246babb529a5487d9e3ac0647d290db49c5f771bd527347"
+      },
+      "private_bundle": "data/private/industry_winter_v1",
+      "manifest_sha256": "7cc58caa3d376591854a407cd88237bb46569d50c95ca5e657cde21cf2fc93b0",
+      "rows": {
+        "companies.csv": 1,
+        "prices.csv": 1,
+        "emissions.csv": 6
+      }
+    },
+    {
+      "source_name": "Rentokil Initial plc | EDGAR 6-K 2025-03-26 v1",
+      "reference": "https://www.sec.gov/Archives/edgar/data/930157/000110465925027955/tm251260d2_ex99-1.pdf",
+      "retrieved_at": "2026-12-13T11:43:13.009077+00:00",
+      "license_reference": "https://www.sec.gov/about/webmaster-frequently-asked-questions",
+      "usage_permission": "SEC Webmaster FAQ permits reuse of EDGAR public filings. Local academic analysis only, retain original notices and do not republish filings or an extracted data product.",
+      "notes": "SEC accession 0001104659-25-027955 exhibit 99.1. Energy-derived group figures printed p.79 with exclusions. P.143 n.1 explicitly labelled first-trading-day closing prices, quoted in pence unchanged. RTO GBP ordinary traded GBX, not New York ADS. https://www.londonstockexchange.com/en/quote/equity/RTO/rentokil-initial-plc",
+      "synthetic": false,
+      "files": {
+        "companies.csv": "025ec8218142d09e8a09d8f918e0b2492fb1bd5ffa90fb89935799054597b3a1",
+        "emissions.csv": "96edabef9b5acbdd3c56fc30b6e5afcab939d2eadbb53b0c48afd45e03a8e182",
+        "prices.csv": "b140b4254c0b7c12a21b5a4425cba822499723ade407da1cbfe77942343361c5"
+      },
+      "raw_files": {
+        "sources/rto.pdf": "5302caf661081716f10abc2b8c183968db51b7beb7751147a6f06d2b469f5ad9"
+      },
+      "private_bundle": "data/private/rentokil_winter_v1",
+      "manifest_sha256": "66b6eea2e4883bdbb72ee19f4165808df6fb19def3b92990a05963e461cca2f4",
+      "rows": {
+        "companies.csv": 1,
+        "emissions.csv": 3,
+        "prices.csv": 2
+      }
+    },
+    {
+      "source_name": "EDGAR issuer-reported closing observations 2022-25 v1",
+      "reference": "https://www.sec.gov/edgar/search/",
+      "retrieved_at": "2026-12-13T11:48:05.211941+00:00",
+      "license_reference": "https://www.sec.gov/about/webmaster-frequently-asked-questions",
+      "usage_permission": "SEC Webmaster FAQ permits reuse of EDGAR public filings. Local academic analysis only, retain original notices and do not republish filings or an extracted data product.",
+      "notes": "Sparse dated closes from Shell, AstraZeneca, Novartis and GSK annual filings. London sterling multiplied by 100 for GBX where necessary. Swiss quotes CHF. No totals or adjusted series. See docs/final-data-acquisition.md and private reviewed.json for source cells. GSK 17 Feb 2025 conflicting notes excluded.",
+      "synthetic": false,
+      "files": {
+        "prices.csv": "bcb62a35efec0b52401ba6ce3ce91826078303f12ae49ae780c3273e4eb30a5a"
+      },
+      "raw_files": {
+        "reviewed.json": "af4e02e22855005b218f6740a71c265af783c83edf41c7e82b81cb3fb0b86243",
+        "sources/azn24.pdf": "f0f1845b0e342ca2600d7ba75b3048619f86edef210ff5dce6047a8dd4276ea7",
+        "sources/azn25.htm": "b03127964f1e20f73bae2b291a38d2eef79910a0fe537d43b934e5d4a8dbec5b",
+        "sources/gsk23.htm": "c7b4b6bd44c4a7dad8f0ac2538783d5b3debc61342362f4939fcf759ba1c1307",
+        "sources/gsk24.htm": "1c0168b338946a07c66f6273de955d66aadf3c45ecfbc35dbf353b1a6319960d",
+        "sources/nov22.htm": "efa59a353c756a56b77ce571e2a0f4f87126b20565aea1c03b6782f6e5df6db1",
+        "sources/nov22.pdf": "41ac7edd2d474b11107c3d681596aa897a5b2864cd8b0ac5e25828ba7ab28a76",
+        "sources/nov24.htm": "9ff9499fc12dc19094f09083578674668576964af3c19fe0c0678dfadbb87c4d",
+        "sources/nov25.pdf": "2feeac7282f4f38b642d37a4061d8576b7abb493f10e7862cb257191eab44079",
+        "sources/shell22.htm": "1738206c7a2807b4b7f3bb9eedc519af8cd843e613a16017dd5688f8a1ecfcdb",
+        "sources/shell23.htm": "d86290773f0ea1739e32619a3aee1ec415f96a0a33d6abe0f8bf047195d6cd84",
+        "sources/shell24.htm": "32acaee57ffc36653d42da00138343f1530396da7ff364cd1e8758e7214481ce",
+        "sources/shell25.htm": "cbefff896c00316da33954a5ef30e4a5947531338538fad7fb70f86bcbc705de"
+      },
+      "private_bundle": "data/private/sec_closes_v1",
+      "manifest_sha256": "1fc94a3cd96163be437751ff61593ba365d7e41313add4aff9afbac5aa572562",
+      "rows": {
+        "prices.csv": 21
+      },
+      "price_evidence": [
+        {
+          "isin": "GB00BP6MXD84",
+          "date": "2022-12-30",
+          "unit": "GBP",
+          "stored_unit": "GBX",
+          "file": "shell22.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1306965/000130696523000007/shel-20221231.htm",
+          "retrieved_at": "2026-12-13T11:44:10.462644+00:00",
+          "locator": "Annual Report on Remuneration p.183 shareholding table n.B closing price on last market day, sterling line"
+        },
+        {
+          "isin": "GB0009895292",
+          "date": "2022-12-30",
+          "unit": "GBX",
+          "stored_unit": "GBX",
+          "file": "azn24.pdf",
+          "url": "https://www.sec.gov/Archives/edgar/data/901832/000110465925014732/tm251208d3_ex99-1.pdf",
+          "retrieved_at": "2026-12-13T11:47:28.489426+00:00",
+          "locator": "Issued share capital, shareholdings and share prices. London ordinary closing price, At year end (pence), year column. 2024 annual report PDF p.231. Session matched to same XLON final market date explicitly identified in Shell 20-F for this year. 2023 and 2024 closing prices agree in both AZN filings."
+        },
+        {
+          "isin": "GB00BP6MXD84",
+          "date": "2023-12-29",
+          "unit": "GBP",
+          "stored_unit": "GBX",
+          "file": "shell23.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1306965/000130696524000026/shel-20231231.htm",
+          "retrieved_at": "2026-12-13T11:44:26.168804+00:00",
+          "locator": "Annual Report on Remuneration p.187 shareholding table n.B closing price on last market day, sterling line"
+        },
+        {
+          "isin": "GB0009895292",
+          "date": "2023-12-29",
+          "unit": "GBX",
+          "stored_unit": "GBX",
+          "file": "azn24.pdf",
+          "url": "https://www.sec.gov/Archives/edgar/data/901832/000110465925014732/tm251208d3_ex99-1.pdf",
+          "retrieved_at": "2026-12-13T11:47:28.489426+00:00",
+          "locator": "Issued share capital, shareholdings and share prices. London ordinary closing price, At year end (pence), year column. 2024 annual report PDF p.231. Session matched to same XLON final market date explicitly identified in Shell 20-F for this year. 2023 and 2024 closing prices agree in both AZN filings."
+        },
+        {
+          "isin": "GB00BP6MXD84",
+          "date": "2024-12-31",
+          "unit": "GBP",
+          "stored_unit": "GBX",
+          "file": "shell24.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1306965/000130696525000007/shel-20241231.htm",
+          "retrieved_at": "2026-12-13T11:44:28.365119+00:00",
+          "locator": "Annual Report on Remuneration p.193 shareholding table n.B closing price on last market day, sterling line"
+        },
+        {
+          "isin": "GB0009895292",
+          "date": "2024-12-31",
+          "unit": "GBX",
+          "stored_unit": "GBX",
+          "file": "azn24.pdf",
+          "url": "https://www.sec.gov/Archives/edgar/data/901832/000110465925014732/tm251208d3_ex99-1.pdf",
+          "retrieved_at": "2026-12-13T11:47:28.489426+00:00",
+          "locator": "Issued share capital, shareholdings and share prices. London ordinary closing price, At year end (pence), year column. 2024 annual report PDF p.231. Session matched to same XLON final market date explicitly identified in Shell 20-F for this year. 2023 and 2024 closing prices agree in both AZN filings."
+        },
+        {
+          "isin": "GB00BP6MXD84",
+          "date": "2025-12-31",
+          "unit": "GBP",
+          "stored_unit": "GBX",
+          "file": "shell25.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm",
+          "retrieved_at": "2026-12-13T11:44:30.413232+00:00",
+          "locator": "Annual Report on Remuneration p.186 shareholding table n.C closing price on last market day, sterling line"
+        },
+        {
+          "isin": "GB0009895292",
+          "date": "2025-12-31",
+          "unit": "GBX",
+          "stored_unit": "GBX",
+          "file": "azn25.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231x20f.htm",
+          "retrieved_at": "2026-12-13T11:44:32.384314+00:00",
+          "locator": "Issued share capital, shareholdings and share prices. London ordinary closing price, At year end (pence), year column. 2025 Form 20-F. Session matched to same XLON final market date explicitly identified in Shell 20-F for this year. 2023 and 2024 closing prices agree in both AZN filings."
+        },
+        {
+          "isin": "CH0012005267",
+          "date": "2022-01-26",
+          "unit": "CHF",
+          "stored_unit": "CHF",
+          "file": "nov22.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1114448/000137036823000006/nvs-20221231.htm",
+          "retrieved_at": "2026-12-13T11:45:47.564936+00:00",
+          "locator": "2022 Form 20-F item 6 annual incentive grant note. CHF per Novartis share only, exclude USD ADR. Sandoz spin-off not adjusted."
+        },
+        {
+          "isin": "CH0012005267",
+          "date": "2023-01-25",
+          "unit": "CHF",
+          "stored_unit": "CHF",
+          "file": "nov22.pdf",
+          "url": "https://www.sec.gov/Archives/edgar/data/1114448/000137036823000009/a230201-99_1.pdf",
+          "retrieved_at": "2026-12-13T11:44:34.434650+00:00",
+          "locator": "2022 Annual Report p.167 Item 9 Swiss close. CHF per Novartis share only, exclude USD ADR. Sandoz spin-off not adjusted."
+        },
+        {
+          "isin": "CH0012005267",
+          "date": "2024-01-24",
+          "unit": "CHF",
+          "stored_unit": "CHF",
+          "file": "nov24.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1114448/000137036825000004/nvs-20241231.htm",
+          "retrieved_at": "2026-12-13T11:44:36.518305+00:00",
+          "locator": "2024 Form 20-F item 6 annual incentive grant note (confirmed also in 2023). CHF per Novartis share only, exclude USD ADR. Sandoz spin-off not adjusted."
+        },
+        {
+          "isin": "CH0012005267",
+          "date": "2024-02-01",
+          "unit": "CHF",
+          "stored_unit": "CHF",
+          "file": "nov24.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1114448/000137036825000004/nvs-20241231.htm",
+          "retrieved_at": "2026-12-13T11:44:36.518305+00:00",
+          "locator": "2024 Form 20-F item 6 board equity instalment. CHF per Novartis share only, exclude USD ADR. Sandoz spin-off not adjusted."
+        },
+        {
+          "isin": "CH0012005267",
+          "date": "2024-07-15",
+          "unit": "CHF",
+          "stored_unit": "CHF",
+          "file": "nov24.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1114448/000137036825000004/nvs-20241231.htm",
+          "retrieved_at": "2026-12-13T11:44:36.518305+00:00",
+          "locator": "2024 Form 20-F item 6 board equity instalment. CHF per Novartis share only, exclude USD ADR. Sandoz spin-off not adjusted."
+        },
+        {
+          "isin": "CH0012005267",
+          "date": "2025-01-15",
+          "unit": "CHF",
+          "stored_unit": "CHF",
+          "file": "nov25.pdf",
+          "url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000008/a260204-99_1.pdf",
+          "retrieved_at": "2026-12-13T11:45:51.405833+00:00",
+          "locator": "2025 Annual Report p.94 board equity instalment. CHF per Novartis share only, exclude USD ADR. Sandoz spin-off not adjusted."
+        },
+        {
+          "isin": "CH0012005267",
+          "date": "2025-01-24",
+          "unit": "CHF",
+          "stored_unit": "CHF",
+          "file": "nov24.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1114448/000137036825000004/nvs-20241231.htm",
+          "retrieved_at": "2026-12-13T11:44:36.518305+00:00",
+          "locator": "2024 Form 20-F item 6 annual incentive grant note. CHF per Novartis share only, exclude USD ADR. Sandoz spin-off not adjusted."
+        },
+        {
+          "isin": "CH0012005267",
+          "date": "2025-07-15",
+          "unit": "CHF",
+          "stored_unit": "CHF",
+          "file": "nov25.pdf",
+          "url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000008/a260204-99_1.pdf",
+          "retrieved_at": "2026-12-13T11:45:51.405833+00:00",
+          "locator": "2025 Annual Report p.94 board equity instalment. CHF per Novartis share only, exclude USD ADR. Sandoz spin-off not adjusted."
+        },
+        {
+          "isin": "GB00BN7SWP63",
+          "date": "2023-02-08",
+          "unit": "GBP",
+          "stored_unit": "GBX",
+          "file": "gsk23.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1131399/000113139924000007/gsk-20231231.htm",
+          "retrieved_at": "2026-12-13T11:46:37.684474+00:00",
+          "locator": "Annual report on remuneration PSP awards n.2 CEO, explicit GBP closing share price. Post-Haleon line only."
+        },
+        {
+          "isin": "GB00BN7SWP63",
+          "date": "2023-04-26",
+          "unit": "GBP",
+          "stored_unit": "GBX",
+          "file": "gsk23.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1131399/000113139924000007/gsk-20231231.htm",
+          "retrieved_at": "2026-12-13T11:46:37.684474+00:00",
+          "locator": "Annual report on remuneration PSP awards n.2 CFO, explicit GBP closing share price. Post-Haleon line only."
+        },
+        {
+          "isin": "GB00BN7SWP63",
+          "date": "2024-02-07",
+          "unit": "GBP",
+          "stored_unit": "GBX",
+          "file": "gsk24.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1131399/000113139925000007/gsk-20241231.htm",
+          "retrieved_at": "2026-12-13T11:45:56.453776+00:00",
+          "locator": "Annual report on remuneration DABP and PSP grant awards n.1, explicit GBP closing share price. Post-Haleon line only."
+        },
+        {
+          "isin": "GB00BN7SWP63",
+          "date": "2025-01-21",
+          "unit": "GBP",
+          "stored_unit": "GBX",
+          "file": "gsk24.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1131399/000113139925000007/gsk-20241231.htm",
+          "retrieved_at": "2026-12-13T11:45:56.453776+00:00",
+          "locator": "Annual report on remuneration 2021 PSP vesting, explicit GBP closing share price. Post-Haleon line only."
+        },
+        {
+          "isin": "GB00BN7SWP63",
+          "date": "2025-02-18",
+          "unit": "GBP",
+          "stored_unit": "GBX",
+          "file": "gsk24.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1131399/000113139925000007/gsk-20241231.htm",
+          "retrieved_at": "2026-12-13T11:45:56.453776+00:00",
+          "locator": "Annual report on remuneration 2022 PSP vesting CEO, explicit GBP closing share price. Post-Haleon line only."
+        }
+      ]
+    },
+    {
+      "source_name": "Secondary reference | October 2026 retrospective checks v1",
+      "reference": "https://en.wikipedia.org/w/index.php?title=STOXX_Europe_600&oldid=1388023549",
+      "retrieved_at": "2026-12-13T11:52:49.170861+00:00",
+      "license_reference": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "usage_permission": "Wikipedia contributors, STOXX Europe 600, revision 1388023549. CC BY-SA 4.0. Selected matching ordinary-company ISINs and reformatted three fields for private verification. No reuse right asserted over third-party index data.",
+      "notes": "Secondary snapshot only, 30 October 2026, index components table. No weights or historical membership inferred. The Siemens listing label Frankfurt identifies the line but our issuer-sourced observations are from Xetra. No index file used.",
+      "synthetic": false,
+      "files": {
+        "memberships.csv": "f5f86942281428f7af45310230fb2d91840cb72422db112b201cad23da2d1817"
+      },
+      "raw_files": {
+        "snapshot.html": "c9c83a963556c2291075d33f3a007753add2ed3bde31bb0c3342e89e62e278ff",
+        "review.json": "43f7290e25ff4f556ed99dde0f7fa9cbe16b3e124203fbe3421a08e300aadf2c"
+      },
+      "private_bundle": "data/private/universe_check_v1",
+      "manifest_sha256": "8063293e12605322ff4505323f1d8a8973e80ff3d3281981e1a1b16850add799",
+      "rows": {
+        "memberships.csv": 13
+      }
+    }
+  ]
+}
