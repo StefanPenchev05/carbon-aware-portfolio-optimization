@@ -90,3 +90,40 @@ it("retries failed inventory requests and separates synthetic CSV quality from r
     ),
   ).toBe(true);
 });
+it("keeps descriptive price changes and earlier disclosures out of the CSV demo", async () => {
+  vi.stubGlobal("fetch", async (path: string) => {
+    if (path.includes("quality?synthetic=false"))
+      return { ok: true, json: async () => ({ ...fixture, company_count: 2 }) };
+    if (path.endsWith("coverage-study"))
+      return {
+        ok: true,
+        json: async () => ({
+          issuer_years: 3,
+          prior_disclosures: [
+            { sector: "Energy", year: 2024, companies: 2, both_market: 1 },
+          ],
+          price_changes: [
+            {
+              company: "Test line",
+              isin: "Test",
+              currency: "GBX",
+              start: "2023-12-29",
+              end: "2024-12-31",
+              simple_price_change: -0.125,
+              log_price_change: Math.log(0.875),
+            },
+          ],
+        }),
+      };
+    return fetchMock(path);
+  });
+  render(<Quality />);
+  expect(await screen.findByText("-12.500%")).toBeTruthy();
+  expect(screen.getByText("1 / 2")).toBeTruthy();
+  expect(screen.getByText("-0.13353")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Quality dataset"), {
+    target: { value: "synthetic" },
+  });
+  await screen.findByText("Sector coverage");
+  expect(screen.queryByText("Year-end price changes")).toBeNull();
+});

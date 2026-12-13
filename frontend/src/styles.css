@@ -101,9 +101,7 @@ button,
   border-radius: 0.5rem;
   font-weight: 550;
   padding: 0.5rem 0.85rem;
-  transition:
-    background 0.12s,
-    transform 0.12s;
+  transition: transform 0.12s;
 }
 button:hover {
   background: var(--tint);
@@ -1089,6 +1087,9 @@ summary {
   *::after {
     transition: none !important;
     animation: none !important;
+  }
+  button:active:not(:disabled),
+  .primary:active {
     transform: none;
   }
 }
@@ -1249,4 +1250,20 @@ select,
 }
 #results {
   scroll-margin-top: 5rem;
+}
+@media (max-width: 23rem) {
+  .analysis-filters,
+  .pair,
+  .date-range {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pair {
+    gap: 0;
+  }
+  .metrics dt {
+    align-items: flex-start;
+  }
+  .metrics svg {
+    display: none;
+  }
 }

@@ -22,7 +22,7 @@ import {
 import { api } from "../services/api";
 import { Dataset, Help, Intro, Retry, Status, type Mode } from "./Controls";
 import { Provenance } from "./Observations";
-import type { Quality, Company } from "../types/data";
+import type { Quality, Company, CoverageStudy } from "../types/data";
 
 const fmt = (n: number) => n.toLocaleString("en-GB");
 const span = (years: number[]) =>
@@ -507,6 +507,8 @@ export function Quality() {
               <p>
                 Missing scope counts refer to blank cells in imported rows. A
                 company with no rows has no measured coverage.
+                {mode === "real" &&
+                  " Index snapshots only describe their stated dates. Expand a company below for dates and source details."}
               </p>
               <div className="table-scroll" tabIndex={0}>
                 <table>
@@ -575,6 +577,7 @@ export function Quality() {
                 </p>
               )}
             </article>
+            {mode === "real" && q.company_count > 0 && <Study />}
             <div className="overview">
               <article>
                 <h2>Sources and exclusions</h2>
@@ -582,6 +585,21 @@ export function Quality() {
                   <details key={c.id}>
                     <summary>{c.name}</summary>
                     <Provenance source={c.source} />
+                    {q.companies
+                      .find((row) => row.company_id === c.id)
+                      ?.membership_evidence?.map((record) => (
+                        <p
+                          key={[
+                            record.index_name,
+                            record.as_of,
+                            record.manifest_sha256,
+                          ].join("/")}
+                        >
+                          {record.index_name} · snapshot on {record.as_of}
+                          {record.manifest_sha256 &&
+                            " · source " + record.manifest_sha256.slice(0, 12)}
+                        </p>
+                      ))}
                     {Object.entries(
                       q.companies.find((f) => f.company_id === c.id)
                         ?.return_exclusions ?? {},
@@ -613,6 +631,115 @@ export function Quality() {
           </div>
         </>
       )}
+    </>
+  );
+}
+
+function Study() {
+  const [study, setStudy] = useState<CoverageStudy>();
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setError("");
+    api
+      .coverageStudy(controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setStudy(result);
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) setError(String(e));
+      });
+    return () => controller.abort();
+  }, [attempt]);
+  if (error)
+    return <Retry error={error} retry={() => setAttempt((n) => n + 1)} />;
+  if (!study) return <p role="status">Checking dated observations…</p>;
+  const rows = study.prior_disclosures;
+  const years = [...new Set(rows.map((r) => r.year))];
+  const sectors = [...new Set(rows.map((r) => r.sector))];
+  return (
+    <>
+      <article>
+        <h2>Disclosures available before 1 January</h2>
+        <p>
+          Across {fmt(study.issuer_years)} distinct issuer-years, each cell
+          counts companies with at least one earlier disclosure covering Scope 1
+          and market-based Scope 2. Estimates count. Comparability and
+          eligibility require separate review.
+        </p>
+        <div className="table-scroll" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th>Sector</th>
+                {years.map((year) => (
+                  <th key={year}>{year}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sectors.map((sector) => (
+                <tr key={sector}>
+                  <td>{sector}</td>
+                  {years.map((year) => {
+                    const row = rows.find(
+                      (r) => r.sector === sector && r.year === year,
+                    );
+                    return (
+                      <td key={year}>
+                        {row?.companies
+                          ? row.both_market + " / " + row.companies
+                          : "—"}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </article>
+      <article>
+        <h2>Year-end price changes</h2>
+        <p>
+          Raw closing prices on the same listing. Dividends and corporate
+          actions are excluded. These changes are kept out of return estimates
+          and model inputs.
+        </p>
+        {study.price_changes.length ? (
+          <div className="table-scroll" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Unit</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Change</th>
+                  <th>Log ratio</th>
+                </tr>
+              </thead>
+              <tbody>
+                {study.price_changes.map((r) => (
+                  <tr key={r.isin + r.end}>
+                    <td>{r.company}</td>
+                    <td>{r.currency}</td>
+                    <td>{r.start}</td>
+                    <td>{r.end}</td>
+                    <td>{(100 * r.simple_price_change).toFixed(3)}%</td>
+                    <td>{r.log_price_change.toFixed(5)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="empty">
+            The complete reviewed year-end series is unavailable.
+          </p>
+        )}
+      </article>
     </>
   );
 }

@@ -74,8 +74,31 @@ export interface Quality {
     missing_scope_values: Record<string, number>;
     missing_publication_dates: number;
     membership_snapshots: number;
+    membership_evidence?: {
+      index_name: string;
+      as_of: string;
+      manifest_sha256: string | null;
+    }[];
     unsupported_unit_records: number;
     usable_matched_observations: number;
     return_exclusions: Record<string, number>;
+  }[];
+}
+export interface CoverageStudy {
+  issuer_years: number;
+  prior_disclosures: {
+    year: number;
+    sector: string;
+    companies: number;
+    both_market: number;
+  }[];
+  price_changes: {
+    isin: string;
+    company: string;
+    currency: string;
+    start: string;
+    end: string;
+    simple_price_change: number;
+    log_price_change: number;
   }[];
 }

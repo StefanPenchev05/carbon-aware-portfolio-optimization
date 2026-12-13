@@ -9,7 +9,13 @@ import type {
   PortfolioResponse,
 } from "../types/portfolio";
 import type { Correlation, Data } from "../types/analysis";
-import type { Company, Price, Emission, Quality } from "../types/data";
+import type {
+  Company,
+  Price,
+  Emission,
+  Quality,
+  CoverageStudy,
+} from "../types/data";
 const base = import.meta.env.VITE_API_URL || "";
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`${base}/api${path}`, { signal });
@@ -20,6 +26,8 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   return response.json() as Promise<T>;
 }
 export const api = {
+  coverageStudy: (signal?: AbortSignal) =>
+    get<CoverageStudy>("/analysis/coverage-study", signal),
   quality: (mode: "real" | "synthetic", signal?: AbortSignal) =>
     get<Quality>(`/data/quality?synthetic=${mode === "synthetic"}`, signal),
   readiness: (signal?: AbortSignal) =>
