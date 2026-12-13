@@ -20,10 +20,21 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   return response.json() as Promise<T>;
 }
 export const api = {
- quality: (mode:"real"|"synthetic",signal?:AbortSignal)=>get<Quality>(`/data/quality?synthetic=${mode==="synthetic"}`,signal),
- readiness:(signal?:AbortSignal)=>get<{correlation:Correlation,blockers:string[], adjusted_price_count:number}>("/analysis/readiness?start_year=2022&end_year=2025&mode=panel",signal),
- fx:(currency:string,signal?:AbortSignal)=>get<{date:string,rate:number}[]>(`/data/fx?currency=${encodeURIComponent(currency)}`,signal),
- sectors:(query:URLSearchParams,signal?:AbortSignal)=>get<Record<string,Correlation>>(`/analysis/sectors?${query}`,signal),
+  quality: (mode: "real" | "synthetic", signal?: AbortSignal) =>
+    get<Quality>(`/data/quality?synthetic=${mode === "synthetic"}`, signal),
+  readiness: (signal?: AbortSignal) =>
+    get<{
+      correlation: Correlation;
+      blockers: string[];
+      adjusted_price_count: number;
+    }>("/analysis/readiness?start_year=2022&end_year=2025&mode=panel", signal),
+  fx: (currency: string, signal?: AbortSignal) =>
+    get<{ date: string; rate: number }[]>(
+      `/data/fx?currency=${encodeURIComponent(currency)}`,
+      signal,
+    ),
+  sectors: (query: URLSearchParams, signal?: AbortSignal) =>
+    get<Record<string, Correlation>>(`/analysis/sectors?${query}`, signal),
   evaluationReadiness: (mode: "real" | "synthetic", signal?: AbortSignal) =>
     get<BacktestReadiness>(`/backtest/readiness?data_mode=${mode}`, signal),
   evaluate: async (

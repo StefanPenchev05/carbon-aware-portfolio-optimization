@@ -1,5 +1,5 @@
 export interface Correlation {
- synthetic:boolean;
+  synthetic: boolean;
   status: string;
   message: string | null;
   valid_pairs: number;
@@ -8,7 +8,16 @@ export interface Correlation {
   coefficient_spearman: number | null;
   warnings: string[];
   exclusions: Record<string, number>;
-  points: {company_id:number;company:string;x:number;y:number;currency:string;sector:string;disclosure_year:number;disclosure_date:string|null}[];
+  points: {
+    company_id: number;
+    company: string;
+    x: number;
+    y: number;
+    currency: string;
+    sector: string;
+    disclosure_year: number;
+    disclosure_date: string | null;
+  }[];
 }
 export interface Series {
   company_id: number;
@@ -20,7 +29,11 @@ export interface Series {
   completeness: number | null;
   annualized_volatility: number | null;
   cumulative_return: number | null;
-  periods:{period:string;return_count:number;simple_return:number|null}[];
+  periods: {
+    period: string;
+    return_count: number;
+    simple_return: number | null;
+  }[];
   daily: {
     date: string;
     close: number;
@@ -30,7 +43,7 @@ export interface Series {
   }[];
 }
 export interface Data {
- synthetic:boolean;
+  synthetic: boolean;
   series: Series[];
   carbon: {
     id: number;

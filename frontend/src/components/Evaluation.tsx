@@ -1,4 +1,11 @@
-import {Dataset,Exposure,Help,Intro,ParameterHelp,Status} from "./Controls";
+import {
+  Dataset,
+  Exposure,
+  Help,
+  Intro,
+  ParameterHelp,
+  Status,
+} from "./Controls";
 import { useEffect, useRef, useState } from "react";
 import {
   Bar,
@@ -44,10 +51,13 @@ const initial: BacktestConfiguration = {
 const pct = (v: number | null) =>
   v === null ? "Unavailable" : `${(100 * v).toFixed(2)}%`;
 const num = (v: number | null) => (v === null ? "Unavailable" : v.toFixed(4));
-export const drawdown=(daily:{equity:number}[])=>{
- let peak=1
- return daily.map(({equity})=>{peak=Math.max(peak,equity);return equity/peak-1})
- }
+export const drawdown = (daily: { equity: number }[]) => {
+  let peak = 1;
+  return daily.map(({ equity }) => {
+    peak = Math.max(peak, equity);
+    return equity / peak - 1;
+  });
+};
 export function Evaluation() {
   const [config, setConfig] = useState(initial);
   const [ready, setReady] = useState<BacktestReadiness | null>(null);
@@ -131,20 +141,36 @@ export function Evaluation() {
   const aware = result?.strategies.find(
     (s) => s.carbon_penalty === result.configuration.carbon_penalty,
   );
-  const [chart,setChart]=useState<"return"|"drawdown">("return")
- const baseLoss=drawdown(baseline?.daily??[])
- const awareLoss=drawdown(aware?.daily??[])
- const invalidDates=!config.start_date||!(config.start_date<config.end_date)
- const invalidGrid=grid.split(",").some(v=>!v.trim()||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>10)
- const issue=invalidDates?"The end must follow the first execution date.":invalidGrid?"Use comma-separated penalties between 0 and 10.":""
- const performance =
+  const [chart, setChart] = useState<"return" | "drawdown">("return");
+  const baseLoss = drawdown(baseline?.daily ?? []);
+  const awareLoss = drawdown(aware?.daily ?? []);
+  const invalidDates =
+    !config.start_date || !(config.start_date < config.end_date);
+  const invalidGrid = grid
+    .split(",")
+    .some(
+      (v) =>
+        !v.trim() ||
+        !Number.isFinite(Number(v)) ||
+        Number(v) < 0 ||
+        Number(v) > 10,
+    );
+  const issue = invalidDates
+    ? "The end must follow the first execution date."
+    : invalidGrid
+      ? "Use comma-separated penalties between 0 and 10."
+      : "";
+  const performance =
     baseline && aware
       ? [
           { date: baseline.initial_date, traditional: 0, carbonAware: 0 },
           ...baseline.daily.map((d, i) => ({
             date: d.date,
-            traditional:chart==="return"?d.cumulative_return:baseLoss[i],
-            carbonAware: chart==="return"?aware.daily[i].cumulative_return:awareLoss[i],
+            traditional: chart === "return" ? d.cumulative_return : baseLoss[i],
+            carbonAware:
+              chart === "return"
+                ? aware.daily[i].cumulative_return
+                : awareLoss[i],
           })),
         ]
       : [];
@@ -169,52 +195,71 @@ export function Evaluation() {
       : [];
   return (
     <section aria-label="Historical evaluation">
-      <Intro title="Historical evaluation" description={label} action={<Dataset mode={mode} label="Evaluation dataset" onChange={m=>{setIds("");update("data_mode",m)}}/>}/>
+      <Intro
+        title="Historical evaluation"
+        description={label}
+        action={
+          <Dataset
+            mode={mode}
+            label="Evaluation dataset"
+            onChange={(m) => {
+              setIds("");
+              update("data_mode", m);
+            }}
+          />
+        }
+      />
       <div className="portfolio-layout">
         <aside>
-          <div className="row"><h2>Evaluation protocol</h2><ParameterHelp/></div>
+          <div className="row">
+            <h2>Evaluation protocol</h2>
+            <ParameterHelp />
+          </div>
           <div className="pair">
+            <label>
+              First execution
+              <input
+                type="date"
+                value={config.start_date}
+                onChange={(e) => update("start_date", e.target.value)}
+              />
+            </label>
+            <label>
+              Evaluation end
+              <input
+                type="date"
+                value={config.end_date}
+                onChange={(e) => update("end_date", e.target.value)}
+              />
+            </label>
+          </div>
+          <div className="pair">
+            <label>
+              Training window
+              <select
+                value={config.window}
+                onChange={(e) =>
+                  update("window", e.target.value as "rolling" | "expanding")
+                }
+              >
+                <option value="rolling">Rolling</option>
+                <option value="expanding">Expanding</option>
+              </select>
+            </label>
+            <label title="Daily training returns, plus an initial price baseline. Training always ends before decision.">
+              Training sessions
+              <input
+                type="number"
+                min="60"
+                max="756"
+                value={config.training_sessions}
+                onChange={(e) =>
+                  update("training_sessions", Number(e.target.value))
+                }
+              />
+            </label>
+          </div>
           <label>
-            First execution
-            <input
-              type="date"
-              value={config.start_date}
-              onChange={(e) => update("start_date", e.target.value)}
-            />
-          </label>
-          <label>
-            Evaluation end
-            <input
-              type="date"
-              value={config.end_date}
-              onChange={(e) => update("end_date", e.target.value)}
-            />
-          </label>
-          </div><div className="pair"><label>
-            Training window
-            <select
-              value={config.window}
-              onChange={(e) =>
-                update("window", e.target.value as "rolling" | "expanding")
-              }
-            >
-              <option value="rolling">Rolling</option>
-              <option value="expanding">Expanding</option>
-            </select>
-          </label>
-          <label title="Daily training returns, plus an initial price baseline. Training always ends before decision.">
-            Training sessions
-            <input
-              type="number"
-              min="60"
-              max="756"
-              value={config.training_sessions}
-              onChange={(e) =>
-                update("training_sessions", Number(e.target.value))
-              }
-            />
-          </label>
-          </div><label>
             Rebalance frequency
             <select
               value={config.frequency}
@@ -226,28 +271,34 @@ export function Evaluation() {
               <option value="quarterly">Quarterly</option>
             </select>
           </label>
-          <div className="pair"><label title="Annual mean-variance risk coefficient; identical for every penalty.">
-            Risk aversion γ
-            <input
-              type="number"
-              min="0"
-              step="any"
-              value={config.risk_aversion}
-              onChange={(e) => update("risk_aversion", Number(e.target.value))}
-            />
-          </label>
-          <label title="Annual return-equivalent cost of the target long-book relative carbon score.">
-            Carbon penalty λ
-            <input
-              type="number"
-              min="0"
-              max="10"
-              step="any"
-              value={config.carbon_penalty}
-              onChange={(e) => update("carbon_penalty", Number(e.target.value))}
-            />
-          </label>
-          </div><label>
+          <div className="pair">
+            <label title="Annual mean-variance risk coefficient; identical for every penalty.">
+              Risk aversion γ
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value={config.risk_aversion}
+                onChange={(e) =>
+                  update("risk_aversion", Number(e.target.value))
+                }
+              />
+            </label>
+            <label title="Annual return-equivalent cost of the target long-book relative carbon score.">
+              Carbon penalty λ
+              <input
+                type="number"
+                min="0"
+                max="10"
+                step="any"
+                value={config.carbon_penalty}
+                onChange={(e) =>
+                  update("carbon_penalty", Number(e.target.value))
+                }
+              />
+            </label>
+          </div>
+          <label>
             Sector universe
             <select
               value={config.sectors[0] ?? ""}
@@ -306,7 +357,7 @@ export function Evaluation() {
                 onChange={(e) => update("short_gross", Number(e.target.value))}
               />
             </label>
-            <Exposure long={config.long_gross} short={config.short_gross}/>
+            <Exposure long={config.long_gross} short={config.short_gross} />
             <label>
               Evaluation sensitivity penalties
               <input
@@ -334,7 +385,7 @@ export function Evaluation() {
               />
             </label>
           </details>
-          {issue&&<p className="error">{issue}</p>}
+          {issue && <p className="error">{issue}</p>}
           <button
             className="run-portfolio"
             disabled={!!issue || loading || !ready || ready.status !== "ready"}
@@ -342,24 +393,48 @@ export function Evaluation() {
           >
             {loading ? "Evaluating…" : "Run walk-forward comparison"}
           </button>
-          {result&&<button className="result-action" onClick={()=>document.getElementById("results")?.focus()}>View historical comparison</button>}
+          {result && (
+            <button
+              className="result-action"
+              onClick={() => document.getElementById("results")?.focus()}
+            >
+              View historical comparison
+            </button>
+          )}
         </aside>
-        <div className="portfolio-results" id="results" tabIndex={-1} aria-busy={loading}>
-        {result&&<span className="sr" role="status">Historical comparison ready</span>}
+        <div
+          className="portfolio-results"
+          id="results"
+          tabIndex={-1}
+          aria-busy={loading}
+        >
+          {result && (
+            <span className="sr" role="status">
+              Historical comparison ready
+            </span>
+          )}
           {!ready && !error && (
             <p role="status">Checking historical evidence…</p>
           )}
           {ready && !result && (
             <article>
-              <div className="row"><h2>Default historical inputs</h2>
-              <Status ready={ready.status==="ready"}>{ready.status==="ready"?"Ready":"Blocked"}</Status></div>
+              <div className="row">
+                <h2>Default historical inputs</h2>
+                <Status ready={ready.status === "ready"}>
+                  {ready.status === "ready" ? "Ready" : "Blocked"}
+                </Status>
+              </div>
               <p>
                 {ready.company_count} securities · {ready.price_count} prices ·{" "}
                 {ready.adjusted_price_count} adjusted ·{" "}
                 {ready.scheduled_periods} scheduled periods
               </p>
               <p className="provenance">{ready.provenance}</p>
-              <p>Each decision uses prior returns and disclosures available at the time. Signed weights drift between rebalances. The simulation assumes no trading, borrow or financing costs.</p>
+              <p>
+                Each decision uses prior returns and disclosures available at
+                the time. Signed weights drift between rebalances. The
+                simulation assumes no trading, borrow or financing costs.
+              </p>
               {ready.status !== "ready" && (
                 <>
                   <p role="status">
@@ -383,7 +458,33 @@ export function Evaluation() {
           {result && baseline && aware && (
             <>
               <article>
-                <div className="row"><h2>{chart==="return"?"Subsequent cumulative P&L":"Drawdown from peak"}</h2><Help title="Reading the history">Cumulative return is equity relative to its starting value of one. Drawdown shows the percentage decline from the running equity peak, including initial capital. The table reports the maximum loss as a positive magnitude.</Help><div className="segments"><button aria-pressed={chart==="return"} onClick={()=>setChart("return")}>Return</button><button aria-pressed={chart==="drawdown"} onClick={()=>setChart("drawdown")}>Drawdown</button></div></div>
+                <div className="row">
+                  <h2>
+                    {chart === "return"
+                      ? "Subsequent cumulative P&L"
+                      : "Drawdown from peak"}
+                  </h2>
+                  <Help title="Reading the history">
+                    Cumulative return is equity relative to its starting value
+                    of one. Drawdown shows the percentage decline from the
+                    running equity peak, including initial capital. The table
+                    reports the maximum loss as a positive magnitude.
+                  </Help>
+                  <div className="segments">
+                    <button
+                      aria-pressed={chart === "return"}
+                      onClick={() => setChart("return")}
+                    >
+                      Return
+                    </button>
+                    <button
+                      aria-pressed={chart === "drawdown"}
+                      onClick={() => setChart("drawdown")}
+                    >
+                      Drawdown
+                    </button>
+                  </div>
+                </div>
                 <p>
                   {label} · Initial reference equity 1{" "}
                   {result.reference_currency}, {result.configuration.start_date}
@@ -395,18 +496,27 @@ export function Evaluation() {
                 <div className="analysis-chart">
                   <ResponsiveContainer>
                     <LineChart data={performance}>
-                      <CartesianGrid vertical={false}/><XAxis dataKey="date" minTickGap={50} />
-                      <YAxis tickFormatter={v=>Number((v*100).toFixed(2))+"%"} />
+                      <CartesianGrid vertical={false} />
+                      <XAxis dataKey="date" minTickGap={50} />
+                      <YAxis
+                        tickFormatter={(v) =>
+                          Number((v * 100).toFixed(2)) + "%"
+                        }
+                      />
                       <Tooltip formatter={(v) => pct(Number(v))} />
                       <Legend />
                       <ReferenceLine y={0} />
-                      <Line strokeWidth={2} isAnimationActive={false}
+                      <Line
+                        strokeWidth={2}
+                        isAnimationActive={false}
                         dataKey="traditional"
                         name="Traditional λ=0"
                         stroke="var(--blue)"
                         dot={false}
                       />
-                      <Line strokeWidth={2} isAnimationActive={false}
+                      <Line
+                        strokeWidth={2}
+                        isAnimationActive={false}
                         dataKey="carbonAware"
                         name={`Carbon-aware λ=${result.configuration.carbon_penalty}`}
                         stroke="var(--plot)"
@@ -427,87 +537,89 @@ export function Evaluation() {
                     : pct(result.configuration.risk_free_rate)}
                   .
                 </p>
-                <div className="table-scroll" tabIndex={0}><table>
-                  <thead>
-                    <tr>
-                      <th>Metric</th>
-                      <th>Traditional</th>
-                      <th>Carbon-aware</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(
-                      [
-                        [
-                          "Cumulative signed-equity return",
-                          baseline.financial.cumulative_return,
-                          aware.financial.cumulative_return,
-                          "percent",
-                        ],
-                        [
-                          "Annualized geometric return",
-                          baseline.financial.annualized_return,
-                          aware.financial.annualized_return,
-                          "percent",
-                        ],
-                        [
-                          "Annualized volatility",
-                          baseline.financial.annualized_volatility,
-                          aware.financial.annualized_volatility,
-                          "percent",
-                        ],
-                        [
-                          "Maximum drawdown (loss magnitude)",
-                          baseline.financial.maximum_drawdown,
-                          aware.financial.maximum_drawdown,
-                          "percent",
-                        ],
-                        [
-                          "Sharpe ratio",
-                          baseline.financial.sharpe_ratio,
-                          aware.financial.sharpe_ratio,
-                          "number",
-                        ],
-                        [
-                          "Total traded notional / equity (L1)",
-                          baseline.financial.turnover_l1_total,
-                          aware.financial.turnover_l1_total,
-                          "number",
-                        ],
-                        [
-                          "Average gross exposure (drifted)",
-                          baseline.financial.average_gross_exposure,
-                          aware.financial.average_gross_exposure,
-                          "percent",
-                        ],
-                        [
-                          "Average net exposure (drifted)",
-                          baseline.financial.average_net_exposure,
-                          aware.financial.average_net_exposure,
-                          "percent",
-                        ],
-                        [
-                          "Average long position count",
-                          baseline.financial.average_long_positions,
-                          aware.financial.average_long_positions,
-                          "number",
-                        ],
-                        [
-                          "Average short position count",
-                          baseline.financial.average_short_positions,
-                          aware.financial.average_short_positions,
-                          "number",
-                        ],
-                      ] as [string, number | null, number | null, string][]
-                    ).map(([name, x, y, format]) => (
-                      <tr key={name}>
-                        <th>{name}</th>
-                        <td>{format === "percent" ? pct(x) : num(x)}</td>
-                        <td>{format === "percent" ? pct(y) : num(y)}</td>
+                <div className="table-scroll" tabIndex={0}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Metric</th>
+                        <th>Traditional</th>
+                        <th>Carbon-aware</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table></div>
+                    </thead>
+                    <tbody>
+                      {(
+                        [
+                          [
+                            "Cumulative signed-equity return",
+                            baseline.financial.cumulative_return,
+                            aware.financial.cumulative_return,
+                            "percent",
+                          ],
+                          [
+                            "Annualized geometric return",
+                            baseline.financial.annualized_return,
+                            aware.financial.annualized_return,
+                            "percent",
+                          ],
+                          [
+                            "Annualized volatility",
+                            baseline.financial.annualized_volatility,
+                            aware.financial.annualized_volatility,
+                            "percent",
+                          ],
+                          [
+                            "Maximum drawdown (loss magnitude)",
+                            baseline.financial.maximum_drawdown,
+                            aware.financial.maximum_drawdown,
+                            "percent",
+                          ],
+                          [
+                            "Sharpe ratio",
+                            baseline.financial.sharpe_ratio,
+                            aware.financial.sharpe_ratio,
+                            "number",
+                          ],
+                          [
+                            "Total traded notional / equity (L1)",
+                            baseline.financial.turnover_l1_total,
+                            aware.financial.turnover_l1_total,
+                            "number",
+                          ],
+                          [
+                            "Average gross exposure (drifted)",
+                            baseline.financial.average_gross_exposure,
+                            aware.financial.average_gross_exposure,
+                            "percent",
+                          ],
+                          [
+                            "Average net exposure (drifted)",
+                            baseline.financial.average_net_exposure,
+                            aware.financial.average_net_exposure,
+                            "percent",
+                          ],
+                          [
+                            "Average long position count",
+                            baseline.financial.average_long_positions,
+                            aware.financial.average_long_positions,
+                            "number",
+                          ],
+                          [
+                            "Average short position count",
+                            baseline.financial.average_short_positions,
+                            aware.financial.average_short_positions,
+                            "number",
+                          ],
+                        ] as [string, number | null, number | null, string][]
+                      ).map(([name, x, y, format]) => (
+                        <tr key={name}>
+                          <th>{name}</th>
+                          <td>{format === "percent" ? pct(x) : num(x)}</td>
+                          <td>{format === "percent" ? pct(y) : num(y)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
                 {baseline.financial.annualization_reason && (
                   <p>{baseline.financial.annualization_reason}</p>
                 )}
@@ -523,12 +635,21 @@ export function Evaluation() {
                 <div className="analysis-chart">
                   <ResponsiveContainer>
                     <LineChart data={carbon}>
-                      <CartesianGrid vertical={false}/><XAxis dataKey="date" minTickGap={50} />
+                      <CartesianGrid vertical={false} />
+                      <XAxis dataKey="date" minTickGap={50} />
                       <YAxis />
-                      <Tooltip formatter={v=>num(Number(v))}/>
+                      <Tooltip formatter={(v) => num(Number(v))} />
                       <Legend />
-                      <Line strokeWidth={2} isAnimationActive={false} name="Traditional" dataKey="traditional" stroke="var(--blue)" />
-                      <Line strokeWidth={2} isAnimationActive={false}
+                      <Line
+                        strokeWidth={2}
+                        isAnimationActive={false}
+                        name="Traditional"
+                        dataKey="traditional"
+                        stroke="var(--blue)"
+                      />
+                      <Line
+                        strokeWidth={2}
+                        isAnimationActive={false}
                         dataKey="carbonAware"
                         name="Carbon-aware"
                         stroke="var(--plot)"
@@ -583,13 +704,30 @@ export function Evaluation() {
                     <div className="analysis-chart">
                       <ResponsiveContainer>
                         <BarChart data={allocation}>
-                          <CartesianGrid vertical={false}/><XAxis dataKey="name" minTickGap={18} tickFormatter={(n:string)=>n.replace(/^SYNTHETIC (Company|History) /,"#")} />
-                          <YAxis tickFormatter={v=>Number((v*100).toFixed(2))+"%"} />
+                          <CartesianGrid vertical={false} />
+                          <XAxis
+                            dataKey="name"
+                            minTickGap={18}
+                            tickFormatter={(n: string) =>
+                              n.replace(/^SYNTHETIC (Company|History) /, "#")
+                            }
+                          />
+                          <YAxis
+                            tickFormatter={(v) =>
+                              Number((v * 100).toFixed(2)) + "%"
+                            }
+                          />
                           <Tooltip formatter={(v) => pct(Number(v))} />
                           <Legend />
                           <ReferenceLine y={0} />
-                          <Bar isAnimationActive={false} dataKey="traditional" name="Traditional" fill="var(--blue)" />
-                          <Bar isAnimationActive={false}
+                          <Bar
+                            isAnimationActive={false}
+                            dataKey="traditional"
+                            name="Traditional"
+                            fill="var(--blue)"
+                          />
+                          <Bar
+                            isAnimationActive={false}
                             dataKey="carbonAware"
                             name="Carbon-aware"
                             fill="var(--plot)"
@@ -597,102 +735,138 @@ export function Evaluation() {
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
-                    <div className="table-scroll" tabIndex={0}><table>
-                      <thead>
-                        <tr>
-                          <th>Company</th>
-                          <th>Traditional target</th>
-                          <th>Carbon-aware target</th>
-                          <th>Carbon-aware pretrade drift</th>
-                          <th>Carbon-aware change</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {b.target_portfolio.positions.map((p, i) => (
-                          <tr key={p.company_id}>
-                            <td>
-                              {p.name} ({p.company_id})
-                            </td>
-                            <td>{pct(p.weight)}</td>
-                            <td>
-                              {pct(a.target_portfolio.positions[i].weight)}
-                            </td>
-                            <td>
-                              {pct(
-                                a.pretrade_weights[String(p.company_id)] ?? 0,
-                              )}
-                            </td>
-                            <td>
-                              {pct(a.weight_changes[String(p.company_id)] ?? 0)}
-                            </td>
+                    <div className="table-scroll" tabIndex={0}>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Company</th>
+                            <th>Traditional target</th>
+                            <th>Carbon-aware target</th>
+                            <th>Carbon-aware pretrade drift</th>
+                            <th>Carbon-aware change</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table></div>
+                        </thead>
+                        <tbody>
+                          {b.target_portfolio.positions.map((p, i) => (
+                            <tr key={p.company_id}>
+                              <td>
+                                {p.name} ({p.company_id})
+                              </td>
+                              <td>{pct(p.weight)}</td>
+                              <td>
+                                {pct(a.target_portfolio.positions[i].weight)}
+                              </td>
+                              <td>
+                                {pct(
+                                  a.pretrade_weights[String(p.company_id)] ?? 0,
+                                )}
+                              </td>
+                              <td>
+                                {pct(
+                                  a.weight_changes[String(p.company_id)] ?? 0,
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                     <details>
                       <summary>
                         Exits, exclusions, original carbon and sector
                         allocations
                       </summary>
                       <p>
-                        Traded signed-weight changes include exited securities.</p>
-                      <div className="table-scroll" tabIndex={0}><table><thead><tr><th>Security ID</th><th>Change</th><th>Exclusion</th></tr></thead><tbody>
-                      {[...new Set([...Object.keys(a.weight_changes),...Object.keys(a.exclusions)])].map(id=><tr key={id}><td>{id}</td><td>{a.weight_changes[id]===undefined?"—":pct(a.weight_changes[id])}</td><td>{a.exclusions[id]??"—"}</td></tr>)}
-                      </tbody></table></div>
-                      <div className="table-scroll" tabIndex={0}><table>
-                        <thead>
-                          <tr>
-                            <th>Company</th>
-                            <th>Original S1 / market S2</th>
-                            <th>tCO2e</th>
-                            <th>Score</th>
-                            <th>Publication / reporting year</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {a.in_sample.assets.map((x) => (
-                            <tr key={x.company_id}>
-                              <td>{x.name}</td>
-                              <td>
-                                {x.original_emission.scope1} /{" "}
-                                {x.original_emission.scope2}{" "}
-                                {x.original_emission.units}
-                              </td>
-                              <td>{x.emissions_tco2e}</td>
-                              <td>{num(x.carbon_score)}</td>
-                              <td>
-                                {x.disclosure_date} / {x.disclosure_year}
-                              </td>
+                        Traded signed-weight changes include exited securities.
+                      </p>
+                      <div className="table-scroll" tabIndex={0}>
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Security ID</th>
+                              <th>Change</th>
+                              <th>Exclusion</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table></div>
-                      <div className="table-scroll" tabIndex={0}><table>
-                        <thead>
-                          <tr>
-                            <th>Sector</th>
-                            <th>Traditional long / short / net</th>
-                            <th>Carbon-aware long / short / net</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {Object.entries(b.sector_allocations).map(
-                            ([s, v]) => (
-                              <tr key={s}>
-                                <td>{s}</td>
+                          </thead>
+                          <tbody>
+                            {[
+                              ...new Set([
+                                ...Object.keys(a.weight_changes),
+                                ...Object.keys(a.exclusions),
+                              ]),
+                            ].map((id) => (
+                              <tr key={id}>
+                                <td>{id}</td>
                                 <td>
-                                  {pct(v.long)} / {pct(v.short)} / {pct(v.net)}
+                                  {a.weight_changes[id] === undefined
+                                    ? "—"
+                                    : pct(a.weight_changes[id])}
                                 </td>
+                                <td>{a.exclusions[id] ?? "—"}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className="table-scroll" tabIndex={0}>
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Company</th>
+                              <th>Original S1 / market S2</th>
+                              <th>tCO2e</th>
+                              <th>Score</th>
+                              <th>Publication / reporting year</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {a.in_sample.assets.map((x) => (
+                              <tr key={x.company_id}>
+                                <td>{x.name}</td>
                                 <td>
-                                  {pct(a.sector_allocations[s].long)} /{" "}
-                                  {pct(a.sector_allocations[s].short)} /{" "}
-                                  {pct(a.sector_allocations[s].net)}
+                                  {x.original_emission.scope1} /{" "}
+                                  {x.original_emission.scope2}{" "}
+                                  {x.original_emission.units}
+                                </td>
+                                <td>{x.emissions_tco2e}</td>
+                                <td>{num(x.carbon_score)}</td>
+                                <td>
+                                  {x.disclosure_date} / {x.disclosure_year}
                                 </td>
                               </tr>
-                            ),
-                          )}
-                        </tbody>
-                      </table></div>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className="table-scroll" tabIndex={0}>
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Sector</th>
+                              <th>Traditional long / short / net</th>
+                              <th>Carbon-aware long / short / net</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {Object.entries(b.sector_allocations).map(
+                              ([s, v]) => (
+                                <tr key={s}>
+                                  <td>{s}</td>
+                                  <td>
+                                    {pct(v.long)} / {pct(v.short)} /{" "}
+                                    {pct(v.net)}
+                                  </td>
+                                  <td>
+                                    {pct(a.sector_allocations[s].long)} /{" "}
+                                    {pct(a.sector_allocations[s].short)} /{" "}
+                                    {pct(a.sector_allocations[s].net)}
+                                  </td>
+                                </tr>
+                              ),
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
                     </details>
                   </>
                 )}
@@ -712,21 +886,40 @@ export function Evaluation() {
                         carbon: s.carbon.average_rebalance_score,
                       }))}
                     >
-                      <CartesianGrid vertical={false}/><XAxis dataKey="penalty" type="number" domain={["dataMin","dataMax"]} ticks={result.strategies.map(s=>s.carbon_penalty)} interval="preserveStartEnd" tickFormatter={v=>"λ "+v}/>
+                      <CartesianGrid vertical={false} />
+                      <XAxis
+                        dataKey="penalty"
+                        type="number"
+                        domain={["dataMin", "dataMax"]}
+                        ticks={result.strategies.map((s) => s.carbon_penalty)}
+                        interval="preserveStartEnd"
+                        tickFormatter={(v) => "λ " + v}
+                      />
                       <YAxis
                         yAxisId="return"
                         tickFormatter={(v) => pct(Number(v))}
                       />
                       <YAxis yAxisId="carbon" orientation="right" />
-                      <Tooltip labelFormatter={v=>"λ "+v} formatter={(v,name)=>String(name).startsWith("Cumulative")?pct(Number(v)):num(Number(v))}/>
+                      <Tooltip
+                        labelFormatter={(v) => "λ " + v}
+                        formatter={(v, name) =>
+                          String(name).startsWith("Cumulative")
+                            ? pct(Number(v))
+                            : num(Number(v))
+                        }
+                      />
                       <Legend />
-                      <Line strokeWidth={2} isAnimationActive={false}
+                      <Line
+                        strokeWidth={2}
+                        isAnimationActive={false}
                         yAxisId="return"
                         dataKey="return"
                         name="Cumulative signed return (left)"
                         stroke="var(--blue)"
                       />
-                      <Line strokeWidth={2} isAnimationActive={false}
+                      <Line
+                        strokeWidth={2}
+                        isAnimationActive={false}
                         yAxisId="carbon"
                         dataKey="carbon"
                         name="Mean rebalance carbon score (right)"
@@ -735,26 +928,28 @@ export function Evaluation() {
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="table-scroll" tabIndex={0}><table>
-                  <thead>
-                    <tr>
-                      <th>λ</th>
-                      <th>Cumulative signed return</th>
-                      <th>Annual volatility</th>
-                      <th>Mean target carbon proxy</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.strategies.map((s) => (
-                      <tr key={s.carbon_penalty}>
-                        <td>{s.carbon_penalty}</td>
-                        <td>{pct(s.financial.cumulative_return)}</td>
-                        <td>{pct(s.financial.annualized_volatility)}</td>
-                        <td>{num(s.carbon.average_rebalance_score)}</td>
+                <div className="table-scroll" tabIndex={0}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>λ</th>
+                        <th>Cumulative signed return</th>
+                        <th>Annual volatility</th>
+                        <th>Mean target carbon proxy</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table></div>
+                    </thead>
+                    <tbody>
+                      {result.strategies.map((s) => (
+                        <tr key={s.carbon_penalty}>
+                          <td>{s.carbon_penalty}</td>
+                          <td>{pct(s.financial.cumulative_return)}</td>
+                          <td>{pct(s.financial.annualized_volatility)}</td>
+                          <td>{num(s.carbon.average_rebalance_score)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </article>
               <article>
                 <h2>Assumptions and limitations</h2>

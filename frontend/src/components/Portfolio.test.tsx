@@ -148,17 +148,41 @@ test("manual sleeves, selection and sensitivity settings are sent without overla
   });
 });
 
-test("sector selection controls the submitted universe and target exposures update",async()=>{
- vi.mocked(api.portfolioReadiness).mockResolvedValue({...ready,available_companies:[...ready.available_companies,{id:5,name:"Other",sector:"Industrials"}]})
- vi.mocked(api.portfolio).mockResolvedValue({status:"infeasible",message:"blocked",readiness:ready} as PortfolioResponse)
- render(<Portfolio/>)
- fireEvent.change(screen.getByLabelText("Dataset mode"),{target:{value:"synthetic"}})
- await screen.findByText("SYNTHETIC fixture only")
- fireEvent.change(screen.getByLabelText("Sector selection"),{target:{value:"Energy"}})
- fireEvent.change(screen.getByLabelText("Long allocation"),{target:{value:"0.6"}})
- fireEvent.change(screen.getByLabelText("Short allocation"),{target:{value:"0.4"}})
- expect(screen.getByText("20.0%")).toBeTruthy()
- fireEvent.click(screen.getByRole("button",{name:"Compare portfolios and sensitivity"}))
- await screen.findByRole("alert")
- expect(vi.mocked(api.portfolio).mock.calls[0][1]).toMatchObject({company_ids:[1,2,3,4],long_gross:0.6,short_gross:0.4})
-})
+test("sector selection controls the submitted universe and target exposures update", async () => {
+  vi.mocked(api.portfolioReadiness).mockResolvedValue({
+    ...ready,
+    available_companies: [
+      ...ready.available_companies,
+      { id: 5, name: "Other", sector: "Industrials" },
+    ],
+  });
+  vi.mocked(api.portfolio).mockResolvedValue({
+    status: "infeasible",
+    message: "blocked",
+    readiness: ready,
+  } as PortfolioResponse);
+  render(<Portfolio />);
+  fireEvent.change(screen.getByLabelText("Dataset mode"), {
+    target: { value: "synthetic" },
+  });
+  await screen.findByText("SYNTHETIC fixture only");
+  fireEvent.change(screen.getByLabelText("Sector selection"), {
+    target: { value: "Energy" },
+  });
+  fireEvent.change(screen.getByLabelText("Long allocation"), {
+    target: { value: "0.6" },
+  });
+  fireEvent.change(screen.getByLabelText("Short allocation"), {
+    target: { value: "0.4" },
+  });
+  expect(screen.getByText("20.0%")).toBeTruthy();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Compare portfolios and sensitivity" }),
+  );
+  await screen.findByRole("alert");
+  expect(vi.mocked(api.portfolio).mock.calls[0][1]).toMatchObject({
+    company_ids: [1, 2, 3, 4],
+    long_gross: 0.6,
+    short_gross: 0.4,
+  });
+});

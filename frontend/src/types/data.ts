@@ -46,36 +46,36 @@ export interface Emission {
   source: Source;
 }
 export interface Quality {
- company_count:number
- companies_by_sector:Record<string,number>
- companies_with_prices:number
- companies_with_emissions:number
- price_observations:number
- emission_observations:number
- scope_status_counts:Record<string,number>
- reporting_years:number[]
- usable_matched_observations:number
- missing_publication_dates:number
- rejected_import_attempts:number
- rejected_import_rows:number
- fx_observations:number
- fx_currency_distribution:Record<string,number>
- fx_start:string|null
- fx_end:string|null
- notes:string[]
- companies:{
- company_id:number
- sector:string
- years:number[]
- price_start:string|null
- price_end:string|null
- price_count:number
- emission_count:number
- missing_scope_values:Record<string,number>
- missing_publication_dates:number
- membership_snapshots:number
- unsupported_unit_records:number
- usable_matched_observations:number
- return_exclusions:Record<string,number>
- }[]
+  company_count: number;
+  companies_by_sector: Record<string, number>;
+  companies_with_prices: number;
+  companies_with_emissions: number;
+  price_observations: number;
+  emission_observations: number;
+  scope_status_counts: Record<string, number>;
+  reporting_years: number[];
+  usable_matched_observations: number;
+  missing_publication_dates: number;
+  rejected_import_attempts: number;
+  rejected_import_rows: number;
+  fx_observations: number;
+  fx_currency_distribution: Record<string, number>;
+  fx_start: string | null;
+  fx_end: string | null;
+  notes: string[];
+  companies: {
+    company_id: number;
+    sector: string;
+    years: number[];
+    price_start: string | null;
+    price_end: string | null;
+    price_count: number;
+    emission_count: number;
+    missing_scope_values: Record<string, number>;
+    missing_publication_dates: number;
+    membership_snapshots: number;
+    unsupported_unit_records: number;
+    usable_matched_observations: number;
+    return_exclusions: Record<string, number>;
+  }[];
 }

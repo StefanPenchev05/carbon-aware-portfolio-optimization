@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Evaluation,drawdown } from "./Evaluation";
+import { Evaluation, drawdown } from "./Evaluation";
 import { api } from "../services/api";
 import type { BacktestReadiness, BacktestResponse } from "../types/backtest";
 vi.mock("../services/api", () => ({
@@ -125,10 +125,10 @@ test("network failures display an error and permit retry", async () => {
   );
 });
 
-test("drawdown includes the initial equity and resets on recovery",()=>{
- const loss=drawdown([0.9,1.25,1,1.5].map(equity=>({equity})))
- expect(loss[0]).toBeCloseTo(-0.1)
- expect(loss[1]).toBe(0)
- expect(loss[2]).toBeCloseTo(-0.2)
- expect(loss[3]).toBe(0)
-})
+test("drawdown includes the initial equity and resets on recovery", () => {
+  const loss = drawdown([0.9, 1.25, 1, 1.5].map((equity) => ({ equity })));
+  expect(loss[0]).toBeCloseTo(-0.1);
+  expect(loss[1]).toBe(0);
+  expect(loss[2]).toBeCloseTo(-0.2);
+  expect(loss[3]).toBe(0);
+});

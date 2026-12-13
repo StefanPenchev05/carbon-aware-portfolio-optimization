@@ -21,6 +21,7 @@ from app.schemas.backtest import BacktestRequest, BacktestResponse
 from app.schemas.portfolio import PortfolioRequest, PortfolioResponse
 from app.services.analysis import SECTORS, carbon_value
 from app.services.backtest_engine import experiment
+from app.services.coverage_study import YearEndPanel, disclosure_availability, year_end_changes
 from app.services.portfolio_data import prepare
 from app.services.portfolio_experiment import execute
 from app.services.quality import data_quality
@@ -47,11 +48,16 @@ class ResearchConfig(BaseModel):
     analysis: dict = Field(default_factory=lambda: {"start_year": 2024, "end_year": 2024})
     portfolio: PortfolioRequest = Field(default_factory=PortfolioRequest)
     evaluation: BacktestRequest = Field(default_factory=BacktestRequest)
+    year_end_panel: YearEndPanel | None = None
     source_manifests: list[str] = Field(default_factory=list)
     access_blockers: list[Literal["BLOCKED_BY_LICENSE", "BLOCKED_BY_ACCESS"]] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def same_mode(self):
+        if self.year_end_panel and (
+            self.data_mode != "real" or self.year_end_panel.manifest not in self.source_manifests
+        ):
+            raise ValueError("A year-end panel requires an explicitly verified real source manifest")
         if self.portfolio.data_mode != self.data_mode or self.evaluation.data_mode != self.data_mode:
             raise ValueError("All experiment modes must match; real and synthetic cannot be mixed")
         if self.analysis.get("data_mode", self.data_mode) != self.data_mode:
@@ -115,12 +121,15 @@ def code_identity(root):
         return {"git_commit": None, "git_dirty": None, "source_sha256": None, "source_files": {}}
 
 
-def sector_summary(companies, emissions, pairs):
+def sector_summary(companies, emissions, pairs, *, common_boundary=False):
     """Raw coverage versus eligible one-company/year pairs; no pooled iid inference."""
     result = []
     for sector in SECTORS:
         ids = {c["id"] for c in companies if c["sector"] == sector}
-        years = sorted({e["year"] for e in emissions if e["company_id"] in ids})
+        years = sorted(
+            {e["year"] for e in emissions if e["company_id"] in ids}
+            | {p["period"] for p in pairs if p["company_id"] in ids}
+        )
         for year in years or [None]:
             rows = [e for e in emissions if e["company_id"] in ids and e["year"] == year]
             # Different bases/vintages are never averaged as if independent companies.
@@ -134,6 +143,9 @@ def sector_summary(companies, emissions, pairs):
                     value, issue = carbon_value(selected[0], "scope1+2", "market-based")
                     if issue is None:
                         values.append(value)
+            # Raw amounts from unrelated issuer boundaries are not comparable.
+            # Only the artificial recipe declares a common reporting boundary.
+            summarize = common_boundary and bool(values)
             financial = [p["y"] for p in pairs if p["sector"] == sector and p["period"] == year]
             result.append(
                 dict(
@@ -142,13 +154,13 @@ def sector_summary(companies, emissions, pairs):
                     companies=len(ids),
                     disclosure_rows=len(rows),
                     unambiguous_carbon_companies=len(values),
-                    mean_carbon_tco2e=float(np.mean(values)) if values else None,
-                    median_carbon_tco2e=float(np.median(values)) if values else None,
-                    carbon_std_tco2e=float(np.std(values, ddof=1)) if len(values) > 1 else None,
+                    mean_carbon_tco2e=float(np.mean(values)) if summarize else None,
+                    median_carbon_tco2e=float(np.median(values)) if summarize else None,
+                    carbon_std_tco2e=float(np.std(values, ddof=1)) if summarize and len(values) > 1 else None,
                     eligible_return_pairs=len(financial),
                     mean_return=float(np.mean(financial)) if financial else None,
                     median_return=float(np.median(financial)) if financial else None,
-                    status="DESCRIPTIVE_ONLY" if values else "INSUFFICIENT_DATA",
+                    status=("DESCRIPTIVE_ONLY" if summarize else "COVERAGE_ONLY") if values else "INSUFFICIENT_DATA",
                 )
             )
     return result
@@ -238,6 +250,7 @@ def run(config, output, root, db=None):
         for name in (
             "quality",
             "statistics",
+            "scopes",
             "sectors",
             "portfolio",
             "sensitivity",
@@ -249,6 +262,12 @@ def run(config, output, root, db=None):
     else:
         if config.data_mode == "real":
             quality = step("quality", lambda: data_quality(db, False))
+            if config.year_end_panel:
+                panel = config.year_end_panel
+                step(
+                    "year_end_changes",
+                    lambda: year_end_changes(db, panel, manifest["source_manifest_hashes"][panel.manifest]),
+                )
         else:
             quality = None
             steps["quality"] = dict(status="COMPLETED", reason="Separate deterministic synthetic recipes; no DB inputs")
@@ -268,44 +287,54 @@ def run(config, output, root, db=None):
         except Exception as exc:
             steps["dataset_loading"] = dict(status="FAILED", reason=f"{type(exc).__name__}: {exc}")
         f = Filters.model_validate({**config.analysis, "synthetic": config.data_mode == "synthetic"})
-        if config.data_mode == "real":
-            analysis_data = None
-            try:
-                analysis_data = load(db, f)
-                manifest["input_hashes"]["analysis"] = digest(analysis_data)
-            except Exception as exc:
-                steps["statistics"] = dict(status="FAILED", reason=f"{type(exc).__name__}: {exc}")
-            if analysis_data is not None:
-                corr = step("statistics", lambda: calculation(analysis_data, f))
-                step(
-                    "sectors",
-                    lambda: dict(
-                        status="success",
-                        summaries=sector_summary(analysis_data[0], analysis_data[2], (corr or {}).get("points", [])),
-                        correlations={s: calculation(load(db, f.model_copy(update={"sector": s})), f) for s in SECTORS},
-                    ),
-                )
+
+        def study_data(filters):
+            if config.data_mode == "real":
+                return load(db, filters)
+            if "evaluation" not in inputs:
+                raise ValueError("Synthetic historical dataset unavailable")
+            return synthetic_analysis(inputs["evaluation"], filters)
+
+        try:
+            analysis_data = study_data(f)
+            manifest["input_hashes"]["analysis"] = digest(analysis_data)
+        except Exception as exc:
+            for name in ("statistics", "sectors", "scopes"):
+                steps[name] = dict(status="FAILED", reason=f"{type(exc).__name__}: {exc}")
         else:
-            data = inputs.get("evaluation")
-
-            def synthetic_statistics():
-                if data is None:
-                    raise ValueError("Synthetic historical dataset unavailable")
-                analysis_data = synthetic_analysis(data, f)
-                manifest["input_hashes"]["analysis"] = digest(analysis_data)
-                return calculation(analysis_data, f)
-
-            corr = step("statistics", synthetic_statistics)
+            corr = step("statistics", lambda: calculation(analysis_data, f))
+            sectors = [f.sector] if f.sector else SECTORS
             step(
                 "sectors",
                 lambda: dict(
                     status="success",
-                    summaries=sector_summary(data["companies"], data["emissions"], (corr or {}).get("points", [])),
-                    correlations={
-                        s: calculation(synthetic_analysis(data, f.model_copy(update={"sector": s})), f) for s in SECTORS
-                    },
+                    summaries=sector_summary(
+                        analysis_data[0],
+                        analysis_data[2],
+                        (corr or {}).get("points", []),
+                        common_boundary=config.data_mode == "synthetic",
+                    ),
+                    prior_disclosures=disclosure_availability(
+                        analysis_data[0], analysis_data[2], f.start_year, f.end_year
+                    ),
+                    correlations={s: calculation(study_data(f.model_copy(update={"sector": s})), f) for s in sectors},
                 ),
             )
+
+            def scope_study():
+                metrics = {
+                    m: calculation(analysis_data, f.model_copy(update={"metric": m}))
+                    for m in ("scope1", "scope2", "scope1+2")
+                }
+                return dict(
+                    status="insufficient"
+                    if all(r["status"] == "insufficient" for r in metrics.values())
+                    else "success",
+                    basis=f.basis,
+                    correlations=metrics,
+                )
+
+            step("scopes", scope_study)
         if "portfolio" in inputs:
 
             def optimize(operation):
@@ -326,12 +355,13 @@ def run(config, output, root, db=None):
         step("exports", lambda: export_tables(output, results, quality))
         step("figures", lambda: figures(output, results, quality, config.data_mode))
     manifest["steps"] = steps
-    manifest["status"] = (
-        "FAILED"
-        if any(s["status"] == "FAILED" for s in steps.values())
-        else "INSUFFICIENT_DATA"
-        if any(s["status"] == "INSUFFICIENT_DATA" for s in steps.values())
-        else "COMPLETED"
+    manifest["status"] = next(
+        (
+            status
+            for status in ("FAILED", "INVALID_INPUT", "INSUFFICIENT_DATA")
+            if any(s["status"] == status for s in steps.values())
+        ),
+        "COMPLETED",
     )
     manifest["output_hashes"] = {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(output.iterdir()) if p.is_file()
@@ -352,6 +382,28 @@ def run(config, output, root, db=None):
 
 
 def export_tables(output, results, quality):
+    for step_name, key, filename in (
+        ("sectors", "prior_disclosures", "disclosure_availability"),
+        ("year_end_changes", "observations", "year_end_changes"),
+    ):
+        records = results.get(step_name, {}).get(key, [])
+        if records:
+            write_csv(output / f"{filename}.csv", records, list(records[0]))
+    scopes = results.get("scopes", {})
+    if scopes:
+        write_csv(
+            output / "scope_correlations.csv",
+            [dict(metric=k, basis=scopes["basis"], **v) for k, v in scopes["correlations"].items()],
+            [
+                "metric",
+                "basis",
+                "status",
+                "valid_pairs",
+                "distinct_companies",
+                "coefficient_pearson",
+                "coefficient_spearman",
+            ],
+        )
     if quality:
         write_csv(
             output / "coverage.csv",
@@ -523,7 +575,7 @@ def figures(output, results, quality, mode):
                 va="center",
                 transform=ax.transAxes,
             )
-        ax.set_xlabel("Compatible Scope 1 + market-based Scope 2 (tCO2e)")
+        ax.set_xlabel("Selected emissions measure (tCO₂e)")
         ax.set_ylabel("Annual window return (fraction)")
 
     save("emissions_returns", "emissions versus returns", scatter)

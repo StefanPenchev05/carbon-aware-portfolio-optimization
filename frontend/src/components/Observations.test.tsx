@@ -55,15 +55,32 @@ it("shows per-scope estimates, basis, publication uncertainty and provenance", (
   expect(screen.getByText(/Real data/)).toBeTruthy();
 });
 
-it("filters by inclusive dates and never substitutes an unadjusted close",()=>{
- const source={id:1,name:"Fixture",reference:"Source",synthetic:true,imported_at:"2025-01-02",notes:""}
- const prices=["2025-01-01","2025-01-03"].map(date=>({date,currency:"EUR",close:99,adjusted_close:null,source}))
- render(<Observations prices={prices} emissions={[]}/>)
- fireEvent.change(screen.getByLabelText("From"),{target:{value:"2025-01-03"}})
- expect(screen.getAllByText("99")).toHaveLength(1)
- fireEvent.change(screen.getByLabelText("Price basis"),{target:{value:"adjusted"}})
- expect(screen.getByText(/Adjusted prices unavailable/)).toBeTruthy()
- expect(screen.queryByRole("img",{name:"Closing price chart"})).toBeNull()
- fireEvent.click(screen.getByRole("button",{name:"Reset dates"}))
- expect(screen.getAllByText("99")).toHaveLength(2)
-})
+it("filters by inclusive dates and never substitutes an unadjusted close", () => {
+  const source = {
+    id: 1,
+    name: "Fixture",
+    reference: "Source",
+    synthetic: true,
+    imported_at: "2025-01-02",
+    notes: "",
+  };
+  const prices = ["2025-01-01", "2025-01-03"].map((date) => ({
+    date,
+    currency: "EUR",
+    close: 99,
+    adjusted_close: null,
+    source,
+  }));
+  render(<Observations prices={prices} emissions={[]} />);
+  fireEvent.change(screen.getByLabelText("From"), {
+    target: { value: "2025-01-03" },
+  });
+  expect(screen.getAllByText("99")).toHaveLength(1);
+  fireEvent.change(screen.getByLabelText("Price basis"), {
+    target: { value: "adjusted" },
+  });
+  expect(screen.getByText(/Adjusted prices unavailable/)).toBeTruthy();
+  expect(screen.queryByRole("img", { name: "Closing price chart" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Reset dates" }));
+  expect(screen.getAllByText("99")).toHaveLength(2);
+});
