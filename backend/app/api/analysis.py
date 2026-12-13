@@ -13,6 +13,7 @@ from sqlalchemy import select
 from app.core.database import get_db
 from app.models.entities import CarbonEmission, Company, Source, StockPrice
 from app.services.analysis import DEFAULTS, MESSAGE, SECTORS, build_pairs, carbon_value, correlate, financial
+from app.services.synthetic_history import dataset, synthetic_analysis
 
 router = APIRouter(prefix="/api/analysis", tags=["analysis"])
 
@@ -27,6 +28,9 @@ class Filters(BaseModel):
     basis: Literal["market-based", "location-based", "unknown"] = "market-based"
     alignment: Literal["point-in-time", "descriptive"] = "point-in-time"
     mode: Literal["cross-section", "panel"] = "cross-section"
+    # Keep the existing synthetic flag for imported CSV fixtures. Only the
+    # explicit data_mode selector enables the isolated walk-forward recipe.
+    data_mode: Literal["real", "synthetic"] | None = None
     synthetic: bool = False
     min_pairs: int = Query(5, ge=3, le=10000)
     min_companies: int = Query(5, ge=3, le=10000)
@@ -114,6 +118,10 @@ def load(db, f):
     if f.mode == "cross-section" and f.start_year != f.end_year:
         # Readiness defaults remain useful: callers must explicitly select a cross-section year.
         raise HTTPException(422, "Cross-section requires start_year=end_year; choose panel for multiple years")
+    if f.data_mode == "synthetic":
+        return synthetic_analysis(dataset(), f)
+    if f.data_mode == "real" and f.synthetic:
+        raise HTTPException(422, "Conflicting dataset selections")
     sources = {s.id: s for s in db.scalars(select(Source).where(Source.synthetic == f.synthetic))}
     companies = [
         dict(id=c.id, name=c.name, sector=c.sector, synthetic=f.synthetic)
@@ -172,9 +180,26 @@ def calculation(data, f):
         message=MESSAGE if result["status"] == "insufficient" else None,
         alignment=f.alignment,
         mode=f.mode,
-        synthetic=f.synthetic,
+        synthetic=f.synthetic or f.data_mode == "synthetic",
         thresholds={k: getattr(f, k) for k in DEFAULTS},
     )
+
+
+class AnalysisCompany(BaseModel):
+    id: int
+    name: str
+    sector: str
+    synthetic: bool
+
+
+@router.get("/companies", response_model=list[AnalysisCompany])
+def analysis_companies(data_mode: Literal["real", "synthetic"] = "real", db=Depends(get_db)):
+    if data_mode == "synthetic":
+        return [dict(c, synthetic=True) for c in dataset()["companies"]]
+    return [
+        dict(id=c.id, name=c.name, sector=c.sector, synthetic=False)
+        for c in db.scalars(select(Company).join(Source).where(Source.synthetic.is_(False)).order_by(Company.name))
+    ]
 
 
 @router.get("/correlations", response_model=CorrelationOut)
@@ -230,7 +255,7 @@ def returns(f: Filters = Query(), db=Depends(get_db)):
         if f.start_year <= e["year"] <= f.end_year:
             value, issue = carbon_value(e, f.metric, f.basis)
             carbon.append(dict(**e, value=value, issue=issue))
-    return dict(synthetic=f.synthetic, series=series, carbon=carbon)
+    return dict(synthetic=f.synthetic or f.data_mode == "synthetic", series=series, carbon=carbon)
 
 
 @router.get("/sectors", response_model=dict[str, CorrelationOut])

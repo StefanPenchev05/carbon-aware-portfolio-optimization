@@ -6,7 +6,7 @@ import importlib.metadata
 import json
 import os
 import subprocess
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -24,6 +24,7 @@ from app.services.backtest_engine import experiment
 from app.services.portfolio_data import prepare
 from app.services.portfolio_experiment import execute
 from app.services.quality import data_quality
+from app.services.synthetic_history import synthetic_analysis
 
 STATUSES = {
     "success": "COMPLETED",
@@ -53,6 +54,8 @@ class ResearchConfig(BaseModel):
     def same_mode(self):
         if self.portfolio.data_mode != self.data_mode or self.evaluation.data_mode != self.data_mode:
             raise ValueError("All experiment modes must match; real and synthetic cannot be mixed")
+        if self.analysis.get("data_mode", self.data_mode) != self.data_mode:
+            raise ValueError("Analysis mode must match experiment mode")
         if self.analysis.get("synthetic", self.data_mode == "synthetic") != (self.data_mode == "synthetic"):
             raise ValueError("Analysis mode must match experiment mode")
         if set(self.analysis) - set(Filters.model_fields):
@@ -149,29 +152,6 @@ def sector_summary(companies, emissions, pairs):
                 )
             )
     return result
-
-
-def synthetic_analysis(data, filters):
-    """Explicitly artificial annual review calendars; never applied to real observations."""
-    companies = [dict(c, synthetic=True) for c in data["companies"]]
-    reviews = {}
-    calendar = [date.fromisoformat(d) for d in data["calendar"]]
-    for company in companies:
-        spec = data["reviews"][str(company["id"])][0]
-        years = {}
-        for year in range(filters.start_year, filters.end_year + 1):
-            prior = [d for d in calendar if d.year == year - 1 and d.month == 12]
-            current = [d for d in calendar if d.year == year]
-            if prior and current:
-                years[str(year)] = {**spec, "expected_dates": [d.isoformat() for d in [prior[-1], *current]]}
-        reviews[str(company["id"])] = dict(years=years)
-    if filters.company_id is not None:
-        companies = [c for c in companies if c["id"] == filters.company_id]
-    if filters.sector:
-        companies = [c for c in companies if c["sector"] == filters.sector]
-    prices = [dict(p, date=date.fromisoformat(p["date"])) for p in data["prices"]]
-    emissions = [dict(e, disclosure_date=date.fromisoformat(e["disclosure_date"])) for e in data["emissions"]]
-    return companies, prices, emissions, reviews
 
 
 def run(config, output, root, db=None):

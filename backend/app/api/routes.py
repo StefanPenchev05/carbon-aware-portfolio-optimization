@@ -1,11 +1,12 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import text
+from pydantic import BaseModel
+from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.database import get_db
-from app.models.entities import CarbonEmission, StockPrice
+from app.models.entities import CarbonEmission, FXRate, Source, StockPrice
 from app.repositories import catalog
 from app.schemas.data import CompanyOut, CoverageOut, EmissionOut, PriceOut
 
@@ -71,3 +72,28 @@ def quality(synthetic: bool = False, db=Depends(get_db)):
     from app.services.quality import data_quality
 
     return data_quality(db, synthetic)
+
+
+class ReferenceRate(BaseModel):
+    date: date
+    rate: float
+
+
+@router.get("/data/fx", response_model=list[ReferenceRate])
+def reference_rates(currency: str = Query(pattern="^[A-Z]{3}$"), db=Depends(get_db)):
+    """Observed ECB reference quotes in units of the requested currency per EUR."""
+    query = (
+        select(FXRate)
+        .join(Source)
+        .where(
+            Source.synthetic.is_(False),
+            Source.reference == "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml",
+            FXRate.base_currency == "EUR",
+            FXRate.quote_currency == currency,
+        )
+        .order_by(FXRate.date)
+    )
+    rates = list(db.scalars(query))
+    if len({r.source_id for r in rates}) > 1:
+        raise HTTPException(409, "Multiple ECB vintages available. Select a single reviewed source before plotting.")
+    return rates

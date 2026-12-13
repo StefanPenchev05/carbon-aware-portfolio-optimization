@@ -1,5 +1,7 @@
 """Artificial market/universe/disclosure histories. No future-centered calibration."""
 
+from datetime import date
+
 import numpy as np
 import pandas as pd
 
@@ -113,3 +115,38 @@ def dataset():
         universe_reference="SYNTHETIC predeclared research universe and dated entry/exit events; not STOXX",
         provenance=f"SYNTHETIC history v1 seed {SEED}; simulated weekdays, regime changes and dated disclosures",
     )
+
+
+def synthetic_analysis(data, filters):
+    """Explicitly artificial annual review calendars; never applied to real observations."""
+    companies = [
+        dict(c, synthetic=True)
+        for c in data["companies"]
+        if (filters.company_id is None or c["id"] == filters.company_id)
+        and (filters.sector is None or c["sector"] == filters.sector)
+    ]
+    ids = {c["id"] for c in companies}
+    reviews = {}
+    calendar = [date.fromisoformat(d) for d in data["calendar"]]
+    for company in companies:
+        spec = data["reviews"][str(company["id"])][0]
+        years = {}
+        for year in range(filters.start_year, filters.end_year + 1):
+            prior = [d for d in calendar if d.year == year - 1 and d.month == 12]
+            current = [d for d in calendar if d.year == year]
+            if prior and current:
+                years[str(year)] = {**spec, "expected_dates": [d.isoformat() for d in [prior[-1], *current]]}
+        reviews[str(company["id"])] = dict(
+            years=years,
+            display=dict(
+                expected_dates=[d.isoformat() for d in calendar if filters.start_year <= d.year <= filters.end_year],
+                adjustment_verified=True,
+            ),
+        )
+    prices = [dict(p, date=date.fromisoformat(p["date"])) for p in data["prices"] if p["company_id"] in ids]
+    emissions = [
+        dict(e, id=i, disclosure_date=date.fromisoformat(e["disclosure_date"]))
+        for i, e in enumerate(data["emissions"], 1)
+        if e["company_id"] in ids and (filters.methodology is None or filters.methodology == e["methodology"])
+    ]
+    return companies, prices, emissions, reviews
