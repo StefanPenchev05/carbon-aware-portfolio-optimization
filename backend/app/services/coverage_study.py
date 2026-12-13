@@ -18,6 +18,7 @@ class YearEndPanel(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     manifest: str
+    manifest_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     exchange: str
     isins: list[str] = Field(min_length=1)
     sessions: list[date] = Field(min_length=2)
@@ -36,6 +37,8 @@ class YearEndPanel(BaseModel):
 
 def year_end_changes(db, panel, manifest_hash):
     """Compare only raw same-line closes without assuming an adjusted return chain."""
+    if panel.manifest_sha256 != manifest_hash:
+        raise ValueError("Year-end source fingerprint does not match the reviewed manifest")
     observations = []
     for isin in panel.isins:
         company = db.scalar(

@@ -145,7 +145,7 @@ def sector_summary(companies, emissions, pairs, *, common_boundary=False):
                         values.append(value)
             # Raw amounts from unrelated issuer boundaries are not comparable.
             # Only the artificial recipe declares a common reporting boundary.
-            summarize = common_boundary and bool(values)
+            summarize = len(values) == 1 or (common_boundary and bool(values))
             financial = [p["y"] for p in pairs if p["sector"] == sector and p["period"] == year]
             result.append(
                 dict(
@@ -250,6 +250,7 @@ def run(config, output, root, db=None):
         for name in (
             "quality",
             "statistics",
+            *(["year_end_changes"] if config.year_end_panel else []),
             "scopes",
             "sectors",
             "portfolio",

@@ -18,6 +18,7 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgresql+psycopg://carbon:${POSTGRES_PASSWORD}@db:5432/carbon
+      RESEARCH_CONFIG_FILE: /app/research-config.json
       BACKTEST_REVIEW_FILE: ${BACKTEST_REVIEW_FILE:-}
       PORTFOLIO_REVIEW_FILE: ${PORTFOLIO_REVIEW_FILE:-}
       ANALYSIS_REVIEW_FILE: ${ANALYSIS_REVIEW_FILE:-}
@@ -26,6 +27,7 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./data:/data:ro
+      - ./research/configs/real.json:/app/research-config.json:ro
     depends_on:
       db:
         condition: service_healthy

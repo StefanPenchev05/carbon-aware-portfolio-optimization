@@ -73,7 +73,9 @@ def validate(bundle, base="http://localhost:8000"):
     assert not any(r["simple_return"] is not None for r in returns)
     quality = get(base, "/data/quality")
     own = next(c for c in quality["companies"] if c["company_id"] == company_id)
-    assert own["membership_snapshots"] == len(records["memberships"])
+    # Later independent snapshots must neither invalidate nor impersonate the pilot evidence.
+    snapshots = [(r["index_name"], r["as_of"]) for r in own["membership_evidence"] if r["manifest_sha256"] in digests]
+    assert sorted(snapshots) == sorted((r["index_name"], r["as_of"]) for r in records["memberships"])
     assert own["price_count"] == len(prices) and own["emission_count"] == len(emissions)
     assert own["usable_matched_observations"] == 0
     assert own["missing_publication_dates"] == 0
@@ -81,7 +83,7 @@ def validate(bundle, base="http://localhost:8000"):
         company=company["name"],
         isin=company["isin"],
         synthetic=False,
-        verified_membership_records=own["membership_snapshots"],
+        verified_membership_records=len(snapshots),
         membership_as_of=records["memberships"][0]["as_of"],
         price_observations=len(prices),
         adjusted_price_observations=0,

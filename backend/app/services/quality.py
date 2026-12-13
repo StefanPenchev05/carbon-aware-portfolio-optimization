@@ -76,6 +76,15 @@ def data_quality(db, synthetic=False):
                             usable_dates.add((source_id, aligned["date"]))
                 except ValueError:
                     return_issues["ambiguous disclosure vintage"] += 1
+        memberships = [
+            dict(index_name=m.index_name, as_of=m.as_of, manifest_sha256=sources[m.source_id].manifest_sha256)
+            for m in db.scalars(
+                select(IndexMembership)
+                .where(IndexMembership.company_id == company.id)
+                .order_by(IndexMembership.as_of, IndexMembership.id)
+            )
+            if sources[m.source_id].synthetic == synthetic
+        ]
         result.append(
             dict(
                 company_id=company.id,
@@ -96,10 +105,8 @@ def data_quality(db, synthetic=False):
                 currency_distribution=dict(Counter(p.currency for p in prices)),
                 usable_matched_observations=len(usable_dates),
                 return_exclusions=dict(return_issues),
-                membership_snapshots=sum(
-                    sources[m.source_id].synthetic == synthetic
-                    for m in db.scalars(select(IndexMembership).where(IndexMembership.company_id == company.id)).all()
-                ),
+                membership_snapshots=len(memberships),
+                membership_evidence=memberships,
             )
         )
     runs = [r for r in db.scalars(select(ImportRun)).all() if r.synthetic == synthetic]

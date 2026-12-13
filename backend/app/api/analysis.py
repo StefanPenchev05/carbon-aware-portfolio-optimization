@@ -265,3 +265,35 @@ def sectors(f: Filters = Query(), db=Depends(get_db)):
         for s in SECTORS
         if f.sector is None or f.sector == s
     }
+
+
+@router.get("/coverage-study")
+def coverage_study(db=Depends(get_db)):
+    """Descriptive real observations, separate from adjusted returns and eligibility."""
+    from app.services.coverage_study import YearEndPanel, disclosure_availability, year_end_changes
+
+    config = Path(os.environ.get("RESEARCH_CONFIG_FILE", "../research/configs/real.json"))
+    try:
+        study = json.loads(config.read_text())
+        if study["data_mode"] != "real":
+            raise ValueError
+        filters = Filters.model_validate(study["analysis"])
+        if filters.synthetic or filters.data_mode == "synthetic":
+            raise ValueError
+        panel = YearEndPanel.model_validate(study["year_end_panel"])
+        if panel.manifest not in study["source_manifests"]:
+            raise ValueError
+    except (OSError, KeyError, TypeError, ValueError):
+        raise HTTPException(503, "Reviewed study configuration unavailable") from None
+
+    companies, _, emissions, _ = load(db, filters)
+    try:
+        observations = year_end_changes(db, panel, panel.manifest_sha256)["observations"]
+    except ValueError:
+        # A public installation has no private source. Never offer an incomplete chain.
+        observations = []
+    return {
+        "issuer_years": len({(e["company_id"], e["year"]) for e in emissions}),
+        "prior_disclosures": disclosure_availability(companies, emissions, filters.start_year, filters.end_year),
+        "price_changes": observations,
+    }

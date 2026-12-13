@@ -67,3 +67,25 @@ def test_fx_is_ordered_unfilled_and_excludes_other_feeds(client, seeded):
     assert client.get("/api/data/fx?currency=CHF").status_code == 409
     assert client.get("/api/data/fx?currency=GBP").json() == []
     assert client.get("/api/data/fx?currency=gb").status_code == 422
+
+
+def test_membership_audit_keeps_distinct_sources_and_dates_in_order(client, seeded):
+    from app.models.entities import IndexMembership
+
+    company = client.get("/api/data/quality?synthetic=true").json()["companies"][0]
+    for i, month in enumerate([10, 9]):
+        source = Source(name=f"Snapshot {i}", synthetic=True, reference="test", manifest_sha256=str(i) * 64)
+        seeded.add(source)
+        seeded.flush()
+        seeded.add(
+            IndexMembership(
+                company_id=company["company_id"], index_name="Test", as_of=date(2026, month, 1), source_id=source.id
+            )
+        )
+    seeded.commit()
+    row = client.get("/api/data/quality?synthetic=true").json()["companies"][0]
+    assert row["membership_snapshots"] == 2
+    assert row["membership_evidence"] == [
+        dict(index_name="Test", as_of="2026-09-01", manifest_sha256="1" * 64),
+        dict(index_name="Test", as_of="2026-10-01", manifest_sha256="0" * 64),
+    ]
