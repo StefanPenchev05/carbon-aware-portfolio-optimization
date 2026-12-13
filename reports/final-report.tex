@@ -1,0 +1,581 @@
+% Winter 2026/27 BSP. Build from the repository root with python scripts/build_report_pdf.py.
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[ngerman,english]{babel}
+\usepackage[left=19mm,right=19mm,top=20mm,bottom=22mm,headheight=12pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{microtype,caption,enumitem,balance}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{213C59}
+\definecolor{teal}{HTML}{006C60}
+\definecolor{ice}{HTML}{F1F5F7}
+\hypersetup{
+  colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Carbon-Aware Portfolio Optimization and Financial Analytics Platform},
+  pdfsubject={Winter 2026/2027 Bachelor Semester Project, AI-assisted working draft},
+  pdfauthor={Stefan Penchev (project student)},
+  pdfkeywords={portfolio optimization, carbon disclosures, walk-forward evaluation}}
+\setlength{\columnsep}{6mm}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{1.8em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\captionsetup{font=small,labelfont={bf,color=ink},labelsep=period,skip=5pt}
+\captionsetup[table]{position=above}
+\renewcommand{\arraystretch}{1.12}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.75}
+\renewcommand{\textfraction}{.10}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{ink}University of Luxembourg\enspace / \enspace Bachelor Semester Project}
+\fancyhead[R]{\sffamily\footnotesize\color{ink}Winter 2026/2027}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Stefan Penchev}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{\sffamily\footnotesize\color{ink}Research draft}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\newcommand{\coeq}{\ensuremath{\mathrm{tCO}_{2}\mathrm{e}}}
+\newcommand{\state}[1]{\textsf{\textbf{\color{ink}#1}}}
+\newcommand{\sourcepath}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\draftdate}{13 December 2026}
+\newcommand{\screensource}[1]{\includegraphics[width=\linewidth,height=.395\textheight,keepaspectratio]{figures/ui/#1.png}}
+
+\begin{document}
+\twocolumn[{
+\begin{center}
+  {\sffamily\small\color{teal}BACHELOR SEMESTER PROJECT\quad / \quad WINTER 2026/2027\par}
+  \vspace{4mm}
+  {\LARGE\bfseries\color{ink}Carbon-Aware Portfolio Optimization\\[3pt]
+   and Financial Analytics Platform\par}
+  \vspace{4mm}
+  {\large Stefan Penchev\par}
+  \vspace{1.5mm}
+  Bachelor in Computer Science, University of Luxembourg\\[2pt]
+  Advisor Giacomo Di Tollo\\[3pt]
+  {\sffamily\small\color{teal}AI-assisted research draft\enspace $\cdot$ \enspace \draftdate}
+\end{center}
+\vspace{2mm}
+{\color{ink}\hrule height .55pt}
+\vspace{4.5mm}
+}]
+\thispagestyle{plain}
+
+\section*{Abstract}
+An emissions figure labelled 2024 may first appear after the last trading day of that year. Using it to construct a portfolio in January 2024 would give the model information it could not have had. This project implements a web application that preserves disclosure vintages, checks the trading sessions behind each return and applies the same eligibility rules to two long--short portfolios. A relative emissions penalty distinguishes the carbon-aware allocation from its traditional counterpart. The intended study covers Energy, Industrials and Pharmaceuticals in a European equity universe during 2022--2025. The pilot contains 64 disclosure records for 12 issuers across 38 distinct company--years. It yields no eligible annual return--emissions pairs and no evaluable holding periods. Its evidence supports a coverage audit. Separate experiments on artificial histories exercise the statistical, optimization and accounting procedures. They illustrate why a lower fitted carbon score alone says little about subsequent risk or the physical emissions of an issuer.
+
+\medskip\noindent\textbf{Keywords}\quad
+Portfolio optimization, greenhouse gas accounting, point-in-time data, long--short portfolios, walk-forward evaluation.
+
+\section{Introduction}
+
+\subsection{Motivation}
+An investor comparing two firms can observe a price almost every trading day, while each firm may disclose a greenhouse gas inventory only once a year. A database join on company name and calendar year would conceal this difference. It would also give a reporting revision published years later the appearance of contemporaneous information.
+
+The problem becomes more consequential when the join determines portfolio weights. A revised inventory can change the relative carbon ranking of every company in a sample. If an issuer lacks a valid inventory altogether, dropping it only from the penalized portfolio would let a change in the investment universe masquerade as an effect of the penalty.
+
+\subsection{Problem and objectives}
+The Winter project declaration calls for price and emissions collection, financial and sector analysis, a long--short model with a configurable carbon penalty, an interactive application and a historical comparison. The implementation therefore has two obligations. It must expose how each quantity was obtained, and it must establish when that quantity could have informed a decision.
+
+This leads to three research questions.
+\begin{enumerate}[label=\textbf{RQ\arabic*.},align=left]
+  \item Across eligible issuers, how are previously disclosed emissions associated with annual equity returns? Does the relationship differ across the three sectors?
+  \item With the investment universe and financial assumptions fixed, how does a larger penalty affect long and short weights, estimated return, volatility and the long-book carbon score?
+  \item Over subsequent holding periods, how do the two strategies compare in cumulative return, risk, turnover and target carbon exposure?
+\end{enumerate}
+
+The first question concerns an observed association. The second concerns the solution of a constrained mathematical problem. The third requires a sequence of decisions followed by returns observed after each decision. Throughout the study, these distinctions determine which results the application may display.
+
+\section{Background and related work}
+
+\subsection{Investment preferences and risk}
+Markowitz's portfolio selection framework relates the expected return of a collection of securities to the variance of their joint return~\cite{markowitz}. Two securities with equal individual volatility can have different effects on portfolio risk because their covariances with the existing portfolio can differ. This is especially important when positions have opposite signs.
+
+Bolton and Kacperczyk investigate the relationship between carbon emissions and stock returns in a US sample, with controls that include firm size~\cite{bolton}. A simple correlation across European issuers addresses a narrower question. A large producer can report more emissions in absolute terms simply because it operates on a larger scale. Sector composition can also dominate a pooled coefficient. Both issues limit what a bivariate association can establish.
+
+Pedersen, Fitzgibbons and Pomorski relate environmental, social and governance preferences to portfolio opportunities through an ESG-efficient frontier~\cite{pedersen}. Here the preference concerns one transparent dimension, a relative ordering of comparable operational inventories. Varying its coefficient allows the user to examine a specific trade-off without assigning a monetary damage estimate to a tonne of emissions.
+
+\subsection{Corporate inventories}
+Under the Greenhouse Gas Protocol~\cite{ghg,scope2}, Scope~1 covers direct emissions from sources within the reporting boundary. Scope~2 concerns acquired energy. The location-based method uses information about the grids where energy is consumed, while the market-based method reflects contractual information under the applicable accounting rules. The two values are alternative accounts of the same scope. Adding them would double count it.
+
+Scope~3 covers other indirect emissions along the value chain. Category coverage, supplier data and estimation methods can vary across firms. The platform retains this scope separately. A company can also consolidate operations by financial control or operational control. A common unit, tonnes of carbon dioxide equivalent (\coeq), leaves that difference intact.
+
+\section{Data and preparation}
+\label{sec:data}
+
+\subsection{Universe and evidence}
+The design targets a pilot of roughly four to six issuers per research sector. The STOXX Europe 600 provides the selection context~\cite{stoxx}. The cohort is retrospective. An issuer named in a later factsheet cannot be presumed to have been investable throughout 2022--2025. Index observations from the original pilot are excluded from model construction.
+
+The security record associates a company with an International Securities Identification Number (ISIN), ticker, venue, quote currency and classification. A valid ISIN checksum is a useful transcription check, but the listing and share class still require independent confirmation. An ordinary share and its depositary receipt can differ in currency and conversion ratio. Even for a single listing, confusing pence with pounds introduces a factor of 100 into a price level.
+
+A source review distinguishes the right to inspect a document from permission to retain a dataset or distribute derived tables. Corporate records remain in private storage. The public evidence catalogue describes source identity, coverage and checksums. Where the required use could not be established, the proposed series remained outside the experiment.
+
+\subsection{Disclosure vintages}
+The Siemens 2024 sustainability report supplies two fiscal years of Scope~1 and market-based Scope~2 information~\cite{siemens}. Both use 5 December 2024 as their availability date in the pilot. Its investor-relations material supplies selected Xetra closing observations~\cite{siemensprices}. Without a full adjustment and session history, those closes support inspection of the quoted levels only.
+
+The Novartis 2024 report presents three years of comparatives and two bases for Scope~2~\cite{novartis}. The importer stores six rows. They represent three issuer--years. Scope~1 appears in both rows for a given year and must be counted only once. The 2024 operational figures include estimates, which remain flagged. All three years belong to the 31 January 2025 release. Consequently, this vintage cannot inform an annual return window starting on 1 January 2025, even for its 2022 figures.
+
+The expansion draws on foreign issuers' public filings in the US Securities and Exchange Commission's EDGAR archive~\cite{edgar}, together with DSV's annual report~\cite{dsv}. The recorded date normally follows the filing or the dated release containing the figures. For example, Eni's full-year release contains direct emissions only in the selected table~\cite{eni}. Rentokil Initial supplies a location-based series~\cite{rentokil}. Neither record can be used to calculate the required market-based sum. In contrast, Shell and AstraZeneca present both Scope~2 bases in their selected annual tables~\cite{shell,azn}.
+
+\begin{table}[t]
+\caption{Dates kept separate by the research protocol.}
+\label{tab:dates}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Field & Question the date answers\\
+\midrule
+Trading session & When was this security valued?\\
+Reporting year & Which corporate accounting period does the inventory describe?\\
+Publication & When could the disclosure or revision first have informed a decision?\\
+Effective date & When did an announced universe or classification change take effect?\\
+Retrieval & When did the project obtain this particular version?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Validation and units}
+Each real import identifies a source version, retrieval time, permission reference and file digests. The importer validates keys, dates, numeric domains and units. An exact replay skips duplicates. A conflicting duplicate or invalid row rolls back the file. A later source version can retain a revision alongside the earlier observation. A checksum identifies the bytes read and supplies no independent evidence of historical publication.
+
+For emissions, conversion to \coeq{} multiplies kilograms by $10^{-3}$, kilotonnes by $10^3$ and megatonnes by $10^6$ when the source explicitly states CO$_2$ equivalence. The original observation and unit remain available. A missing scope propagates to any total requiring that scope. An isolated facility release, a value expressed only in CO$_2$ or an inventory with an unknown boundary cannot stand in for consolidated greenhouse gas emissions.
+
+The foreign exchange bundle contains 7,690 European Central Bank reference quotes for GBP, CHF, DKK, SEK and NOK in 2020--2025~\cite{ecb}. A quote $q_t$ is in foreign units per euro, so a value $P_t$ in the quoted currency converts to $P_t/q_t$ on the same date. The analytical protocols require a common currency and perform no automatic conversion. This avoids silently assigning an investor a currency exposure.
+
+\subsection{Returns and completeness}
+For adjacent reviewed sessions $t-1,t$, let $P_{it}>0$ denote the consistently adjusted price of asset $i$. The simple return $r_{it}$ and log return $\ell_{it}$ satisfy
+\begin{equation}
+ r_{it}=\frac{P_{it}}{P_{i,t-1}}-1,\qquad
+ \ell_{it}=\log(1+r_{it}).
+ \label{eq:return}
+\end{equation}
+A missing session breaks the chain. The first price provides a baseline. No return is assigned to it, and an unadjusted close cannot fill an adjusted-price gap. An analyst must review the treatment of dividends, splits and other corporate actions.
+
+For a complete window $W$ with $T$ return intervals, the compound return and annualized volatility are
+\begin{align}
+ R_{i,W} &= \prod_{t\in W}(1+r_{it})-1, \label{eq:compound}\\
+ \hat{\sigma}_{i,\mathrm{ann}} &=
+ \sqrt{\frac{252}{T-1}\sum_{t\in W}(r_{it}-\bar r_i)^2}.
+ \label{eq:volatility}
+\end{align}
+The convention of 252 sessions allows comparison on a common scale. Actual session counts come from the reviewed calendar. An observed monthly or annual bucket may span a partial period, which is marked explicitly. The annual input to the correlation procedure has a stricter definition. It runs from the last session in the preceding December through the last session of the selected year and requires every intervening session.
+
+\section{Statistical design}
+
+\subsection{Matching an inventory to a return}
+For each company $i$ and return year $y$, the analysis selects one reviewed source, method and Scope~2 basis. From this stream it chooses the latest eligible reporting year and then the latest eligible vintage. With $a$ denoting the disclosure date, eligibility requires
+\[
+ a < \text{1 January of year }y.
+\]
+A date without a time of day is treated conservatively. Same-day, unknown and later publication dates are excluded. Table~\ref{tab:dates} illustrates why a reporting-year label cannot establish this condition. A separate retrospective option matches year labels and carries an explicit look-ahead warning.
+
+Let $x_{iy}$ be the selected inventory and $z_{iy}$ the annual return from Equation~\eqref{eq:compound}. The unit of observation is $(x_{iy},z_{iy})$. Repeating $x_{iy}$ for every daily return would inflate the apparent sample size. The procedure can examine individual scopes or the sum of Scope~1 and a specified Scope~2 basis. It excludes measurements with unknown provenance and records the reason when a company fails a review.
+
+\subsection{Correlation and sector comparisons}
+For $n$ eligible pairs, suppress the company and year indices and define $u_j=x_j-\bar x$ and $v_j=z_j-\bar z$. Pearson's sample correlation is
+\begin{equation}
+ \hat\rho_P = \frac{\sum_j u_jv_j}
+ {\sqrt{\sum_j u_j^2}\sqrt{\sum_j v_j^2}} .
+ \label{eq:pearson}
+\end{equation}
+Spearman's coefficient applies Equation~\eqref{eq:pearson} to ranks with average ranks for ties~\cite{scipy}. A large difference between the two coefficients can motivate inspection of extreme observations or nonlinear ordering. Constant or numerically degenerate inputs leave the coefficient undefined.
+
+Default screens require five pairs from five distinct companies and at least 60 verified daily returns per annual input, in addition to full window coverage. A descriptive panel requires at least three years. Each sector faces the same sample screens as the pooled cross-section. Four firms in a sector can therefore meet the lower end of the acquisition target and still leave its coefficient unavailable.
+
+These screens are computational safeguards. They provide no assurance of statistical power. Repeated issuers, common market shocks and reused inventories can make observations dependent. The application withholds significance tests and reports eligibility counts, exclusions and descriptive coefficients where defined. No compatible revenue denominator has been established for an intensity measure.
+
+\section{Long--short optimization}
+
+\subsection{Financial estimates}
+Let $N$ securities have a common matrix of $T$ return intervals. A return ending on a Tuesday may start on Monday on one exchange and on the preceding Friday on another. Matching both endpoints prevents such intervals from being treated as equivalent. Each security must first pass its own complete-calendar check. The default intersection must contain at least $\max(60,N+1)$ intervals.
+
+Write $\bar{\mathbf r}$ for the vector of daily arithmetic means and $S$ for the daily sample covariance calculated with divisor $T-1$. With diagonal shrinkage $\alpha$, the model uses
+\begin{align}
+ \boldsymbol\mu &=252\,\bar{\mathbf r},\\
+ \Sigma&=252\big[(1-\alpha)S+
+        \alpha\,\operatorname{diag}(S)\big].
+ \label{eq:shrinkage}
+\end{align}
+Here $\operatorname{diag}(S)$ retains the diagonal and sets the off-diagonal entries to zero. The default $\alpha=0.05$ attenuates the sample covariances while preserving the sample variances.
+
+For signed weights $\mathbf w$, estimated annual arithmetic return is $\boldsymbol\mu^\top\mathbf w$ and variance is
+\begin{equation}
+ \mathbf w^\top\Sigma\mathbf w
+  =\sum_i w_i^2\Sigma_{ii}
+   +2\sum_{i<j} w_iw_j\Sigma_{ij}.
+ \label{eq:variance}
+\end{equation}
+The second sum explains why a change to the long holdings can also change the optimal short allocation. Offsetting positions in positively correlated assets contribute a negative cross term. Estimated volatility is the square root of Equation~\eqref{eq:variance}.
+
+\subsection{Candidates and carbon scores}
+Automatic selection orders securities by descending estimated mean, breaking ties by ascending company identifier. The first $\lceil N/2\rceil$ form the long candidates $L$ and the remaining securities form the short candidates $S_{\!h}$. For a single optimization the user can instead provide a disjoint partition of the entire universe.
+
+Each selected security needs comparable, previously published, reported Scope~1 and market-based Scope~2 figures. Let $E_i$ denote their sum in \coeq. The universe-relative score and weighted long-book exposure are
+\begin{equation}
+ c_i=\frac{\operatorname{rank}(E_i)-1}{N-1},\qquad
+ C(\mathbf w)=\sum_{i\in L}c_iw_i.
+ \label{eq:carbon}
+\end{equation}
+Ranks increase with emissions and ties receive their average rank. The normalization places $c_i$ in $[0,1]$. It discards the distance in tonnes between firms. The same issuer may receive a different score at a later rebalance even when its own emissions have remained unchanged.
+
+Short positions make no direct contribution to $C$. A short sale cannot cancel a long issuer's physical emissions. The score measures a portfolio preference and has no interpretation as financed or avoided emissions.
+
+\subsection{Objective and constraints}
+Let $g_L,g_S$ be positive long and short exposure magnitudes and $b$ the absolute position cap. The optimization is
+\begin{equation}
+ \max_{\mathbf w}\ 
+ \boldsymbol\mu^\top\mathbf w
+ -\gamma\big(\mathbf w^\top\Sigma\mathbf w\big)
+ -\lambda C(\mathbf w)
+ \label{eq:objective}
+\end{equation}
+subject to
+\begin{equation}
+ \begin{aligned}
+  0\le w_i\le b&\quad (i\in L),&
+  \sum_{i\in L}w_i&=g_L,\\
+  -b\le w_i\le 0&\quad (i\in S_{\!h}),&
+  \sum_{i\in S_{\!h}}w_i&=-g_S.
+ \end{aligned}
+ \label{eq:caps}
+\end{equation}
+Risk aversion $\gamma\ge0$ scales variance. The carbon coefficient $\lambda\ge0$ has annual return-equivalent objective units per unit of score. For example, with $g_L=0.5$ and $\lambda=0.1$, the penalty can deduct at most $0.05$ from the objective. This quantity is distinct from a transaction cost or a predicted return loss.
+
+Gross exposure is $g_L+g_S$ and net exposure is $g_L-g_S$. The reference setting $g_L=g_S=0.5$ gives dollar neutrality with unit gross exposure. Market beta can remain nonzero. Feasibility requires $b|L|\ge g_L$ and $b|S_{\!h}|\ge g_S$. With two candidates on each side and $b=0.25$, all four weights are forced to their respective caps. Increasing $\lambda$ in that case cannot change the allocation. A test of sensitivity therefore needs room to reallocate.
+
+\subsection{Solution and an internal check}
+Fixed candidate signs make the exposure constraints affine. For positive semidefinite $\Sigma$, Equation~\eqref{eq:objective} is concave. The implementation rejects material negative eigenvalues and clips only tiny negative values attributable to roundoff. CVXPY verifies the problem form and calls Clarabel~\cite{diamond,clarabel}. An accepted solution requires optimal status, finite weights and an independent maximum constraint violation of at most $10^{-7}$.
+
+The comparison prepares one universe and one set of estimates and constraints. Only $\lambda$ changes. This includes the $\lambda=0$ baseline, which must meet the same carbon-data requirements. A useful correctness test follows directly. Let $F(\mathbf w)$ be the financial part of Equation~\eqref{eq:objective} and let $\mathbf w_1,\mathbf w_2$ solve it at $\lambda_1<\lambda_2$. Optimality implies, for $C_k=C(\mathbf w_k)$ and $F_k=F(\mathbf w_k)$,
+\[
+ \lambda_1(C_1-C_2)\le F_1-F_2
+ \le\lambda_2(C_1-C_2).
+\]
+Thus $C_2\le C_1$ up to numerical tolerance. This conclusion applies within a fixed fit. It places no monotonicity restriction on subsequent returns or drawdowns.
+
+\section{Historical evaluation}
+\label{sec:walk}
+
+\subsection{Information and execution}
+The first evaluation session and the first session of each subsequent month or quarter are decision dates. A final observation marks the remaining holdings to market. For a decision at $d$, the rolling protocol estimates parameters from 126 prior returns by default. This requires 127 prices ending at the previous session. The expanding option retains the first training baseline and adds newly observed intervals.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/timing}
+\caption{One decision interval. The close at $d$ sets the execution price. Training ends one session earlier. The portfolio earns returns over $(d,d']$ until the next rebalance or final valuation.}
+\label{fig:timing}
+\end{figure}
+
+A membership change must be effective by $d$ and published strictly before $d$. Classification follows the available historical record before sector filtering. A known identifier change or corporate action without verified price continuity blocks construction. Price-adjustment conventions and their availability also need review. A back-adjusted series downloaded today can contain information about an event that occurred after a simulated decision.
+
+The optimizer uses the eligible universe, emissions and financial estimates available before the trade. The execution convention assumes the target can be established exactly at the decision close. At the next rebalance the preceding portfolio earns the return through that close before replacement (Figure~\ref{fig:timing}). Every penalty shares the same schedule and eligibility set at each decision. A missing required holding price invalidates the comparison. Removing the affected asset after observing the gap would condition the sample on its subsequent survival.
+
+\subsection{Signed accounting}
+Start with equity $V_0=1$. At a trade, target signed notionals are $n_{id}=V_dw_{id}$ and residual cash is $B_d=V_d-\sum_i n_{id}$. A negative notional is a liability. Cash already includes the proceeds of the short sale. Between trades the total-return units stay fixed, subject to the reviewed reinvestment convention. With zero interest,
+\begin{align}
+ n_{it} &= n_{i,t-1}(1+r_{it}),\qquad B_t=B_{t-1},\\
+ V_t &=B_t+\sum_i n_{it},\\
+ r_{p,t} &=\frac{\sum_i n_{i,t-1}r_{it}}{V_{t-1}} .
+ \label{eq:accounting}
+\end{align}
+Weights drift to $n_{it}/V_t$. The cap applies at formation and rebalancing. A nonpositive or nonfinite equity value terminates the experiment.
+
+For an arithmetic check, consider a hypothetical long of $0.5$ and short of $-0.5$ with cash of $1$. A 10\% increase in the long asset and a 20\% increase in the shorted asset produce notionals $0.55$ and $-0.60$. Equity falls to $0.95$. This simple case detects a reversed short sign or a second addition of short proceeds.
+
+\subsection{Outcome measures}
+After $H$ returns, cumulative performance is $V_H/V_0-1$. The annualized geometric return is $(V_H/V_0)^{252/H}-1$. Equation~\eqref{eq:volatility} supplies volatility using the portfolio return sequence. The engine requires at least 252 complete holding returns for annualized metrics. The optional Sharpe ratio annualizes the sample mean excess return divided by its sample standard deviation. The reference benchmark is zero.
+
+Maximum drawdown is reported as a positive loss magnitude. Full turnover at a rebalance compares the target with the drifted pretrade weights $w^-_{id}$,
+\begin{align}
+ D_{\max}&=\max_t\left(1-\frac{V_t}{\max_{0\le s\le t}V_s}\right),\\
+ U_d&=\sum_i |w_{id}-w^-_{id}|.
+\end{align}
+The sum includes entries, exits and initial establishment. It omits terminal liquidation. The carbon summary averages target scores over decision dates. A paired difference on the same date holds the ranking universe fixed, whereas a comparison across dates can also reflect changes in membership.
+
+\begin{figure*}[t]
+\centering
+\input{figures/architecture}
+\caption{Flow of genuine records, research decisions and outputs. The interactive application and configured experiments call the same analytical services. A separate generator supplies artificial inputs directly to those services for numerical validation.}
+\label{fig:architecture}
+\end{figure*}
+
+\section{System implementation}
+
+\subsection{Storage and service boundaries}
+Figure~\ref{fig:architecture} follows a record from its source to the final display. PostgreSQL stores issuer identities and source-specific prices, inventories, membership observations and exchange rates. SQLAlchemy maps these records to Python, and Alembic versions the schema. Prices are unique by company, date and source. An emissions key also identifies year, methodology, unit and Scope~2 basis, allowing parallel bases to coexist.
+
+Pydantic validates request parameters. FastAPI routes delegate to repositories and calculation services. Pandas groups financial periods, NumPy prepares the common return matrix and SciPy evaluates correlations. The historical service reuses the fitted optimizer at each decision. A separate accounting routine tracks subsequent equity, so the estimate used to choose a position cannot appear as that position's realized return.
+
+\begin{table}[htbp]
+\caption{Main HTTP resources under \texttt{/api}. Readiness checks precede comparisons.}
+\label{tab:api}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Resource & Responsibility\\
+\midrule
+\texttt{/companies} & Identity, price and disclosure queries\\
+\texttt{/data} & Coverage, provenance and quality\\
+\texttt{/analysis} & Returns, correlations and sectors\\
+\texttt{/portfolio} & Feasibility, optimization and penalty sweep\\
+\texttt{/backtest} & Historical readiness, single and matched runs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Interactive workflow}
+The React and TypeScript application exposes six views through a persistent navigation rail or a compact menu. Overview and Data quality distinguish stored observations from eligible inputs. The Company explorer connects individual observations to their source and units. Statistical analysis exposes the reporting basis, annual window and exclusions behind a coefficient.
+
+The portfolio form groups candidate selection with risk aversion, position caps and gross allocations. The user can inspect all settings when comparing penalties. Historical evaluation separates the decision-time estimates from the subsequent path and exposes the schedule behind each rebalance. Screens captured during validation appear in Appendix~\ref{app:ui}.
+
+Recharts provides the interactive plots. Radix primitives support keyboard interaction in overlays. Table values preserve precision when plots are difficult to read on a narrow screen. Missing results retain their explanations. In particular, a valid HTTP response can carry an insufficiency status, which has a different meaning from either a transport error or a numerical result of zero.
+
+\subsection{Reproducible experiments}
+The command-line runner records parameters, random seeds, input fingerprints, software versions, source identity and per-step outcomes. Read-only research runs write separate JSON responses, CSV tables and SVG figures to a new directory. A failed source check prevents dependent calculations. A completed export can document an insufficient analysis. Interpreting a run therefore requires reading each step's status.
+
+The real workflow keeps restricted outputs private. The public demonstration uses deterministic generators for the fitted portfolio and for the historical experiment. The small synthetic examples imported for interface testing have a separate purpose. None of these artificial records augments the genuine sample.
+
+\begin{table*}[t]
+\caption{Corporate disclosure coverage by issuer. Each linked name opens a representative source. The quote unit identifies the chosen listing. Years refer to accounting periods, and rows count separate inventory records. The last three columns count distinct years with a recorded value under the respective Scope~2 basis or for Scope~3. Zero means no such observation in the acquired records.}
+\label{tab:firms}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccrrrr@{}}
+\toprule
+Research sector & Issuer & Quote & Years & Rows & Market & Location & Scope 3\\
+\midrule
+Energy & \href{https://www.sec.gov/Archives/edgar/data/313807/000031380724000008/bp-20231231.htm}{BP} & GBX & 2022--23 & 4 & 2 & 2 & 0\\
+& \href{https://www.sec.gov/Archives/edgar/data/1002242/000117494725000264/form6k-33689_eni.htm}{Eni} & EUR & 2022--25 & 4 & 0 & 0 & 0\\
+& \href{https://www.sec.gov/Archives/edgar/data/1140625/000114062525000062/exhibit154equinor2024ann.htm}{Equinor} & NOK & 2022--25 & 8 & 4 & 4 & 0\\
+& \href{https://www.sec.gov/Archives/edgar/data/1306965/000130696525000007/shel-20241231.htm}{Shell} & GBX & 2022--25 & 8 & 4 & 4 & 0\\
+& \href{https://www.sec.gov/Archives/edgar/data/879764/000110465925029751/tot-20241231xex15d1.htm}{TotalEnergies} & EUR & 2022--25 & 6 & 4 & 2 & 0\\
+\midrule
+Industrials & \href{https://www.globenewswire.com/news-release/2025/02/04/3019988/0/en/dsv-1150-2024-annual-report.html}{DSV} & DKK & 2022--24 & 6 & 3 & 3 & 3\\
+& \href{https://www.sec.gov/Archives/edgar/data/930157/000110465925027955/tm251260d2_ex99-1.pdf}{Rentokil Initial} & GBX & 2022--24 & 3 & 0 & 3 & 0\\
+& \href{https://assets.new.siemens.com/siemens/assets/api/uuid:32a7154d-edba-47bc-8e9b-9761617ba774/sustainability-report.pdf}{Siemens} & EUR & 2023--24 & 2 & 2 & 0 & 0\\
+\midrule
+Pharmaceuticals & \href{https://www.sec.gov/Archives/edgar/data/901832/000110465925014750/azn-20241231xex15d4.htm}{AstraZeneca} & GBX & 2022--25 & 8 & 4 & 4 & 4\\
+& \href{https://www.sec.gov/Archives/edgar/data/1131399/000113139924000007/gsk-20231231.htm}{GSK} & GBX & 2022--23 & 4 & 2 & 2 & 0\\
+& \href{https://www.novartis.com/sites/novartis_com/files/novartis-integrated-report-2024.pdf}{Novartis} & CHF & 2022--24 & 6 & 3 & 3 & 3\\
+& \href{https://www.sec.gov/Archives/edgar/data/353278/000162828025003920/nvo-20241231_d2.htm}{Novo Nordisk} & DKK & 2023--25 & 5 & 3 & 2 & 3\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Total across the retrospective cohort}} & 64 & 31 & 29 & 13\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\section{Corporate results}
+\label{sec:results}
+\subsection{Coverage audit}
+The retrospective sample contains 12 issuers and 38 distinct company--years. Table~\ref{tab:firms} separates the 64 recorded rows from the years covered by each measure. All 38 company--years include a Scope~1 figure. Of these, 31 have market-based Scope~2, 29 have location-based Scope~2 and 13 contain Scope~3. An absent value describes the collection, since additional reports may contain information outside the selected source tables.
+
+\begin{table}[htbp]
+\caption{Issuers with a published Scope~1 and market-based Scope~2 record strictly before 1 January. Counts include flagged estimates and apply no financial, historical universe or boundary review.}
+\label{tab:pilot}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Sector & 2022 & 2023 & 2024 & 2025\\
+\midrule
+Energy & 0 & 0 & 4 & 4\\
+Industrials & 0 & 0 & 0 & 1\\
+Pharmaceuticals & 0 & 0 & 2 & 3\\
+\midrule
+Total & 0 & 0 & 6 & 8\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The difference between publication and reporting year is material. Table~\ref{tab:pilot} counts each company once if any qualifying record had been published by the relevant cutoff. At the start of 2024, only six issuers meet the date and scope screen. At the start of 2025, the count reaches eight. Even if all price histories were complete, no sector could reach five firms at either cutoff with these disclosures.
+
+\subsection{Financial coverage}
+The financial pilot includes seven unadjusted Siemens closing observations, one DSV close and two Rentokil Initial closes~\cite{siemensprices,dsv,rentokil}. They refer to specific dates and have no documented total-return adjustment. A table of selected closes cannot establish the intervening price path, the treatment of distributions or the depth of a drawdown.
+
+\subsection{Research questions}
+\textbf{RQ1.} The 2022--2025 panel has no eligible pairs after financial and methodological review. There is no empirical Pearson or Spearman coefficient to interpret and no return comparison by sector. Pooling dates or companies with unreviewed histories cannot repair this absence. The source coverage itself is informative about availability, publication lag and methodological differences.
+
+\textbf{RQ2.} The pilot lacks a compatible, fully reviewed return matrix and a matched set of reported inventories. Neither strategy has genuine fitted weights, expected returns or an estimated risk difference. The restriction on $C$ derived from Equation~\eqref{eq:objective} describes how optimal solutions must relate if the inputs exist. It supplies no estimate of the size of that effect for the issuers in this sample.
+
+\textbf{RQ3.} The requested historical protocol has no eligible real holding periods. A later selection of surviving firms cannot supply the unavailable historical universe or price-adjustment evidence. Real cumulative returns, annualized volatility, drawdown and turnover therefore remain unavailable. Appendix~\ref{app:synthetic} examines the corresponding calculations under controlled artificial inputs.
+
+\section{Discussion and limitations}
+\subsection{What the comparison can identify}
+Holding the financial inputs fixed isolates the effect of $\lambda$ within the optimization problem. This design deliberately restricts the baseline to firms with comparable carbon disclosures. A traditional investor without such a restriction could hold other securities. The comparison therefore answers a conditional question even if the dataset is eventually expanded.
+
+Disclosure availability may itself be related to size, sector or geography. Excluding companies with missing observations can introduce selection bias. The availability rule addresses timing for known records, but it cannot reconstruct a first publication from a restated report. A current list of firms may omit historical exits. These mechanisms could affect both the sign of a descriptive correlation and the risk profile of an eligible portfolio.
+
+\subsection{Limits of historical simulation}
+Sample means are noisy, and the same estimates determine both the candidate partition and part of the objective. A modest change in training data can move a security between long and short candidates. Covariance shrinkage alone cannot neutralize this sensitivity.
+
+The accounting also assumes frictionless trading, zero financing and borrowing costs, and no constraints from collateral, margin or stock-loan availability. Target weights are set at a closing valuation without slippage. A common holding calendar limits the exchanges that can be combined. Even a complete historical run under these assumptions would describe a modelled comparison and would require separate evidence before any claim about execution.
+
+\subsection{Next empirical study}
+The first priority is a permitted history of consistently adjusted prices with precise exchange calendars, security transitions and documented corporate actions. A 2022 annual observation needs the preceding December baseline and a disclosure available before 2022. A later starting date is preferable to backdating either input.
+
+The second priority is a prespecified selection of comparable inventories and historical inclusion rules. At least five eligible firms per sector are needed under the default cross-sectional screens. A larger study should justify its sample size and account for dependence across companies and years. If $\lambda$ is tuned, the evaluation should reserve an independent final interval. Choosing the most attractive value after inspecting every subsequent return would overstate the evidence.
+
+\section{Conclusion}
+The platform connects source inspection, annual pairing, constrained long--short allocation and subsequent signed-equity accounting. Its main methodological contribution is to carry a record's availability through all three research questions. The same disclosure can be valid for an issuer's historical profile and unavailable to a portfolio formed before the report appeared.
+
+The genuine evidence currently supports an audit of coverage and timing. It leaves the proposed sector relationships and historical portfolio comparison unresolved. The software supplies an executable protocol for revisiting them when the required observations and reviews become available.
+
+\begin{otherlanguage}{ngerman}
+\section*{Zusammenfassung}
+Diese Arbeit untersucht, wie sich die Treibhausgasemissionen europäischer Unternehmen bei der Zusammenstellung eines Aktienportfolios berücksichtigen lassen. Im Mittelpunkt stehen die Sektoren Energie, Industrie und Pharma. Die Webanwendung erfasst sowohl das Berichtsjahr als auch das Veröffentlichungsdatum einer Emissionsangabe. Dadurch kann sie bei einer historischen Entscheidung Angaben ausschließen, die erst später bekannt wurden.
+
+Das Optimierungsmodell vergleicht zwei Portfolios unter denselben finanziellen Annahmen. Ein zusätzlicher Strafterm gewichtet die relativen Emissionsränge der Long-Positionen. Leerverkäufe gleichen dabei keine Emissionen aus. Ein niedrigerer Rangwert belegt daher keine tatsächliche Emissionsminderung.
+
+Für den Zeitraum 2022 bis 2025 fehlen hinreichend geprüfte, um Kapitalmaßnahmen und Dividenden bereinigte Kursreihen. Auf Grundlage der Unternehmensdaten lassen sich bislang weder belastbare Korrelationen noch historische Renditeunterschiede berechnen. Getrennte Versuche mit künstlich erzeugten Daten prüfen die Berechnungen und die zeitliche Zuordnung der Informationen.
+\end{otherlanguage}
+
+\section*{Drafting and tool disclosure}
+This working draft uses the Winter project declaration, the November report and the repository's implementation and experiment outputs. OpenAI Codex generated and revised report text, the German summary, typesetting, diagrams and plotting code. It also assisted with the interface, source review, programming and test execution. The software produced the numerical outputs, and the interface figures are browser captures. This version has not undergone independent student revision or supervisor approval. It is an aid to that work and must not be submitted as the student's own writing~\cite{ai}.
+
+\appendix
+\section{Synthetic validation}
+\label{app:synthetic}
+All numerical results in this appendix use artificial companies. They concern implementation behaviour under fixed inputs. The annual and historical procedures use seed 20261106. The one-time optimization uses a different generator with seed 20261103. The artificial weekday calendar deliberately omits real exchange holidays.
+
+\subsection{Annual observations}
+The 2024 cross-section has eight fictional companies. Its latest eligible disclosures concern 2022 and were published on 3 April 2023 in the simulated record. The next vintage becomes available on 15 July 2024, too late to enter this annual calculation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/synthetic-pairs.pdf}
+\caption{Artificial company--year pairs. Each marker represents one company. The horizontal axis uses kilotonnes of CO$_2$ equivalent and market-based Scope~2.}
+\label{fig:pairs}
+\end{figure}
+
+Figure~\ref{fig:pairs} yields Pearson $\hat\rho_P=0.6575$ and Spearman $\hat\rho_S=0.5714$. Energy and Industrials each contribute three firms and Pharmaceuticals contributes two. No sector reaches the five-company threshold. The fixed cohort in this cross-section differs from the dated membership process in the historical exercise. These coefficients do not estimate a relationship among real firms.
+
+\subsection{A fitted comparison}
+The separate optimization sample contains 260 common return intervals between 2 January and 31 December 2024. The formation date is 2 January 2025. All five fits use $\gamma=3$, $b=0.25$, $g_L=g_S=0.5$ and $\alpha=0.05$. Clarabel returned optimal status at each grid point (Table~\ref{tab:fit}).
+
+\begin{table}[htbp]
+\caption{Synthetic in-sample sensitivity. The return is an annualized arithmetic estimate. Volatility is annualized and the long-book score is unitless.}
+\label{tab:fit}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+$\lambda$ & Return & Volatility & $C(\mathbf w)$\\
+\midrule
+0.00 & 13.38\% & 10.58\% & 0.4192\\
+0.01 & 13.35\% & 10.53\% & 0.4171\\
+0.05 & 12.94\% & 10.01\% & 0.3898\\
+0.10 & 11.82\% &  9.30\% & 0.3044\\
+0.25 &  9.37\% &  9.54\% & 0.1168\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At $\lambda=0.1$, the score falls by 0.1148 relative to the baseline. Estimated annual return falls by 1.56 percentage points and volatility falls by 1.28 percentage points. At $\lambda=0.25$, volatility rises relative to the preceding fit even as the score continues to fall. This illustrates the limit of the monotonicity result.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/synthetic-weights.pdf}
+\caption{Signed weights for eight artificial securities. The first four are long candidates. Candidate 05 receives a weight indistinguishable from zero at this scale.}
+\label{fig:weights}
+\end{figure}
+
+The largest position change in Figure~\ref{fig:weights} concerns Company~01, whose weight declines from 25.00\% to 13.24\%. Company~04, with the lowest carbon rank, moves from effectively zero to 7.42\%. Short weights also move because the covariance term links the two sides. The signed sector weights consequently change. Energy falls from $+6.37\%$ to $+1.54\%$, Industrials moves from $-0.36\%$ to $-4.40\%$ and Pharmaceuticals moves from $-6.01\%$ to $+2.86\%$.
+
+\subsection{Walk-forward comparison}
+The historical demonstration runs from 2 January 2024 through 31 December 2025. There are 24 monthly decisions, each based on 126 training returns, followed in total by 521 daily returns. The first training window ends on 1 January 2024 in the simulated calendar. Security~08 enters in July 2024 and Security~07 exits in July 2025. The July 2024 disclosure first enters the August decision.
+
+\begin{table}[htbp]
+\caption{Synthetic outcomes after formation. Turnover is full traded notional relative to equity, summed across decisions. The score is a mean of target values.}
+\label{tab:walk}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Measure & $\lambda=0$ & $\lambda=0.1$\\
+\midrule
+Cumulative return & $-2.762\%$ & $-1.319\%$\\
+Annual geometric return & $-1.345\%$ & $-0.640\%$\\
+Annual volatility & $10.355\%$ & $10.541\%$\\
+Maximum drawdown & $14.558\%$ & $14.573\%$\\
+Sharpe ratio & $-0.0791$ & $-0.0083$\\
+Total turnover & 14.240 & 14.168\\
+Mean target score & 0.2689 & 0.2539\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/synthetic-history.pdf}
+\caption{Artificial subsequent equity from a starting value of one and drawdown from each strategy's own running peak. Both paths assume zero trading and financing costs.}
+\label{fig:history}
+\end{figure}
+
+Both strategies lose capital over the simulated interval (Figure~\ref{fig:history}). The penalized strategy loses less and has slightly higher annualized volatility and drawdown (Table~\ref{tab:walk}). A comparison of the unrounded decision records shows a lower score at nine rebalances and equal scores within $10^{-7}$ at the other fifteen. The paired mean difference is $-0.01509$. This contrast with the one-time fit illustrates why the two experiments should be read separately.
+
+The historical grid also includes $\lambda=0.05$ and $0.25$. Their cumulative returns are $-1.964\%$ and $-0.330\%$, respectively. The same paths cannot serve as both a penalty-selection sample and an independent evaluation.
+
+\section{Reproduction notes}
+\label{app:repro}
+The public demonstration uses the file \sourcepath{synthetic.json} in the configuration directory. Its manifest records the configuration, input digests, code identity and output hashes. The tables here round the exported values only for display. Reproduction should compare unrounded quantities within solver tolerance.
+
+A reviewer can trace Figure~\ref{fig:pairs} to the company--year pairs, Figure~\ref{fig:weights} to the weights table and Figure~\ref{fig:history} to daily equity. The plotting script checks each CSV against its manifest. The nine paired reductions can be reproduced by joining the two rebalance series on decision date and counting differences below $-10^{-7}$.
+
+Tests verify the sign of a short loss and the treatment of future prices, late disclosures and missing holding observations. The latter must stop the comparison rather than select survivors. The repository's validation record documents the test execution, browser checks, commands and environment. These checks assess the implementation. A genuine replication also requires authorized source bundles, original trading calendars and independent review of inventory boundaries and historical inclusion.
+
+\balance
+{\small\raggedright
+\bibliographystyle{unsrt}
+\bibliography{references}
+}
+
+\onecolumn
+\captionsetup{hypcap=false}
+\section{Application walkthrough}
+\label{app:ui}
+\noindent\textit{Coverage and provenance.} These desktop captures show the running application. Only aggregate counts and public ECB rates appear from the genuine dataset. The remaining views illustrate the workflow with labelled artificial inputs.
+
+\begin{center}
+  \screensource{overview}
+  \captionof{figure}{Overview. The exchange-rate series describes reference data availability. The research checks separately report the number of eligible pairs and portfolio inputs.}
+  \label{fig:overview}
+\end{center}
+\vfill
+\begin{center}
+  \screensource{quality}
+  \captionof{figure}{Data quality. The synthetic CSV sample illustrates the distinction between an absent observation and a missing scope within an existing row.}
+  \label{fig:quality}
+\end{center}
+
+\newpage
+\subsection{From observation to association}
+\noindent The explorer uses the small synthetic CSV sample. The statistical demonstration switches to the independent history generator described in Appendix~\ref{app:synthetic}. The company count therefore changes between these screens.
+
+\begin{center}
+  \screensource{explorer}
+  \captionof{figure}{Company explorer. The selected issuer's observations retain their dates and quotation units. Sparse closing observations cannot establish a daily return history.}
+  \label{fig:explorer}
+\end{center}
+\vfill
+\begin{center}
+  \screensource{analysis}
+  \captionof{figure}{Statistical analysis. The 2024 synthetic cross-section contains eight company--year pairs, with one marker per fictional company. Compare Figure~\ref{fig:pairs}.}
+  \label{fig:analysis}
+\end{center}
+
+\newpage
+\subsection{From fitted targets to subsequent outcomes}
+\noindent These views use different synthetic protocols. Their fitted returns and subsequent gains or losses refer to distinct experiments.
+
+\begin{center}
+  \screensource{portfolio}
+  \captionof{figure}{Portfolio optimization. The sensitivity plot shows how the fitted long-book score changes as the penalty increases.}
+  \label{fig:portfolio}
+\end{center}
+\vfill
+\begin{center}
+  \screensource{evaluation}
+  \captionof{figure}{Historical evaluation. The artificial walk-forward comparison tracks positions formed using earlier information. Its zero-cost returns describe the simulated holding periods.}
+  \label{fig:evaluation}
+\end{center}
+\end{document}

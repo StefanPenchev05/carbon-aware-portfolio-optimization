@@ -1,163 +1,143 @@
-"""Render the report draft to a readable PDF; Markdown remains the editable source."""
+"""Compile the two-column LaTeX report, optionally regenerating the synthetic plots."""
 
 import argparse
 import csv
-import html
+import hashlib
 import io
-import re
+import json
+import shutil
+import subprocess
 from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import cm
-from reportlab.platypus import Image, PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table, TableStyle
-
-
-def inline(text):
-    text = html.escape(text)
-    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
-    text = re.sub(r"`([^`]+)`", r"<font name='Courier'>\1</font>", text)
-    text = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<i>\1</i>", text)
-    return text
+ROOT = Path(__file__).resolve().parents[1]
+REFERENCE = ROOT / "research/outputs/synthetic/reference-2026-11-30"
+REPORTS = ROOT / "reports"
 
 
-def companion_figure(source, link):
-    """Regenerate PDF raster figures from the same exported tables as the SVGs."""
+def refresh_plots():
+    """Only use the public synthetic run cited by the validation appendix."""
     import matplotlib
 
     matplotlib.use("Agg")
-    from matplotlib import pyplot as plt
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.ticker import PercentFormatter
 
-    path = (Path(source).parent / link).resolve()
-    fig, ax = plt.subplots(figsize=(8, 4), layout="constrained")
-    if path.stem == "equity":
-        rows = list(csv.DictReader((path.parent / "equity.csv").open()))
-        for penalty in sorted({float(r["carbon_penalty"]) for r in rows}):
-            selected = [r for r in rows if float(r["carbon_penalty"]) == penalty]
-            ax.plot(
-                [date(2024, 1, 2), *[date.fromisoformat(r["date"]) for r in selected]],
-                [1, *[float(r["equity"]) for r in selected]],
-                label=f"lambda={penalty}",
-            )
-        ax.set_title("SYNTHETIC subsequent evaluation: zero-cost equity")
-        ax.set_ylabel("Signed equity (initial=1)")
-        ax.legend()
-    else:
-        rows = list(csv.DictReader((path.parent / "optimization.csv").open()))
-        ax.plot([float(r["carbon_penalty"]) for r in rows], [float(r["carbon_exposure_score"]) for r in rows], "o-")
-        ax.set_title("SYNTHETIC fitted penalty sensitivity")
-        ax.set_xlabel("Carbon penalty lambda")
-        ax.set_ylabel("Long-book relative carbon score")
-    buffer = io.BytesIO()
-    fig.savefig(buffer, format="png", dpi=150)
-    plt.close(fig)
-    buffer.seek(0)
-    return Image(buffer, width=17 * cm, height=8.5 * cm)
+    manifest = json.loads((REFERENCE / "manifest.json").read_text())
+    if manifest["data_mode"] != "synthetic" or manifest["status"] != "COMPLETED":
+        raise ValueError("The cited synthetic experiment must have completed")
+
+    def read(name):
+        data = (REFERENCE / name).read_bytes()
+        if hashlib.sha256(data).hexdigest() != manifest["output_hashes"][name]:
+            raise ValueError(f"{name} does not match the cited run manifest")
+        return list(csv.DictReader(io.StringIO(data.decode("utf-8"))))
+
+    weights = read("weights.csv")
+    equity = read("equity.csv")
+    stats = read("company_year_pairs.csv")
+    navy, teal, ochre = "#233D5A", "#007769", "#9D5117"
+    plt.rcParams.update(
+        {
+            "font.size": 8,
+            "axes.titlesize": 8.5,
+            "axes.titleweight": "bold",
+            "axes.labelcolor": navy,
+            "axes.titlecolor": navy,
+            "axes.spines.right": False,
+            "axes.spines.top": False,
+            "axes.edgecolor": "#91A2AB",
+            "axes.linewidth": 0.6,
+            "xtick.color": navy,
+            "ytick.color": navy,
+            "xtick.major.size": 2.5,
+            "ytick.major.size": 2.5,
+            "pdf.fonttype": 42,
+            "legend.frameon": False,
+            "legend.fontsize": 7.5,
+            "path.simplify": False,
+        }
+    )
+
+    def save(fig, name):
+        for ax in fig.axes:
+            ax.set_axisbelow(True)
+            ax.grid(axis="y", color="#DAE1E5", lw=0.5)
+        fig.savefig(REPORTS / "figures" / name, metadata={"CreationDate": None, "ModDate": None})
+        plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(3.28, 2.18), layout="constrained")
+    for sector, color, marker in [("Energy", navy, "o"), ("Industrials", teal, "s"), ("Pharmaceuticals", ochre, "^")]:
+        rows = [r for r in stats if r["sector"] == sector]
+        x = [float(r["x"]) / 1000 for r in rows]
+        y = [float(r["y"]) for r in rows]
+        ax.scatter(x, y, marker=marker, s=24, color=color, label=sector)
+    ax.axhline(0, color=navy, lw=0.6)
+    ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.set(title="Synthetic cross-section  /  2024", xlabel="Prior Scope 1 + 2 (ktCO₂e)", ylabel="Annual return")
+    ax.set_xlim(0, 1000)
+    ax.set_ylim(-0.65, 0.29)
+    ax.legend(loc="lower right", handletextpad=0.25, borderaxespad=0.2)
+    save(fig, "synthetic-pairs.pdf")
+
+    fig, ax = plt.subplots(figsize=(3.28, 2.16), layout="constrained")
+    for offset, penalty, color in [(-0.19, 0, navy), (0.19, 0.1, teal)]:
+        rows = [r for r in weights if float(r["carbon_penalty"]) == penalty]
+        x = np.arange(1, len(rows) + 1)
+        ax.bar(x + offset, [float(r["weight"]) for r in rows], width=0.35, color=color, label=f"λ = {penalty}")
+        ax.set_xticks(x, [r["name"].split()[-1] for r in rows])
+    ax.axhline(0, color=navy, lw=0.6)
+    ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.set(title="Synthetic fitted weights", xlabel="Company ID suffix", ylabel="Signed weight")
+    ax.legend(loc="upper right", ncol=1)
+    save(fig, "synthetic-weights.pdf")
+
+    fig, (value, loss) = plt.subplots(2, figsize=(3.28, 2.79), sharex=True, layout="constrained")
+    start = date.fromisoformat(manifest["configuration"]["evaluation"]["start_date"])
+    for penalty, color, style in [(0, navy, "-"), (0.1, teal, "--")]:
+        rows = [r for r in equity if float(r["carbon_penalty"]) == penalty]
+        dates = [start, *[date.fromisoformat(r["date"]) for r in rows]]
+        values = np.array([1.0, *[float(r["equity"]) for r in rows]])
+        value.plot(dates, values, style, lw=0.9, color=color, label=f"λ = {penalty}")
+        loss.plot(dates, 1 - values / np.maximum.accumulate(values), style, lw=0.9, color=color)
+    value.set(title="Synthetic walk-forward evaluation", ylabel="Equity")
+    value.axhline(1, color=navy, lw=0.45)
+    value.legend(ncol=2, loc="lower left", borderaxespad=0.1)
+    value.set_ylim(bottom=min(value.get_ylim()[0], 0.90))
+    loss.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    loss.set(ylabel="Drawdown", ylim=(0, 0.16))
+    loss.set_xticks([date(2024, 1, 1), date(2024, 7, 1), date(2025, 1, 1), date(2025, 7, 1), date(2025, 12, 31)])
+    loss.xaxis.set_major_formatter(mdates.DateFormatter("%b %y"))
+    save(fig, "synthetic-history.pdf")
 
 
 def build(source, target):
-    styles = getSampleStyleSheet()
-    styles.add(
-        ParagraphStyle(
-            name="ReportBody",
-            fontName="Helvetica",
-            fontSize=10,
-            leading=14,
-            spaceAfter=8,
-            alignment=TA_LEFT,
-            splitLongWords=True,
-        )
-    )
-    styles.add(ParagraphStyle(name="SmallCell", fontName="Helvetica", fontSize=8, leading=11, splitLongWords=True))
-    story, paragraph, table, code = [], [], [], None
-
-    def flush():
-        if paragraph:
-            story.append(Paragraph(inline(" ".join(paragraph)), styles["ReportBody"]))
-            paragraph.clear()
-        if table:
-            rows = [[Paragraph(inline(cell), styles["SmallCell"]) for cell in row] for row in table]
-            t = Table(rows, colWidths=[17 * cm / len(rows[0])] * len(rows[0]), repeatRows=1, hAlign="LEFT")
-            t.setStyle(
-                TableStyle(
-                    [
-                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e8eef4")),
-                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                        ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#ccd3db")),
-                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                    ]
-                )
-            )
-            story.extend([t, Spacer(1, 10)])
-            table.clear()
-
-    for line in Path(source).read_text().replace("ᵀ", "^T").splitlines():
-        if line.startswith("```"):
-            flush()
-            if code is None:
-                code = []
-            else:
-                story.extend([Preformatted("\n".join(code), styles["Code"], maxLineLength=90), Spacer(1, 8)])
-                code = None
-            continue
-        if code is not None:
-            code.append(line)
-        elif line.startswith("|"):
-            if not re.fullmatch(r"[| :\-]+", line):
-                table.append([c.strip() for c in line.strip("|").split("|")])
-        elif line.startswith("#"):
-            flush()
-            if line.strip() == "## Abstract":
-                story.append(PageBreak())
-            level = len(line) - len(line.lstrip("#"))
-            story.append(Paragraph(inline(line.lstrip("# ")), styles[f"Heading{min(level, 3)}"]))
-        elif line.startswith("!["):
-            flush()
-            match = re.search(r"\]\(([^)]+)\)", line)
-            if match:
-                story.append(companion_figure(source, match.group(1)))
-            story.append(
-                Paragraph(
-                    "Companion figure: " + inline(line[2:].split("]")[0]) + " (see SVG in research outputs).",
-                    styles["ReportBody"],
-                )
-            )
-        elif not line.strip():
-            flush()
-        else:
-            if table:
-                flush()
-            if re.match(r"\d+\. ", line):
-                flush()
-                story.append(Paragraph(inline(line), styles["ReportBody"]))
-                continue
-            paragraph.append(line.strip())
-            if line.endswith("  "):
-                flush()
-    flush()
-
-    def footer(canvas, doc):
-        canvas.setFont("Helvetica", 8)
-        canvas.drawString(2 * cm, 1.2 * cm, "BSP research draft - empirical research incomplete")
-        canvas.drawRightString(19 * cm, 1.2 * cm, str(doc.page))
-
-    SimpleDocTemplate(
-        str(target),
-        title="Carbon-Aware Portfolio Optimization - Research Draft",
-        author="Stefan Penchev",
-        leftMargin=2 * cm,
-        rightMargin=2 * cm,
-        topMargin=1.7 * cm,
-        bottomMargin=2 * cm,
-    ).build(story, onFirstPage=footer, onLaterPages=footer)
+    """Keep the previous PDF intact if TeX, BibTeX or final cross-reference checks fail."""
+    if not shutil.which("tectonic"):
+        raise SystemExit("Install Tectonic first. See docs/report-validation.md.")
+    if source.suffix != ".tex" or target.suffix != ".pdf":
+        raise ValueError("Expected a .tex source and .pdf output")
+    with TemporaryDirectory() as work:
+        subprocess.run(["tectonic", "--untrusted", "--keep-logs", "--outdir", work, str(source)], check=True)
+        log = (Path(work) / source.with_suffix(".log").name).read_text(errors="replace")
+        for issue in ("undefined references", "undefined citations", "Overfull", "Missing character:"):
+            if issue in log:
+                raise ValueError(f"Check the final TeX log for {issue}. PDF not replaced.")
+        shutil.copyfile(Path(work) / source.with_suffix(".pdf").name, target)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("reports/final-report.md"))
-    parser.add_argument("--output", type=Path, default=Path("reports/final-report.pdf"))
+    parser.add_argument("--source", type=Path, default=REPORTS / "final-report.tex")
+    parser.add_argument("--output", type=Path, default=REPORTS / "final-report.pdf")
+    parser.add_argument(
+        "--refresh-plots", action="store_true", help="Regenerate vector plots using the research extras"
+    )
     args = parser.parse_args()
+    if args.refresh_plots:
+        refresh_plots()
     build(args.source, args.output)
     print(args.output)

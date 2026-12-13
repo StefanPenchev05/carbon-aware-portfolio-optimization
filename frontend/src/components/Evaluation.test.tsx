@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { Evaluation } from "./Evaluation";
+import { Evaluation,drawdown } from "./Evaluation";
 import { api } from "../services/api";
 import type { BacktestReadiness, BacktestResponse } from "../types/backtest";
 vi.mock("../services/api", () => ({
@@ -79,7 +79,7 @@ test("synthetic protocol controls reach actual service and failure clears result
   fireEvent.change(screen.getByLabelText("Rebalance frequency"), {
     target: { value: "quarterly" },
   });
-  fireEvent.change(screen.getByLabelText("Evaluation carbon penalty λ"), {
+  fireEvent.change(screen.getByLabelText("Carbon penalty λ"), {
     target: { value: ".25" },
   });
   fireEvent.change(screen.getByLabelText("Annual risk-free rate"), {
@@ -124,3 +124,11 @@ test("network failures display an error and permit retry", async () => {
     ).toBe(false),
   );
 });
+
+test("drawdown includes the initial equity and resets on recovery",()=>{
+ const loss=drawdown([0.9,1.25,1,1.5].map(equity=>({equity})))
+ expect(loss[0]).toBeCloseTo(-0.1)
+ expect(loss[1]).toBe(0)
+ expect(loss[2]).toBeCloseTo(-0.2)
+ expect(loss[3]).toBe(0)
+})

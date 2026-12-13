@@ -21,8 +21,9 @@ test("shows structured real-data insufficiency without displaying invented coeff
     ok: true,
     json: async () =>
       url.includes("/returns")
-        ? { series: [], carbon: [] }
-        : {
+        ? {synthetic:false, series: [], carbon: [] }
+        :url.includes("/sectors")?{}: {
+            synthetic:false,
             status: "insufficient",
             message:
               "Insufficient verified corporate observations for statistical analysis.",
@@ -47,6 +48,13 @@ test("shows structured real-data insufficiency without displaying invented coeff
   fireEvent.change(screen.getByLabelText("Scope 2 basis"), {
     target: { value: "location-based" },
   });
-  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
-  expect(fetchMock.mock.calls[2][0]).toContain("basis=location-based");
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(6));
+  expect(fetchMock.mock.calls[3][0]).toContain("basis=location-based");
 });
+
+test("withholds cross-section results on dataset mismatch",async()=>{
+ vi.stubGlobal("fetch",vi.fn(async (url:string)=>({ok:true,json:async()=>url.includes("/returns")?{synthetic:false,series:[],carbon:[]}:url.includes("/sectors")?{}:{synthetic:true,coefficient_pearson:0.9}})))
+ render(<Analysis/>)
+ expect((await screen.findByRole("alert")).textContent).toContain("Dataset mismatch")
+ expect(screen.queryByText("0.9")).toBeNull()
+})

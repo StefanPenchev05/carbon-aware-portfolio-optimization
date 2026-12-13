@@ -1,0 +1,554 @@
+{
+  "source_name": "SEC EDGAR annual corporate disclosures, Winter research cohort v1",
+  "reference": "https://www.sec.gov/edgar/search/",
+  "retrieved_at": "2026-12-13T11:44:51.855751+00:00",
+  "license_reference": "https://www.sec.gov/about/webmaster-frequently-asked-questions",
+  "usage_permission": "SEC Webmaster FAQ permits access and reuse of EDGAR public filing content. Local research only. Exchange references identify listings, no price series, market feeds or constituent files copied.",
+  "synthetic": false,
+  "notes": "Manual transcription from issuer forms and exhibits as filed with the SEC. UTC retrieval time records completion of the reviewed transcription. See disclosure-specific report pages and SEC links. All dates use the SEC filing date except Eni (dated full-year release inside Form 6-K). Reported flags identify issuer-origin figures, not direct measurement. No blanket comparability approval. See docs/disclosure-acquisition.md.",
+  "files": {
+    "companies.csv": "fe5f275381941b71d69db99e44b3bf1f591376a8a4b477ad8d7def34dc4ec8f6",
+    "emissions.csv": "bf2122c51e4b6a7ec19acf3a979eab5b0e7eb2b1e95c1efb351ca198c313d496"
+  },
+  "raw_files": {
+    "review.json": "e948f07db02c49002ae606d9ede4bc3f3f8d76efd1425dda251d290f78a85cb8"
+  },
+  "private_bundle": "data/private/edgar_winter_v1",
+  "manifest_sha256": "8acd4993aa87fc1294ad7f93d0a9696df04ea6257578a8341b1a659eb2579d24",
+  "companies": 8,
+  "company_years": 27,
+  "emissions": 47,
+  "listing_checks": [
+    {
+      "issuer": "Shell plc",
+      "isin": "GB00BP6MXD84",
+      "references": [
+        "https://www.londonstockexchange.com/en/quote/equity/SHEL/company-page"
+      ]
+    },
+    {
+      "issuer": "BP p.l.c.",
+      "isin": "GB0007980591",
+      "references": [
+        "https://www.londonstockexchange.com/en/quote/equity/BP~/bp"
+      ]
+    },
+    {
+      "issuer": "TotalEnergies SE",
+      "isin": "FR0000120271",
+      "references": [
+        "https://live.euronext.com/en/product/equities/FR0000120271-xpar"
+      ]
+    },
+    {
+      "issuer": "Equinor ASA",
+      "isin": "NO0010096985",
+      "references": [
+        "https://live.euronext.com/en/product/equities/no0010096985-xosl"
+      ]
+    },
+    {
+      "issuer": "Eni S.p.A.",
+      "isin": "IT0003132476",
+      "references": [
+        "https://live.euronext.com/en/product/equities/IT0003132476-MTAA",
+        "https://www.eni.com/en-IT/investors/remuneration-policy/share.html"
+      ]
+    },
+    {
+      "issuer": "GSK plc",
+      "isin": "GB00BN7SWP63",
+      "references": [
+        "https://www.londonstockexchange.com/en/quote/equity/GSK/gsk-plc"
+      ]
+    },
+    {
+      "issuer": "AstraZeneca PLC",
+      "isin": "GB0009895292",
+      "references": [
+        "https://www.londonstockexchange.com/en/quote/equity/AZN/astrazeneca-plc"
+      ]
+    },
+    {
+      "issuer": "Novo Nordisk A/S",
+      "isin": "DK0062498333",
+      "references": [
+        "https://www.novonordisk.com/investors/stock-information.html",
+        "https://view.news.eu.nasdaq.com/view?id=b9823fdbabd855d92e2130eaf0fd73599&lang=en&src=omxlink"
+      ]
+    }
+  ],
+  "source_locators": [
+    {
+      "issuer": "Shell plc",
+      "isin": "GB00BP6MXD84",
+      "year": 2022,
+      "report_page": 108,
+      "table": "Global gross direct and energy-indirect GHG emissions",
+      "units": "MtCO2e",
+      "method": "GHG Protocol, gross global operations under operational control",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1306965/000130696523000007/shel-20221231.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1306965/000130696523000007/0001306965-23-000007-index.htm",
+      "date": "2023-03-09",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Shell plc",
+      "isin": "GB00BP6MXD84",
+      "year": 2023,
+      "report_page": 112,
+      "table": "Global gross direct and energy-indirect GHG emissions",
+      "units": "MtCO2e",
+      "method": "GHG Protocol, gross global operations under operational control",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1306965/000130696524000026/shel-20231231.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1306965/000130696524000026/0001306965-24-000026-index.htm",
+      "date": "2024-03-14",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Shell plc",
+      "isin": "GB00BP6MXD84",
+      "year": 2024,
+      "report_page": 122,
+      "table": "Global gross direct and energy-indirect GHG emissions",
+      "units": "MtCO2e",
+      "method": "GHG Protocol, gross global operations under operational control",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1306965/000130696525000007/shel-20241231.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1306965/000130696525000007/0001306965-25-000007-index.htm",
+      "date": "2025-03-25",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Shell plc",
+      "isin": "GB00BP6MXD84",
+      "year": 2025,
+      "report_page": 116,
+      "table": "Global gross direct and energy-indirect GHG emissions",
+      "units": "MtCO2e",
+      "method": "GHG Protocol, gross global operations under operational control",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/0001628280-26-017024-index.htm",
+      "date": "2026-03-12",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "BP p.l.c.",
+      "isin": "GB0007980591",
+      "year": 2022,
+      "report_page": 48,
+      "table": "Operational control, SECR",
+      "units": "MtCO2e",
+      "method": "SECR, global operational control including contracted drilling",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/313807/000031380723000009/bp-20221231.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/313807/000031380723000009/0000313807-23-000009-index.htm",
+      "date": "2023-03-10",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "BP p.l.c.",
+      "isin": "GB0007980591",
+      "year": 2023,
+      "report_page": 51,
+      "table": "Operational control, SECR",
+      "units": "MtCO2e",
+      "method": "SECR, global operational control including contracted drilling",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/313807/000031380724000008/bp-20231231.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/313807/000031380724000008/0000313807-24-000008-index.htm",
+      "date": "2024-03-08",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "TotalEnergies SE",
+      "isin": "FR0000120271",
+      "year": 2022,
+      "report_page": 173,
+      "table": "Gross Scope 1 and energy-indirect Scope 2, operated perimeter",
+      "units": "MtCO2e",
+      "method": "GHG Protocol, operated perimeter",
+      "scope2_bases": [
+        "market-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/879764/000110465923036495/tot-20221231xex15d1.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/879764/000110465923036495/0001104659-23-036495-index.htm",
+      "date": "2023-03-24",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "TotalEnergies SE",
+      "isin": "FR0000120271",
+      "year": 2023,
+      "report_page": 185,
+      "table": "Gross Scope 1 and energy-indirect Scope 2, operated perimeter",
+      "units": "MtCO2e",
+      "method": "GHG Protocol, operated perimeter",
+      "scope2_bases": [
+        "market-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/879764/000110465924040994/tot-20231231xex15d1.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/879764/000110465924040994/0001104659-24-040994-index.htm",
+      "date": "2024-03-29",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "TotalEnergies SE",
+      "isin": "FR0000120271",
+      "year": 2024,
+      "report_page": 333,
+      "table": "Gross Scope 1 and energy-indirect Scope 2, operated perimeter",
+      "units": "tCO2e",
+      "method": "GHG Protocol, operated perimeter",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/879764/000110465925029751/tot-20241231xex15d1.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/879764/000110465925029751/0001104659-25-029751-index.htm",
+      "date": "2025-03-31",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "TotalEnergies SE",
+      "isin": "FR0000120271",
+      "year": 2025,
+      "report_page": 349,
+      "table": "Gross Scope 1 and energy-indirect Scope 2, operated perimeter",
+      "units": "tCO2e",
+      "method": "GHG Protocol, operated perimeter",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231xex15d1.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/0001104659-26-035876-index.htm",
+      "date": "2026-03-27",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Equinor ASA",
+      "isin": "NO0010096985",
+      "year": 2022,
+      "report_page": "105–106",
+      "table": "GHG emissions, operational control",
+      "units": "MtCO2e",
+      "method": "Global operations, 100% operational control",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1140625/000114062523000036/exhibit154.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1140625/000114062523000036/0001140625-23-000036-index.htm",
+      "date": "2023-03-23",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Equinor ASA",
+      "isin": "NO0010096985",
+      "year": 2023,
+      "report_page": "117–118",
+      "table": "GHG emissions, operational control",
+      "units": "MtCO2e",
+      "method": "Global operations, 100% operational control",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1140625/000114062524000034/exhibit154.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1140625/000114062524000034/0001140625-24-000034-index.htm",
+      "date": "2024-03-21",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Equinor ASA",
+      "isin": "NO0010096985",
+      "year": 2024,
+      "report_page": 116,
+      "table": "GHG emissions, operational control",
+      "units": "tCO2e",
+      "method": "Global operations, 100% operational control",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1140625/000114062525000062/exhibit154equinor2024ann.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1140625/000114062525000062/0001140625-25-000062-index.htm",
+      "date": "2025-03-20",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Equinor ASA",
+      "isin": "NO0010096985",
+      "year": 2025,
+      "report_page": 112,
+      "table": "GHG emissions, operational control",
+      "units": "MtCO2e",
+      "method": "Global operations, 100% operational control after 2025 boundary change",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1140625/000114062526000013/exhibit154equinor2025ann.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1140625/000114062526000013/0001140625-26-000013-index.htm",
+      "date": "2026-03-19",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Eni S.p.A.",
+      "isin": "IT0003132476",
+      "year": 2022,
+      "report_page": 35,
+      "table": "Sustainability performance, full year, direct GHG",
+      "units": "MtCO2e",
+      "method": "Operated assets, full-year results / operated, 2022 release",
+      "scope2_bases": [],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1002242/000110465923027768/tm237708d1_6k.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1002242/000110465923027768/tm237708d1_6k.htm",
+      "date": "2023-02-23",
+      "report": "Form 6-K, Q4 and FY results"
+    },
+    {
+      "issuer": "Eni S.p.A.",
+      "isin": "IT0003132476",
+      "year": 2023,
+      "report_page": 35,
+      "table": "Sustainability performance, full year, direct GHG",
+      "units": "MtCO2e",
+      "method": "Operated assets, full-year results / including co-operated assets",
+      "scope2_bases": [],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1002242/000110465924025930/tm246522d1_6k.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1002242/000110465924025930/tm246522d1_6k.htm",
+      "date": "2024-02-16",
+      "report": "Form 6-K, Q4 and FY results"
+    },
+    {
+      "issuer": "Eni S.p.A.",
+      "isin": "IT0003132476",
+      "year": 2024,
+      "report_page": 33,
+      "table": "Sustainability performance, full year, direct GHG",
+      "units": "MtCO2e",
+      "method": "Operated assets, full-year results / exclusively operated",
+      "scope2_bases": [],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1002242/000117494725000264/form6k-33689_eni.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1002242/000117494725000264/form6k-33689_eni.htm",
+      "date": "2025-02-27",
+      "report": "Form 6-K, Q4 and FY results"
+    },
+    {
+      "issuer": "Eni S.p.A.",
+      "isin": "IT0003132476",
+      "year": 2025,
+      "report_page": 34,
+      "table": "Sustainability performance, full year, direct GHG",
+      "units": "MtCO2e",
+      "method": "Operated assets, full-year results / consolidated and non-consolidated operated assets",
+      "scope2_bases": [],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1002242/000117494726000271/form6k-35369_eni.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1002242/000117494726000271/form6k-35369_eni.htm",
+      "date": "2026-02-26",
+      "report": "Form 6-K, Q4 and FY results"
+    },
+    {
+      "issuer": "GSK plc",
+      "isin": "GB00BN7SWP63",
+      "year": 2022,
+      "report_page": 62,
+      "table": "Carbon emissions, metrics data",
+      "units": "ktCO2e",
+      "method": "GHG Protocol, GSK excluding former Consumer Healthcare",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1131399/000119312523067105/d382677dex152.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1131399/000119312523067105/0001193125-23-067105-index.htm",
+      "date": "2023-03-10",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "GSK plc",
+      "isin": "GB00BN7SWP63",
+      "year": 2023,
+      "report_page": 65,
+      "table": "Carbon emissions, metrics data",
+      "units": "ktCO2e",
+      "method": "GHG Protocol, GSK excluding former Consumer Healthcare",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": false,
+      "url": "https://www.sec.gov/Archives/edgar/data/1131399/000113139924000007/gsk-20231231.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/1131399/000113139924000007/0001131399-24-000007-index.htm",
+      "date": "2024-03-05",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "AstraZeneca PLC",
+      "isin": "GB0009895292",
+      "year": 2022,
+      "report_page": "PDF 220",
+      "table": "Global GHG emissions data",
+      "units": "tCO2e",
+      "method": "GHG Protocol, consolidated accounting group",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/901832/000110465923023828/tm2230344d3_ex99-1.pdf",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/901832/0001104659-23-023828-index.htm",
+      "date": "2023-02-21",
+      "report": "Form 6-K, annual report exhibit"
+    },
+    {
+      "issuer": "AstraZeneca PLC",
+      "isin": "GB0009895292",
+      "year": 2023,
+      "report_page": 230,
+      "table": "Global GHG emissions data",
+      "units": "tCO2e",
+      "method": "GHG Protocol, consolidated accounting group",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/901832/000110465924025553/azn-20211231xex15d4.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/901832/000110465924025553/0001104659-24-025553-index.htm",
+      "date": "2024-02-20",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "AstraZeneca PLC",
+      "isin": "GB0009895292",
+      "year": 2024,
+      "report_page": 233,
+      "table": "Global GHG emissions data",
+      "units": "tCO2e",
+      "method": "GHG Protocol, consolidated accounting group",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/901832/000110465925014750/azn-20241231xex15d4.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/901832/000110465925014750/0001104659-25-014750-index.htm",
+      "date": "2025-02-18",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "AstraZeneca PLC",
+      "isin": "GB0009895292",
+      "year": 2025,
+      "report_page": 43,
+      "table": "Global GHG emissions data",
+      "units": "tCO2e",
+      "method": "GHG Protocol, consolidated accounting group",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/azn-20251231xex15d1.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/0001104659-26-019130-index.htm",
+      "date": "2026-02-24",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Novo Nordisk A/S",
+      "isin": "DK0062498333",
+      "year": 2023,
+      "report_page": 89,
+      "table": "Scope 1, 2 and 3 GHG emissions",
+      "units": "ktCO2e",
+      "method": "GHG Protocol, group operations (pre-ESRS reporting)",
+      "scope2_bases": [
+        "market-based"
+      ],
+      "scope3_present": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/353278/000162828024002635/nvo-20231231_d2.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/353278/000162828024002635/0001628280-24-002635-index.htm",
+      "date": "2024-01-31",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Novo Nordisk A/S",
+      "isin": "DK0062498333",
+      "year": 2024,
+      "report_page": 58,
+      "table": "Scope 1, 2 and 3 GHG emissions",
+      "units": "ktCO2e",
+      "method": "GHG Protocol, group operations",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/353278/000162828025003920/nvo-20241231_d2.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/353278/000162828025003920/0001628280-25-003920-index.htm",
+      "date": "2025-02-05",
+      "report": "Form 20-F including annual report exhibits"
+    },
+    {
+      "issuer": "Novo Nordisk A/S",
+      "isin": "DK0062498333",
+      "year": 2025,
+      "report_page": 67,
+      "table": "Scope 1, 2 and 3 GHG emissions",
+      "units": "ktCO2e",
+      "method": "GHG Protocol, group operations",
+      "scope2_bases": [
+        "market-based",
+        "location-based"
+      ],
+      "scope3_present": true,
+      "url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231_d2.htm",
+      "publication_evidence": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/0000353278-26-000012-index.htm",
+      "date": "2026-02-04",
+      "report": "Form 20-F including annual report exhibits"
+    }
+  ]
+}

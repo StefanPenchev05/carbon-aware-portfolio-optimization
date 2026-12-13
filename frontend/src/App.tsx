@@ -1,190 +1,68 @@
-import { Evaluation } from "./components/Evaluation";
-import { Portfolio } from "./components/Portfolio";
-import { Analysis } from "./components/Analysis";
-import { useEffect, useState } from "react";
-import { api } from "./services/api";
-import type { Company, Price, Emission } from "./types/data";
-import { Observations, Provenance } from "./components/Observations";
-export default function App() {
-  const [page, setPage] = useState("explorer");
-  const [sector, setSector] = useState("");
-  const [companies, setCompanies] = useState<Company[]>([]);
-  const [selected, setSelected] = useState<Company | null>(null);
-  const [data, setData] = useState<{
-    prices: Price[];
-    emissions: Emission[];
-  } | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    setError("");
-    setSelected(null);
-    setCompanies([]);
-    setData(null);
-    api
-      .companies(sector, controller.signal)
-      .then((rows) => {
-        setCompanies(rows);
-        setSelected(rows[0] ?? null);
-      })
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(String(e));
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [sector]);
-  useEffect(() => {
-    if (!selected) return;
-    const controller = new AbortController();
-    setData(null);
-    setError("");
-    Promise.all([
-      api.prices(selected.id, controller.signal),
-      api.emissions(selected.id, controller.signal),
-    ])
-      .then(([prices, emissions]) => setData({ prices, emissions }))
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(String(e));
-      });
-    return () => controller.abort();
-  }, [selected]);
-  return (
-    <>
-      <header>
-        <div className="brand">Carbon-aware research</div>
-        <span>University of Luxembourg · Winter 2026/27</span>
-      </header>
-      <main>
-        <nav aria-label="Research pages" className="page-nav">
-          <button
-            aria-pressed={page === "explorer"}
-            onClick={() => setPage("explorer")}
-          >
-            Explorer
-          </button>
-          <button
-            aria-pressed={page === "analysis"}
-            onClick={() => setPage("analysis")}
-          >
-            Analysis
-          </button>
-          <button
-            aria-pressed={page === "portfolio"}
-            onClick={() => setPage("portfolio")}
-          >
-            Portfolio
-          </button>
-          <button
-            aria-pressed={page === "evaluation"}
-            onClick={() => setPage("evaluation")}
-          >
-            Evaluation
-          </button>
-        </nav>
-        {page === "evaluation" ? (
-          <Evaluation />
-        ) : page === "portfolio" ? (
-          <Portfolio />
-        ) : page === "analysis" ? (
-          <Analysis />
-        ) : (
-          <>
-            <div className="intro">
-              <h1>Company explorer</h1>
-              <p>
-                Explore the financial and environmental data behind portfolio
-                research.
-              </p>
-            </div>
-            <div className="workspace">
-              <aside>
-                <label htmlFor="sector">Sector</label>
-                <select
-                  id="sector"
-                  value={sector}
-                  onChange={(e) => setSector(e.target.value)}
-                >
-                  <option value="">All sectors</option>
-                  {["Energy", "Industrials", "Pharmaceuticals"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-                <p className="count">
-                  {companies.length}{" "}
-                  {companies.length === 1 ? "company" : "companies"}
-                </p>
-                <nav aria-label="Companies">
-                  {companies.map((c) => (
-                    <button
-                      key={c.id}
-                      aria-pressed={selected?.id === c.id}
-                      onClick={() => {
-                        setData(null);
-                        setSelected(c);
-                      }}
-                    >
-                      <strong>{c.name}</strong>
-                      <span>
-                        {c.ticker} · {c.sector}
-                      </span>
-                    </button>
-                  ))}
-                </nav>
-                {loading && <p role="status">Loading companies…</p>}
-                {!loading && !companies.length && !error && (
-                  <p>
-                    No companies in this sector. Import a CSV dataset to begin.
-                  </p>
-                )}
-              </aside>
-              <article>
-                {error && (
-                  <p role="alert" className="error">
-                    {error} Reload the page to retry.
-                  </p>
-                )}
-                {selected && (
-                  <>
-                    <div className="company">
-                      <h2>{selected.name}</h2>
-                      <p>
-                        {selected.sector} · {selected.exchange} ·{" "}
-                        {selected.currency}
-                      </p>
-                      <p>
-                        ISIN {selected.isin} · Ticker {selected.ticker}
-                      </p>
-                      {selected.original_sector && (
-                        <p className="provenance">
-                          Original classification: {selected.original_sector} (
-                          {selected.classification_system ??
-                            "taxonomy unavailable"}
-                          )<br />
-                          {selected.sector_mapping_notes}
-                        </p>
-                      )}
-                      <Provenance source={selected.source} />
-                    </div>
-                    {data ? (
-                      <Observations {...data} />
-                    ) : (
-                      !error && <p role="status">Loading observations…</p>
-                    )}
-                  </>
-                )}
-              </article>
-            </div>
-          </>
-        )}
-      </main>
-      <footer>
-        Academic research and experimentation. Data source labels describe
-        provenance, not independent verification. No investment advice.
-      </footer>
-    </>
-  );
+import { lazy, Suspense, useState, useEffect } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { LayoutDashboard, Building2, ChartScatter, ChartPie, History, Database, Sun, Moon, Menu, X, BookOpen, GraduationCap, ChevronRight } from "lucide-react";
+import { Help } from "./components/Controls";
+import { Overview, Quality } from "./components/Coverage";
+const Explorer=lazy(()=>import("./components/Explorer"));
+const Analysis=lazy(()=>import("./components/Analysis").then(m=>({default:m.Analysis})));
+const Portfolio=lazy(()=>import("./components/Portfolio").then(m=>({default:m.Portfolio})));
+const Evaluation=lazy(()=>import("./components/Evaluation").then(m=>({default:m.Evaluation})));
+const pages=[
+ {id:"overview",name:"Overview",icon:LayoutDashboard,view:Overview},
+ {id:"explorer",name:"Company explorer",icon:Building2,view:Explorer},
+ {id:"analysis",name:"Statistical analysis",icon:ChartScatter,view:Analysis},
+ {id:"portfolio",name:"Portfolio optimization",icon:ChartPie,view:Portfolio},
+ {id:"evaluation",name:"Historical evaluation",icon:History,view:Evaluation},
+ {id:"quality",name:"Data quality",icon:Database,view:Quality}
+];
+function route(){
+ return pages.find(p=>p.id===location.hash.slice(1).split("?")[0])??pages[0];
+}
+function Navigation({active,close}:{active:string;close?:()=>void}){
+ return <>
+ <a className="brand" href="#overview" onClick={close}><img src="/favicon.svg" width="36" alt=""/>Carbon Research</a>
+ <nav aria-label="Research pages">
+ {pages.map(({id,name,icon:Icon},i)=><div key={id}>
+ {i===0&&<div className="group">Workspace</div>}{i===2&&<div className="group">Research</div>}{i===5&&<div className="group">Data</div>}
+ <a href={"#"+id} onClick={close} aria-current={active===id?"page":undefined}><Icon size={18}/>{name}</a>
+ </div>)}
+ </nav>
+ <div className="school"><GraduationCap size={22}/>University of Luxembourg<span>Winter semester 2026/27</span></div></>
+}
+export default function App(){
+ const [page,setPage]=useState(route);
+ const [open,setOpen]=useState(false);
+ const [dark,setDark]=useState(()=>localStorage.getItem("appearance")==="dark");
+ useEffect(()=>{
+  document.documentElement.dataset.theme=dark?"dark":"light";
+  localStorage.setItem("appearance",dark?"dark":"light");
+ },[dark]);
+ useEffect(()=>{
+ const change=()=>{setPage(route()); window.scrollTo({top:0});document.getElementById("content")?.focus({preventScroll:true})};
+ window.addEventListener("hashchange",change);
+ return ()=>window.removeEventListener("hashchange",change)
+ },[]);
+ useEffect(()=>{document.title=page.name+" · Carbon Research"},[page]);
+ const Page=page.view;
+ return <>
+ <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus()}}>Skip to content</a>
+ <div className="rail"><Navigation active={page.id}/></div>
+ <div className="shell">
+ <header>
+ <Dialog.Root open={open} onOpenChange={setOpen}>
+ <Dialog.Trigger className="icon menu" aria-label="Open research pages"><Menu size={21}/></Dialog.Trigger>
+ <Dialog.Portal><Dialog.Overlay className="overlay"/><Dialog.Content className="drawer" aria-describedby={undefined}>
+ <Dialog.Title className="sr">Research pages</Dialog.Title>
+ <Dialog.Close aria-label="Close menu" className="icon close"><X size={18}/></Dialog.Close>
+ <Navigation active={page.id} close={()=>setOpen(false)}/></Dialog.Content></Dialog.Portal></Dialog.Root>
+ <span className="crumb"><BookOpen size={16}/>Portfolio research<ChevronRight size={14}/></span><strong>{page.name}</strong>
+ <div className="tools"><Help title="About this workspace"><p>Compare corporate emissions and financial returns in a University of Luxembourg bachelor project.</p><p>Real inputs need source and calendar review. Synthetic demonstrations use separate artificial datasets for each task. Their results are not empirical findings.</p></Help>
+ <button className="icon" aria-label={dark?"Use light theme":"Use dark theme"} onClick={()=>setDark(!dark)}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button></div>
+ </header>
+ <main id="content" tabIndex={-1}>
+ <Suspense fallback={<p role="status">Loading workspace…</p>}><Page/></Suspense>
+ </main>
+ <footer>Academic research only. Source labels describe provenance and do not establish independent verification. No investment advice.</footer>
+ </div>
+ </>
 }

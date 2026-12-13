@@ -1,7 +1,9 @@
+import {Dataset,Exposure,Help,Intro,ParameterHelp,Status} from "./Controls";
 import { useEffect, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
+  CartesianGrid,
   Legend,
   Line,
   LineChart,
@@ -42,6 +44,10 @@ const initial: BacktestConfiguration = {
 const pct = (v: number | null) =>
   v === null ? "Unavailable" : `${(100 * v).toFixed(2)}%`;
 const num = (v: number | null) => (v === null ? "Unavailable" : v.toFixed(4));
+export const drawdown=(daily:{equity:number}[])=>{
+ let peak=1
+ return daily.map(({equity})=>{peak=Math.max(peak,equity);return equity/peak-1})
+ }
 export function Evaluation() {
   const [config, setConfig] = useState(initial);
   const [ready, setReady] = useState<BacktestReadiness | null>(null);
@@ -125,14 +131,20 @@ export function Evaluation() {
   const aware = result?.strategies.find(
     (s) => s.carbon_penalty === result.configuration.carbon_penalty,
   );
-  const performance =
+  const [chart,setChart]=useState<"return"|"drawdown">("return")
+ const baseLoss=drawdown(baseline?.daily??[])
+ const awareLoss=drawdown(aware?.daily??[])
+ const invalidDates=!config.start_date||!(config.start_date<config.end_date)
+ const invalidGrid=grid.split(",").some(v=>!v.trim()||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>10)
+ const issue=invalidDates?"The end must follow the first execution date.":invalidGrid?"Use comma-separated penalties between 0 and 10.":""
+ const performance =
     baseline && aware
       ? [
           { date: baseline.initial_date, traditional: 0, carbonAware: 0 },
           ...baseline.daily.map((d, i) => ({
             date: d.date,
-            traditional: d.cumulative_return,
-            carbonAware: aware.daily[i].cumulative_return,
+            traditional:chart==="return"?d.cumulative_return:baseLoss[i],
+            carbonAware: chart==="return"?aware.daily[i].cumulative_return:awareLoss[i],
           })),
         ]
       : [];
@@ -157,32 +169,13 @@ export function Evaluation() {
       : [];
   return (
     <section aria-label="Historical evaluation">
-      <div className="intro">
-        <h1>Historical evaluation</h1>
-        <p className="dataset-label">{label}</p>
-        <p>
-          Walk-forward training and subsequent signed portfolio P&amp;L. Zero
-          trading, borrow and financing costs; weights drift between rebalance
-          closes. No forecast or realizable-performance claim.
-        </p>
-      </div>
+      <Intro title="Historical evaluation" description={label} action={<Dataset mode={mode} label="Evaluation dataset" onChange={m=>{setIds("");update("data_mode",m)}}/>}/>
       <div className="portfolio-layout">
         <aside>
-          <h2>Evaluation protocol</h2>
+          <div className="row"><h2>Evaluation protocol</h2><ParameterHelp/></div>
+          <div className="pair">
           <label>
-            Evaluation dataset
-            <select
-              value={mode}
-              onChange={(e) =>
-                update("data_mode", e.target.value as "real" | "synthetic")
-              }
-            >
-              <option value="real">Real corporate data</option>
-              <option value="synthetic">SYNTHETIC history</option>
-            </select>
-          </label>
-          <label>
-            Evaluation start (first execution close)
+            First execution
             <input
               type="date"
               value={config.start_date}
@@ -197,7 +190,7 @@ export function Evaluation() {
               onChange={(e) => update("end_date", e.target.value)}
             />
           </label>
-          <label>
+          </div><div className="pair"><label>
             Training window
             <select
               value={config.window}
@@ -221,7 +214,7 @@ export function Evaluation() {
               }
             />
           </label>
-          <label>
+          </div><label>
             Rebalance frequency
             <select
               value={config.frequency}
@@ -233,28 +226,28 @@ export function Evaluation() {
               <option value="quarterly">Quarterly</option>
             </select>
           </label>
-          <label title="Annual mean-variance risk coefficient; identical for every penalty.">
-            Evaluation risk aversion γ
+          <div className="pair"><label title="Annual mean-variance risk coefficient; identical for every penalty.">
+            Risk aversion γ
             <input
               type="number"
               min="0"
-              step=".5"
+              step="any"
               value={config.risk_aversion}
               onChange={(e) => update("risk_aversion", Number(e.target.value))}
             />
           </label>
           <label title="Annual return-equivalent cost of the target long-book relative carbon score.">
-            Evaluation carbon penalty λ
+            Carbon penalty λ
             <input
               type="number"
               min="0"
               max="10"
-              step=".01"
+              step="any"
               value={config.carbon_penalty}
               onChange={(e) => update("carbon_penalty", Number(e.target.value))}
             />
           </label>
-          <label>
+          </div><label>
             Sector universe
             <select
               value={config.sectors[0] ?? ""}
@@ -286,7 +279,7 @@ export function Evaluation() {
                 type="number"
                 min=".01"
                 max="1"
-                step=".01"
+                step="any"
                 value={config.max_weight}
                 onChange={(e) => update("max_weight", Number(e.target.value))}
               />
@@ -297,7 +290,7 @@ export function Evaluation() {
                 type="number"
                 min=".01"
                 max="2"
-                step=".05"
+                step="any"
                 value={config.long_gross}
                 onChange={(e) => update("long_gross", Number(e.target.value))}
               />
@@ -308,11 +301,12 @@ export function Evaluation() {
                 type="number"
                 min=".01"
                 max="2"
-                step=".05"
+                step="any"
                 value={config.short_gross}
                 onChange={(e) => update("short_gross", Number(e.target.value))}
               />
             </label>
+            <Exposure long={config.long_gross} short={config.short_gross}/>
             <label>
               Evaluation sensitivity penalties
               <input
@@ -329,7 +323,7 @@ export function Evaluation() {
                 type="number"
                 min="-.99"
                 max="1"
-                step=".01"
+                step="any"
                 value={config.risk_free_rate ?? ""}
                 onChange={(e) =>
                   update(
@@ -340,30 +334,32 @@ export function Evaluation() {
               />
             </label>
           </details>
+          {issue&&<p className="error">{issue}</p>}
           <button
             className="run-portfolio"
-            disabled={loading || !ready || ready.status !== "ready"}
+            disabled={!!issue || loading || !ready || ready.status !== "ready"}
             onClick={run}
           >
             {loading ? "Evaluating…" : "Run walk-forward comparison"}
           </button>
+          {result&&<button className="result-action" onClick={()=>document.getElementById("results")?.focus()}>View historical comparison</button>}
         </aside>
-        <div className="portfolio-results">
+        <div className="portfolio-results" id="results" tabIndex={-1} aria-busy={loading}>
+        {result&&<span className="sr" role="status">Historical comparison ready</span>}
           {!ready && !error && (
             <p role="status">Checking historical evidence…</p>
           )}
-          {ready && (
+          {ready && !result && (
             <article>
-              <h2>
-                Historical readiness ·{" "}
-                {mode === "synthetic" ? "SYNTHETIC" : "real"}
-              </h2>
+              <div className="row"><h2>Default historical inputs</h2>
+              <Status ready={ready.status==="ready"}>{ready.status==="ready"?"Ready":"Blocked"}</Status></div>
               <p>
                 {ready.company_count} securities · {ready.price_count} prices ·{" "}
                 {ready.adjusted_price_count} adjusted ·{" "}
                 {ready.scheduled_periods} scheduled periods
               </p>
               <p className="provenance">{ready.provenance}</p>
+              <p>Each decision uses prior returns and disclosures available at the time. Signed weights drift between rebalances. The simulation assumes no trading, borrow or financing costs.</p>
               {ready.status !== "ready" && (
                 <>
                   <p role="status">
@@ -387,7 +383,7 @@ export function Evaluation() {
           {result && baseline && aware && (
             <>
               <article>
-                <h2>Subsequent cumulative P&amp;L</h2>
+                <div className="row"><h2>{chart==="return"?"Subsequent cumulative P&L":"Drawdown from peak"}</h2><Help title="Reading the history">Cumulative return is equity relative to its starting value of one. Drawdown shows the percentage decline from the running equity peak, including initial capital. The table reports the maximum loss as a positive magnitude.</Help><div className="segments"><button aria-pressed={chart==="return"} onClick={()=>setChart("return")}>Return</button><button aria-pressed={chart==="drawdown"} onClick={()=>setChart("drawdown")}>Drawdown</button></div></div>
                 <p>
                   {label} · Initial reference equity 1{" "}
                   {result.reference_currency}, {result.configuration.start_date}
@@ -399,21 +395,21 @@ export function Evaluation() {
                 <div className="analysis-chart">
                   <ResponsiveContainer>
                     <LineChart data={performance}>
-                      <XAxis dataKey="date" minTickGap={60} />
-                      <YAxis tickFormatter={(v) => pct(Number(v))} />
+                      <CartesianGrid vertical={false}/><XAxis dataKey="date" minTickGap={50} />
+                      <YAxis tickFormatter={v=>Number((v*100).toFixed(2))+"%"} />
                       <Tooltip formatter={(v) => pct(Number(v))} />
                       <Legend />
                       <ReferenceLine y={0} />
-                      <Line
+                      <Line strokeWidth={2} isAnimationActive={false}
                         dataKey="traditional"
                         name="Traditional λ=0"
-                        stroke="#285ca8"
+                        stroke="var(--blue)"
                         dot={false}
                       />
-                      <Line
+                      <Line strokeWidth={2} isAnimationActive={false}
                         dataKey="carbonAware"
                         name={`Carbon-aware λ=${result.configuration.carbon_penalty}`}
-                        stroke="#167d8d"
+                        stroke="var(--plot)"
                         dot={false}
                       />
                     </LineChart>
@@ -431,7 +427,7 @@ export function Evaluation() {
                     : pct(result.configuration.risk_free_rate)}
                   .
                 </p>
-                <table>
+                <div className="table-scroll" tabIndex={0}><table>
                   <thead>
                     <tr>
                       <th>Metric</th>
@@ -511,7 +507,7 @@ export function Evaluation() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
                 {baseline.financial.annualization_reason && (
                   <p>{baseline.financial.annualization_reason}</p>
                 )}
@@ -527,15 +523,15 @@ export function Evaluation() {
                 <div className="analysis-chart">
                   <ResponsiveContainer>
                     <LineChart data={carbon}>
-                      <XAxis dataKey="date" minTickGap={60} />
+                      <CartesianGrid vertical={false}/><XAxis dataKey="date" minTickGap={50} />
                       <YAxis />
-                      <Tooltip />
+                      <Tooltip formatter={v=>num(Number(v))}/>
                       <Legend />
-                      <Line dataKey="traditional" stroke="#285ca8" />
-                      <Line
+                      <Line strokeWidth={2} isAnimationActive={false} name="Traditional" dataKey="traditional" stroke="var(--blue)" />
+                      <Line strokeWidth={2} isAnimationActive={false}
                         dataKey="carbonAware"
                         name="Carbon-aware"
-                        stroke="#167d8d"
+                        stroke="var(--plot)"
                       />
                     </LineChart>
                   </ResponsiveContainer>
@@ -587,21 +583,21 @@ export function Evaluation() {
                     <div className="analysis-chart">
                       <ResponsiveContainer>
                         <BarChart data={allocation}>
-                          <XAxis dataKey="name" hide />
-                          <YAxis tickFormatter={(v) => pct(Number(v))} />
+                          <CartesianGrid vertical={false}/><XAxis dataKey="name" minTickGap={18} tickFormatter={(n:string)=>n.replace(/^SYNTHETIC (Company|History) /,"#")} />
+                          <YAxis tickFormatter={v=>Number((v*100).toFixed(2))+"%"} />
                           <Tooltip formatter={(v) => pct(Number(v))} />
                           <Legend />
                           <ReferenceLine y={0} />
-                          <Bar dataKey="traditional" fill="#285ca8" />
-                          <Bar
+                          <Bar isAnimationActive={false} dataKey="traditional" name="Traditional" fill="var(--blue)" />
+                          <Bar isAnimationActive={false}
                             dataKey="carbonAware"
                             name="Carbon-aware"
-                            fill="#167d8d"
+                            fill="var(--plot)"
                           />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
-                    <table>
+                    <div className="table-scroll" tabIndex={0}><table>
                       <thead>
                         <tr>
                           <th>Company</th>
@@ -632,18 +628,18 @@ export function Evaluation() {
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </table></div>
                     <details>
                       <summary>
                         Exits, exclusions, original carbon and sector
                         allocations
                       </summary>
                       <p>
-                        All traded signed-weight changes (includes exited
-                        securities): {JSON.stringify(a.weight_changes)}
-                      </p>
-                      <p>Exclusions: {JSON.stringify(a.exclusions)}</p>
-                      <table>
+                        Traded signed-weight changes include exited securities.</p>
+                      <div className="table-scroll" tabIndex={0}><table><thead><tr><th>Security ID</th><th>Change</th><th>Exclusion</th></tr></thead><tbody>
+                      {[...new Set([...Object.keys(a.weight_changes),...Object.keys(a.exclusions)])].map(id=><tr key={id}><td>{id}</td><td>{a.weight_changes[id]===undefined?"—":pct(a.weight_changes[id])}</td><td>{a.exclusions[id]??"—"}</td></tr>)}
+                      </tbody></table></div>
+                      <div className="table-scroll" tabIndex={0}><table>
                         <thead>
                           <tr>
                             <th>Company</th>
@@ -670,8 +666,8 @@ export function Evaluation() {
                             </tr>
                           ))}
                         </tbody>
-                      </table>
-                      <table>
+                      </table></div>
+                      <div className="table-scroll" tabIndex={0}><table>
                         <thead>
                           <tr>
                             <th>Sector</th>
@@ -696,7 +692,7 @@ export function Evaluation() {
                             ),
                           )}
                         </tbody>
-                      </table>
+                      </table></div>
                     </details>
                   </>
                 )}
@@ -716,30 +712,30 @@ export function Evaluation() {
                         carbon: s.carbon.average_rebalance_score,
                       }))}
                     >
-                      <XAxis dataKey="penalty" type="number" />
+                      <CartesianGrid vertical={false}/><XAxis dataKey="penalty" type="number" domain={["dataMin","dataMax"]} ticks={result.strategies.map(s=>s.carbon_penalty)} interval="preserveStartEnd" tickFormatter={v=>"λ "+v}/>
                       <YAxis
                         yAxisId="return"
                         tickFormatter={(v) => pct(Number(v))}
                       />
                       <YAxis yAxisId="carbon" orientation="right" />
-                      <Tooltip />
+                      <Tooltip labelFormatter={v=>"λ "+v} formatter={(v,name)=>String(name).startsWith("Cumulative")?pct(Number(v)):num(Number(v))}/>
                       <Legend />
-                      <Line
+                      <Line strokeWidth={2} isAnimationActive={false}
                         yAxisId="return"
                         dataKey="return"
                         name="Cumulative signed return (left)"
-                        stroke="#285ca8"
+                        stroke="var(--blue)"
                       />
-                      <Line
+                      <Line strokeWidth={2} isAnimationActive={false}
                         yAxisId="carbon"
                         dataKey="carbon"
                         name="Mean rebalance carbon score (right)"
-                        stroke="#167d8d"
+                        stroke="var(--plot)"
                       />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
-                <table>
+                <div className="table-scroll" tabIndex={0}><table>
                   <thead>
                     <tr>
                       <th>λ</th>
@@ -758,7 +754,7 @@ export function Evaluation() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               </article>
               <article>
                 <h2>Assumptions and limitations</h2>

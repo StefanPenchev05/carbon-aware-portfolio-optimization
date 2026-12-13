@@ -31,6 +31,7 @@ const company = {
   source,
 };
 beforeEach(() => {
+  window.history.replaceState(null, "", "#explorer?mode=synthetic");
   vi.mocked(api.companies).mockResolvedValue([company]);
   vi.mocked(api.prices).mockResolvedValue([]);
   vi.mocked(api.emissions).mockResolvedValue([]);
@@ -79,4 +80,37 @@ it("selects another company", async () => {
   await waitFor(() =>
     expect(api.prices).toHaveBeenLastCalledWith(2, expect.any(AbortSignal)),
   );
+});
+
+it("keeps the explorer datasets separate while allowing search by security ID", async () => {
+  const real = {
+    ...company,
+    id: 3,
+    name: "Real listing",
+    isin: "DE0007236101",
+    source: { ...source, synthetic: false },
+  };
+  vi.mocked(api.companies).mockResolvedValue([real, company]);
+  render(<App />);
+  await screen.findByRole("button", { name: /Synthetic Energy/ });
+  expect(screen.queryByRole("button", { name: /Real listing/ })).toBeNull();
+  fireEvent.change(screen.getByLabelText("Explorer dataset"), {
+    target: { value: "real" },
+  });
+  await screen.findByRole("button", { name: /Real listing/ });
+  expect(screen.queryByRole("button", { name: /Synthetic Energy/ })).toBeNull();
+  const search = screen.getByLabelText("Search companies");
+  fireEvent.change(search, { target: { value: "unknown" } });
+  expect(screen.getByText(/No companies match/)).toBeTruthy();
+  fireEvent.change(search, { target: { value: real.isin } });
+  expect(screen.getByRole("button", { name: /Real listing/ })).toBeTruthy();
+});
+it("restores the selected color scheme", async () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "Use dark theme" }));
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(localStorage.getItem("appearance")).toBe("dark");
+  fireEvent.click(screen.getByRole("button", { name: "Use light theme" }));
+  expect(document.documentElement.dataset.theme).toBe("light");
+  await screen.findByText("No price observations available.");
 });

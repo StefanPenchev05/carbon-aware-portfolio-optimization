@@ -1,0 +1,34 @@
+% Full-width vector diagram. Arrows trace the flow of records and results.
+\begin{tikzpicture}[x=1mm,y=1mm,
+  nodebox/.style={draw=ink!40,fill=ice,rounded corners=1.2mm,
+    text=ink,align=center,inner sep=1mm,minimum height=14mm,
+    text width=35mm,font=\sffamily\footnotesize},
+  service/.style={nodebox,text width=48mm,draw=teal!55,fill=teal!5},
+  flow/.style={draw=ink!80,line width=.65pt,-{Stealth[length=2.1mm]}},
+  guide/.style={draw=ink!80,line width=.65pt}]
+  \node[nodebox] (source) at (0,0) {\bfseries Source evidence\\ \normalfont\sffamily Reports, prices, FX\\and usage terms};
+  \node[nodebox] (input) at (44,0) {\bfseries Validation\\ \normalfont\sffamily Manifest, ISIN, units\\and duplicate checks};
+  \node[nodebox] (db) at (88,0) {\bfseries PostgreSQL\\ \normalfont\sffamily Transactional import\\and source versions};
+  \node[nodebox] (prep) at (132,0) {\bfseries Preparation\\ \normalfont\sffamily Calendars, vintages\\and eligibility};
+  \draw[flow] (source) -- (input);
+  \draw[flow] (input) -- (db);
+  \draw[flow] (db) -- (prep);
+  \node[service] (stats) at (6,-25) {\bfseries Statistical analysis\\ \normalfont\sffamily Company--year pairs\\and sector comparisons};
+  \node[service] (fit) at (66,-25) {\bfseries Portfolio construction\\ \normalfont\sffamily Mean and covariance estimates\\CVXPY and Clarabel};
+  \node[service] (eval) at (126,-25) {\bfseries Walk-forward evaluation\\ \normalfont\sffamily Repeated construction, signed\\positions and subsequent returns};
+  \draw[guide] (prep.south) -- (132,-12.5) -- (6,-12.5);
+  \foreach \x/\n in {6/stats,66/fit,126/eval}
+    \draw[flow] (\x,-12.5) -- (\n.north);
+  \draw[flow] (fit) -- (eval);
+  \node[nodebox] (api) at (44,-50) {\bfseries FastAPI\\ \normalfont\sffamily Typed queries\\and responses};
+  \node[nodebox] (ui) at (0,-50) {\bfseries React workspace\\ \normalfont\sffamily Inspection, controls\\and charts};
+  \node[nodebox] (run) at (88,-50) {\bfseries Experiment runner\\ \normalfont\sffamily Read-only runs\\and step status};
+  \node[nodebox] (out) at (132,-50) {\bfseries Exports\\ \normalfont\sffamily CSV, JSON, SVG\\and run manifest};
+  \foreach \x/\n in {6/stats,66/fit,126/eval}
+    \draw[guide] (\n.south) -- (\x,-37.5);
+  \draw[guide] (6,-37.5) -- (126,-37.5);
+  \draw[flow] (44,-37.5) -- (api.north);
+  \draw[flow] (88,-37.5) -- (run.north);
+  \draw[flow] (api) -- (ui);
+  \draw[flow] (run) -- (out);
+\end{tikzpicture}
