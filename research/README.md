@@ -23,7 +23,11 @@ For real research, start PostgreSQL/backend, import permitted bundles using docs
 python scripts/run_research.py --config research/configs/real.json
 ```
 
-The supplied real configuration verifies the locally acquired Novartis manifest. Review this list against your own permitted bundles; it is not an instruction to obtain restricted files. Original Siemens records are loaded read-only from the database and included in the input digest. A SHA-256 identifies the bytes inspected; it does not prove historical availability or grant reuse rights.
+The supplied [real configuration](configs/real.json) verifies nine manifests, covering the public ECB archive and eight private bundles. See the [acquisition ledger](../docs/final-data-acquisition.md#reproduce-or-extend) for prerequisites and order. The runner fingerprints observations visible in the database, including other imported versions. Use a database containing only the documented versions for exact replication. A hash identifies bytes and does not establish historical availability or reuse rights. Review-file paths on the host must resolve outside Docker.
+
+The year-end panel pins the exact manifest SHA-256, two ISINs, London venue and four sessions. The browser reads the same dates and digest through the read-only configuration. An absent price source yields no panel in the app. A missing required source manifest fails the configured runner. For a different licensed study create a separate configuration, document the new sources and update or remove the optional year-end specification.
+
+For another real run, use a fresh path under `data/private/research-runs/`. For a disposable synthetic rerun prefer `--output output/replay-02/synthetic` to avoid checking in duplicate artifacts.
 
 ## Outputs and status
 
@@ -31,7 +35,9 @@ Synthetic outputs go under research/outputs/synthetic/. Real outputs are restric
 
 Each run exports JSON responses, company-year pairs, sector summaries, portfolio sensitivity, security weights, financial evaluation metrics, daily equity, rebalance carbon/concentration/turnover tables, SVG figures, a summary and manifest. Empty paired-observation CSVs retain their headers; an insufficient scatterplot states the reason instead of drawing invented points.
 
-The manifest records full validated configuration, UTC execution timestamp, Git commit plus dirty source hash, package/solver versions, input fingerprints, supplied source/review-file hashes, selected IDs, random seeds, step statuses, exclusions and warnings. A dirty source hash records pre-commit execution honestly. Re-run at the final commit when reviewing. Results should agree within solver tolerance; timestamps and Git metadata need not be identical.
+Additional exports include `scope_correlations.csv` for three scope definitions and `disclosure_availability.csv` for prior reporting by sector. Real `year_end_changes.csv` gives unadjusted simple changes and log ratios. Sector summaries withhold pooled real inventory means across firms without a common boundary. The sector step can complete when the coefficients themselves are unavailable.
+
+The manifest records full validated configuration, UTC execution timestamp, Git commit plus dirty source hash, package/solver versions, input fingerprints, supplied source/review-file hashes, selected IDs, random seeds, step statuses, exclusions and warnings. If an archive lacks Git metadata, the source fingerprint remains available and the commit and working-tree status are null. Re-run at the final commit when reviewing. Results should agree within solver tolerance; timestamps and Git metadata need not be identical.
 
 Statuses: COMPLETED (step executed), INSUFFICIENT_DATA (eligibility/sample gates), BLOCKED_BY_LICENSE / BLOCKED_BY_ACCESS (declared acquisition blockers), INVALID_INPUT (configuration/feasibility), FAILED (unexpected execution/export failure). Acquisition blockers are recorded separately; they do not turn synthetic execution into empirical completion. Exit 0 means the run was recorded without an execution failure, **not** that all empirical steps completed; inspect manifest.status and manifest.steps. Exit 1 means a failed step, exit 2 invalid CLI/configuration input. Source hash failure prevents dependent calculations.
 

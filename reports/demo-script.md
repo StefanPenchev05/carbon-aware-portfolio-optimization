@@ -1,54 +1,23 @@
-# Reproducible application demonstration
+# Three-minute live demonstration
 
-## Prepare before the presentation
+Follow the [public setup](../README.md) before the session. Open the [workspace](http://127.0.0.1:5173/). Verify that the API is healthy and run both synthetic comparisons once. Keep the [screenshots](figures/ui/) and [results tables](../docs/final-research-status.md) available offline. Use the public database when sharing the screen unless the audience has permission to see private sources.
 
-From the repository root:
+**0:00–0:25 · Overview and Data Quality**
 
-```sh
-docker compose up --build -d
-curl -f http://localhost:8000/api/health
-```
+Show the real-data default and choose a currency on the ECB chart. A public installation has no real companies. With permission, show the private aggregate coverage, the January cutoffs and the year-end changes in Data Quality. Explain why an endpoint change cannot supply a daily volatility or a total return.
 
-Keep an existing .env; on a fresh checkout copy .env.example and set a local database password. Do not display credentials. Docker startup applies Alembic migrations. Start the frontend in another terminal:
+**0:25–0:45 · Company Explorer**
 
-```sh
-cd frontend
-npm ci
-npm run dev
-```
+Select the synthetic CSV dataset and search for `SEN`. Narrow the date range. Show an absent scope and explain why it remains blank. The CSV examples demonstrate the importer. The model pages use their own generated histories.
 
-Use the actual localhost URL printed by Vite (usually 5173). Confirm that /api/health works through the frontend proxy. Open all four tabs once before presenting. Portfolio/Evaluation synthetic mode requires no private imports; a fresh Explorer requires the explicitly labeled sample import described in the root README or an authorized corporate bundle. Never promote sample CSVs to real data.
+**0:45–1:10 · Statistical Analysis**
 
-Generate reference outputs independently:
+Show the real insufficiency message. Switch to synthetic and inspect the 2024 scatterplot. Eight fictional companies contribute one point each. Pearson is 0.6575 and Spearman is 0.5714. No sector has five observations. Select Scope 3 to show the unavailable result.
 
-```sh
-python scripts/run_research.py --config research/configs/synthetic.json --output research/outputs/synthetic/demo-rehearsal
-```
+**1:10–2:00 · Portfolio Optimization**
 
-Choose a new output path for each rehearsal. Capture screenshots of actual output as a fallback; retain visible synthetic labels.
+Select synthetic. Leave the cap at 0.25, the sleeves at 0.5 each, γ at 3 and λ at 0.1. Choose **Compare portfolios and sensitivity**. Show signed positions, solver status and the curve. The long-book score falls from 0.4192 to 0.3044. Compare the fitted estimates and emphasize the proxy's limits. Change the sector to demonstrate that old results clear.
 
-## Three-minute walkthrough
+**2:00–3:00 · Historical Evaluation**
 
-### 0:00-0:40 - Explorer
-
-Select Siemens, then Novartis if both private pilots are present locally. Show ISIN, sector, source/units, Scope 2 bases, reported/estimated status and disclosure dates. Explain: Siemens has only sparse unadjusted prices; Novartis has disclosures without prices. Separate Scope 2 bases are not independent company observations. Do not share private numerical source tables without permission.
-
-On a clean synthetic-only installation, select a visibly synthetic company instead and use the documented genuine coverage counts verbally. Missing private files must not prevent the synthetic workflow.
-
-### 0:40-1:05 - Analysis
-
-Select real data and an appropriate reporting period. Show the actual insufficient-data state and counts. Say: “There is no complete adjusted daily equity series and no eligible paired sample, so the system refuses unsupported financial-carbon coefficients.” Do not imply that ECB FX data fills this gap.
-
-### 1:05-1:55 - Portfolio
-
-Select SYNTHETIC mode. Keep default dates and γ=3, λ=0.1, sleeves+0.5/−0.5 and cap 0.25. Run the comparison. Show signed weights, estimated financial quantities, carbon score and penalty sensitivity. Explain that baseline and carbon-aware portfolios share inputs/constraints. These are fitted historical sample estimates, not subsequent performance. A short does not cancel emissions.
-
-### 1:55-3:00 - Evaluation
-
-Select SYNTHETIC mode, evaluation 2024-01-02 through 2025-12-31, rolling 126 training returns, monthly rebalancing. Run the comparison. Show equity, risk metrics, target carbon history and one rebalance's earlier training dates/allocations. Explain that held quantities drift between rebalances and that costs/fees/interest/slippage are zero. The default has 24 periods and 521 subsequent returns; both λ=0 and 0.1 lose capital. Return to real mode and show its readiness gate.
-
-## Fallback and questions
-
-If a live request fails, show the saved labeled reference SVGs/CSVs and explain that they are a previously executed run, not live results. Do not invent a successful response. Use docs/final-validation.md for the actual validated environment and warnings.
-
-Prepare answers about data access, genuine versus synthetic evidence, one company-year per pair, publication timing, later index snapshots, uncertain sample means, long-only carbon scoring, zero-cost execution and what remains for empirical completion. Exact permission/export actions are in docs/final-data-acquisition.md.
+Select synthetic and choose **Run walk-forward comparison**. This experiment uses a different generated history. Open a rebalance and compare the training end with the decision date. Switch to Drawdown. Over 24 periods both strategies lose capital, about 2.76% and 1.32%. The latter has slightly higher annualized volatility. Closing execution is idealized and costs are zero. End with the missing adjusted histories and dated eligibility evidence that block real evaluation.

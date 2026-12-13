@@ -1,35 +1,66 @@
-# Final research status
+# Research results · 13 December 2026
 
-As of 30 November 2026. This document separates executed software from unsupported empirical conclusions.
+**The study can describe disclosure coverage and six unadjusted price movements. It cannot yet estimate a real carbon–return relationship, construct the proposed portfolios or evaluate their historical performance.** The [source ledger](final-data-acquisition.md) covers 13 companies, 42 issuer-years, 72 records, 31 closes and 7,690 separate FX rates. The [paper](../reports/final-report.pdf) reports genuine results in Section 8 and simulations in Appendix A.
 
-| Dimension | Evidence | Assessment |
-|---|---|---|
-| Engineering | Four dashboard tabs, provenance imports, analysis, optimizer, walk-forward engine, new configured runner and exports | Implemented; validation outcomes in final-validation.md |
-| Data |2 real companies;7 sparse unadjusted prices;8 disclosure rows covering 5 company-years;1 later snapshot;7,690 FX quotes | Partial pilot; no eligible daily multi-company research sample |
-| Empirical statistics | Real 2022-2025 panel readiness run:0 valid pairs;8 company-year review exclusions | INSUFFICIENT_DATA; no Pearson/Spearman estimates or inferential findings |
-| Empirical portfolios | Real comparison/sensitivity/evaluation executed as readiness-gated requests | INSUFFICIENT_DATA; no genuine allocations or performance |
-| Academic deliverables | Report draft, PDF, presentation outline, demo script, method/reproduction documents and synthetic figures/tables | Draft materials; empirical results sections explicitly incomplete |
+## Real companies
 
-## Research questions
+The [2022–25 configuration](../research/configs/real.json) verifies nine source manifests. The runner reads a repeatable snapshot of PostgreSQL. The status was `INSUFFICIENT_DATA`. Source checks, descriptive coverage, endpoint changes, tables and figures completed. Correlations, optimization, sensitivity and historical evaluation were requested and returned insufficient evidence. No previews of synthetic weights or paths are used to fill the gaps.
 
-**RQ 1 - carbon and financial performance:** unanswered empirically. No correlation coefficient, sector financial comparison or size-adjusted claim is supported. Raw disclosure coverage is descriptive and does not resolve incompatible corporate boundaries, currencies or reporting vintages. Energy is absent; each remaining sector has one issuer.
+### Which disclosures were available?
 
-**RQ2 - effect of a carbon penalty:** the implemented objective and synthetic numerical experiments demonstrate changes in allocations and the defined long-book rank score. Real-data effect sizes remain unavailable. The proxy is neither carbon intensity nor financed/avoided emissions. Short positions do not offset emissions.
+Each cell counts distinct firms with at least one dated, normalizable Scope 1 and market-based Scope 2 inventory on the same row strictly before 1 January. This coverage test allows flagged estimates, without approving boundaries, staleness, comparability or investment eligibility.
 
-**RQ 3 - historical performance:** validated using artificial histories only. No eligible genuine historical universe, total-return adjustment review or complete daily price matrix is available. Simulated zero-cost performance does not establish empirical superiority or implementable investment returns.
+| Sector | Firms | 2022 | 2023 | 2024 | 2025 |
+|---|---:|---:|---:|---:|---:|
+| Energy | 5 | 0 | 0 | 4 | 4 |
+| Industrials | 4 | 0 | 0 | 1 | 2 |
+| Pharmaceuticals | 4 | 0 | 0 | 2 | 3 |
+| Total | 13 | 0 | 0 | 7 | 9 |
 
-## Executed experiments
+Scope 1 alone has 0, 0, 8 and 10 companies at these dates. The market-based Scope 2 counts equal the combined counts. No sector reaches the five-company threshold for the combined measure even before testing financial coverage. A 2022 comparative first observed in a 2025 release cannot enter an earlier decision. The sample also selects surviving companies observed on a later secondary list.
 
-The real runner reads the current PostgreSQL database in one repeatable-read transaction, verifies the supplied private Novartis bundle and exports readiness, empty eligible pairs, descriptive coverage/missingness and explicit blocked portfolio/evaluation results. Full outputs remain private at data/private/research-runs/reviewed-final-2026-11-30/. The source count is not a statistical sample-size claim.
+### What can the prices establish?
 
-The public synthetic reference at research/outputs/synthetic/reference-2026-11-30/ uses separate recipes for in-sample optimization and walk-forward evaluation. Its annual synthetic analysis is a software demonstration with one pair per fictional company, publication-aware alignment and no p-values. Per-sector samples fail the default 5-company gate. Changing synthetic regimes can change every financial outcome.
+Each cell below gives the simple percentage change and the dimensionless natural log ratio. The [source index](../data/acquisition/winter-evidence.json) and [reproduction queries](report-validation.md) identify the exact observations. Both series are London ordinary shares in GBX. The runner requires consecutive reviewed years, an exact source fingerprint, a common listing and consistent unit.
 
-The reference portfolio is γ=3, sleeves+0.5/−0.5, cap 0.25 and shrinkage 0.05. The exploratory λ sweep 0,0.01,0.05,0.1,0.25 holds all other inputs fixed. Stronger penalties are checked against the specified score within solver tolerance; no best λ is selected from subsequent outcomes. Reference walk-forward evaluation uses 126 prior returns and 24 monthly rebalances, producing 521 subsequent session returns over 2024-2025.
+| Issuer | 2023 | 2024 | 2025 |
+|---|---:|---:|---:|
+| Shell | +10.576% / 0.10053 | −3.733% / −0.03804 | +10.662% / 0.10131 |
+| AstraZeneca | −5.509% / −0.05667 | −1.245% / −0.01253 | +31.735% / 0.27562 |
 
-## Completion assessment without a misleading aggregate percentage
+Both prices fell in 2024 and rose in 2025. These endpoints omit income and capital adjustments, and reveal no intervening path. They do not enter the daily or monthly returns, adjusted annual returns, covariance, volatility or drawdown estimates. Those measures are unavailable for this sample.
 
-Software: substantially implemented within the prototype's documented limits. Real-data readiness: pilot only. Statistical research: empirical questions incomplete. Portfolio evaluation: synthetic validation complete; genuine evaluation blocked. Academic documentation: complete draft structure, requiring student/supervisor review and genuine evidence before submission. Overall BSP: a demonstrated research prototype with incomplete empirical objectives; **not an academically complete or submission-ready empirical study**.
+### What remains unanswered?
 
-See [acquisition and exact human actions](final-data-acquisition.md), [audit matrix](final-completion-audit.md), [validation](final-validation.md), and [report](../reports/final-report.md).
+1. **Association.** All 52 potential company-year windows (13 × 4) failed the joint calendar, adjustment and carbon review. Scope 1, market-based Scope 2 and their combined metric each returned zero eligible pairs. Pearson and Spearman coefficients and p-values are absent. No size-adjusted association or sector effect is identified.
+2. **Allocation.** There are no aligned adjusted daily observations. The real CVXPY requests stop before estimation. Neither the baseline nor a positive penalty yields weights, sector exposures or a financial forecast.
+3. **Subsequent performance.** The 2024–25 protocol produces zero eligible real holding periods. Dated membership and classification events, price vintages, actions, review evidence and pre-decision disclosures are needed. Costs, financing, borrow constraints and independent validation also matter before drawing economic conclusions.
 
-The annual synthetic statistics use a fixed eight-company fictional cohort for software demonstration. This is distinct from the dated entry/exit universe used by walk-forward evaluation and makes no contemporaneous index-membership claim.
+## Synthetic software experiments
+
+The [public reference](../research/outputs/synthetic/reference-2026-11-30/) and December reproduction yield the same eight common CSVs. The data are artificial. The three experiments below answer different software questions.
+
+**Annual statistics.** The 2024 cross-section has eight fictional companies. Pearson r = 0.65747 and Spearman ρ = 0.57143. The constructed scopes share a ranking and give identical results. Sector sizes of three, three and two fail the default threshold. No significance or independence claim is made.
+
+**One-time fit.** The separate portfolio recipe has 260 aligned returns. Clarabel found optimal solutions across the five penalties for γ = 3, cap 0.25, +0.5 long, −0.5 short, diagonal shrinkage 0.05 and annualization 252. Inputs and candidates remain fixed. The score is a long-weighted relative rank. It measures neither emissions avoided nor tonnes financed.
+
+| λ | Estimated annual return | Annual volatility | Long score |
+|---:|---:|---:|---:|
+| 0 | 13.378% | 10.583% | 0.41916 |
+| 0.01 | 13.345% | 10.533% | 0.41714 |
+| 0.05 | 12.939% | 10.011% | 0.38982 |
+| 0.10 | 11.822% | 9.303% | 0.30440 |
+| 0.25 | 9.370% | 9.536% | 0.11678 |
+
+See [signed weights](../research/outputs/synthetic/reference-2026-11-30/weights.csv) and [comparison details](../research/outputs/synthetic/reference-2026-11-30/portfolio.json). The score falls as the penalty rises. Risk increases again between λ = 0.10 and 0.25.
+
+**Walk-forward test.** A separate history uses 126 prior returns at each of 24 monthly decisions, with 521 subsequent observations in 2024–25. The strategies share eligibility, assumptions and dates. Positions drift between closes. Turnover is summed L1 change including initial establishment. Trading, financing and borrow costs are zero.
+
+| λ | Cumulative | Annualized | Volatility | Max drawdown | L1 turnover | Mean target score |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | −2.762% | −1.345% | 10.355% | 14.558% | 14.240 | 0.26895 |
+| 0.05 | −1.964% | −0.955% | 10.439% | 14.492% | 14.176 | 0.25972 |
+| 0.10 | −1.319% | −0.640% | 10.541% | 14.573% | 14.168 | 0.25386 |
+| 0.25 | −0.330% | −0.160% | 10.746% | 14.407% | 13.637 | 0.22758 |
+
+At λ = 0.10 the target score was lower on nine dates and tied within 1e−7 on fifteen. The penalized strategy lost less capital than the baseline, with slightly greater volatility and drawdown. No penalty was selected from these outcomes. See [evaluation metrics](../research/outputs/synthetic/reference-2026-11-30/evaluation_metrics.csv), [rebalance audit](../research/outputs/synthetic/reference-2026-11-30/rebalances.csv) and [runner instructions](../research/README.md).

@@ -1,6 +1,6 @@
-# Long–Short portfolio optimization — Task 05
+# Long–Short portfolio optimization
 
-This is an academic **in-sample estimation and optimization experiment**. It is not a historical backtest, forecast, recommendation or trading system. Real mode uses only eligible real observations; the separate eight-company synthetic demonstration never enters PostgreSQL and never mixes with Siemens.
+This is an academic **in-sample estimation and optimization experiment**. It is not a historical backtest, forecast, recommendation or trading system. Real mode uses only eligible real observations; the separate eight-company synthetic demonstration never enters PostgreSQL and never mixes with the corporate data.
 
 ## Formulation and conventions
 
@@ -25,7 +25,7 @@ Traditional optimization sets λ=0 and retains the same carbon-eligible universe
 
 Automatic selection sorts estimated sample means descending, breaking exact ties by ascending immutable database/synthetic company ID. The upper ceil(N/2) are long candidates; the remainder are short candidates. Selection uses only the requested historical estimation window. Manual groups must be disjoint and partition every selected security; unknown, duplicate, overlapping or unassigned IDs are rejected rather than silently dropped. Selected-company filters are honored in both modes.
 
-Each sleeve must have the required candidate count and `candidate_count × cap ≥ requested gross allocation`. These checks run before solving. The pure solver independently rechecks the partition and capacity. Defaults are four securities and two candidates per sleeve. Request floors permit two securities and one per sleeve for small, explicitly exploratory cases; one-company Siemens can never satisfy them. Per-position cap defaults to 0.25.
+Each sleeve must have the required candidate count and `candidate_count × cap ≥ requested gross allocation`. These checks run before solving. The pure solver independently rechecks the partition and capacity. Defaults are four securities and two candidates per sleeve. Request floors permit two securities and one per sleeve for small, explicitly exploratory cases; a single issuer cannot satisfy them. Per-position cap defaults to 0.25.
 
 ## Financial estimation and timing
 
@@ -124,7 +124,7 @@ These values validate software behavior, not an empirical carbon/return relation
 
 ## Real-data readiness and analyst reviews
 
-The current Siemens pilot has **one real company, seven sparse unadjusted closes, zero adjusted closes and two annual disclosures**. It cannot provide a multi-asset aligned return matrix or fund eligible long and short sleeves. Real optimization returns structured `insufficient`, with no weights/expected-performance outputs. The UI disables real-mode optimization for the current dataset. Synthetic and real company selections cannot cross modes; unknown selected IDs block the entire run.
+The December study has 13 issuers, 31 raw closing quotes and no adjusted observations. The six endpoint changes supply no aligned daily matrix. Real optimization returns `insufficient` with no weights or estimates. Unknown identifiers and cross-mode selections are rejected. The synthetic fit remains available through the explicit dataset selector.
 
 Future eligible real data requires a local `PORTFOLIO_REVIEW_FILE`. Docker passes this optional environment variable and the existing read-only `/data` mount can expose `/data/private/portfolio-review.json`. No review is approved by default. Format:
 
@@ -154,53 +154,8 @@ Malformed/unknown fields, negative/nonfinite parameters, invalid dates and overl
 
 The Portfolio tab provides dataset, company and manual-side controls, dates, γ/λ, caps, sleeve allocations and sensitivity grid. Result charts use actual backend responses: signed allocations, side-by-side financial estimates/carbon table, λ sensitivity with separate financial/carbon axes, and signed composition differences. Tables expose positions, emissions versus scores, solver status, dates and sample size. Synthetic labels appear at entry points and every result visualization. Missing/failed results show reasons; no functioning real-mode calculation is offered for today's insufficient data. Changing configuration clears old results and aborts stale requests.
 
-## Reproduction and validation
+## Reproduction and limitations
 
-From repository root:
+Run the [configured experiment](../research/README.md) and inspect `portfolio.json`, `optimization.csv`, `sensitivity.json` and `weights.csv`. [Validation](final-validation.md) covers optimality, caps, feasibility, score monotonicity and equality at zero penalty. The [historical protocol](historical-evaluation.md) uses a separate history and re-estimates each decision.
 
-```sh
-# Dependencies and local service
-# Keep the existing configured .env; do not overwrite it.
-docker compose up --build -d backend
-
-# Generate the independent, explicitly synthetic artifact (no database import)
-cd backend
-.venv/bin/python -m app.services.synthetic_portfolio --output ../data/synthetic/portfolio-v1.json
-.venv/bin/pytest -q
-.venv/bin/ruff check app tests alembic ../scripts
-.venv/bin/ruff format --check app tests alembic ../scripts
-cd ..
-npm test --prefix frontend
-npm run build --prefix frontend
-npm run format:check --prefix frontend
-python3 scripts/smoke.py
-python3 scripts/smoke_research.py
-python3 scripts/smoke_portfolio.py
-backend/.venv/bin/python scripts/validate_corporate_pilot.py data/private/siemens_pilot_v1
-```
-
-Example stateless API request:
-
-```sh
-curl -s http://localhost:8000/api/portfolio/compare \
-  -H 'Content-Type: application/json' \
-  -d '{"data_mode":"synthetic","risk_aversion":3,"carbon_penalty":0.1,"max_weight":0.25}'
-```
-
-Tests independently verify a four-security diagonal-covariance solution (weights [0.3,0.2,−0.25,−0.25] at λ=0; [0.2,0.3,−0.25,−0.25] at λ=0.4), expected return/variance/volatility, exposure constraints and correct carbon direction. Other coverage includes zero-penalty identity, fixed-cap non-improvement, tied ranks, covariance validity/roundoff repair/shrinkage, missing/sparse prices and carbon, incompatible methods/currencies/bases, disclosure timing/vintages, calendar-interval alignment, selected/manual universes, solver failures/inaccurate status/invalid weights, HTTP validation/CORS, mode isolation and frontend controls/insufficient/error states. Existing regression suites remain required.
-
-## Limitations and next milestone
-
-No transaction costs, borrow availability/fees, market-beta constraint, liquidity, turnover optimization, live trading, brokerage connection, accounts or production portfolio management. Rank scores omit intensity, ownership and much environmental context; emissions comparability and disclosure timeliness still require human evidence. Absolute-scope inputs and noisy historical means create scale/selection sensitivities. Current data cannot support genuine empirical portfolio findings.
-
-Next milestone: acquire permitted consistent adjusted histories and comparable first-publication carbon disclosures for a reviewed multi-company universe, validate calendars/vintages/currencies and formalize an out-of-sample evaluation protocol before implementing historical evaluation. Institutional Bloomberg export permission remains unconfirmed.
-
-### Executed validation — 3 November 2026
-
-- **126 backend tests and 9 frontend tests passed**, including the complete pre-existing suites. Nonfinite JSON inputs are rejected with sanitized 422 errors rather than causing response-serialization failures.
-- Strict TypeScript and production build, Ruff lint/format, Prettier and Git whitespace checks passed.
-- Rebuilt Docker backend passed portfolio readiness/optimization/comparison/sensitivity checks, both previous live API smoke scripts and the manifest-based private Siemens verifier. Real readiness: 1 security, 7 prices, 0 adjusted prices and 0 aligned return observations. No successful real portfolio was returned.
-- Live Chromium confirmed the real-mode disabled action/reasons, switching to explicitly SYNTHETIC mode, eight selected companies, functional solve controls, all result sections and actual API numbers. Desktop and mobile layouts were inspected.
-- No raw/private dataset, observation table or schema migration changed. Existing synthetic Explorer samples and ECB observations remain separate and pass their regression checks.
-
-Nonblocking warnings remain the Starlette/httpx TestClient deprecation and Vite's main-chunk-size warning (approximately 682 kB). This prototype does not assert production bundle/performance suitability.
+The model omits transaction costs, borrowing fees and availability, market-beta constraints, liquidity and turnover penalties. Rank scores omit scale-normalized intensity and ownership. No empirical portfolio effect can be established until the [data requirements](final-data-acquisition.md#reproduce-or-extend) are met.

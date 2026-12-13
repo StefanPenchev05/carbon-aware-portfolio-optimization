@@ -1,5 +1,7 @@
 # Validation record — 3 November 2026
 
+> Historical milestone. See the [current source ledger](final-data-acquisition.md), [results](final-research-status.md) and [validation](final-validation.md) for the December study.
+
 Executed locally with Python 3.12, Node 24, Docker Compose and PostgreSQL 16.
 
 | Check | Result |

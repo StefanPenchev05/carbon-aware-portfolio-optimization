@@ -1,6 +1,6 @@
 # Architecture
 
-A small monorepo separates a React/Vite client from a synchronous FastAPI service and PostgreSQL. The source declaration PDF is preserved unchanged. Routes validate HTTP inputs and use repositories for database access; import services validate tabular data independently of HTTP. The current prototype uses no microservices or authentication; numerical services are separated from HTTP and storage.
+A small monorepo separates a React/Vite client from a synchronous FastAPI service and PostgreSQL. The source declaration stays outside the codebase. Routes validate HTTP inputs and use repositories for database access; import services validate tabular data independently of HTTP. The current prototype uses no microservices or authentication; numerical services are separated from HTTP and storage.
 
 Company identity uses unique ISIN, while ticker and exchange remain descriptive. Price uniqueness is company/date/source. Emissions uniqueness includes year/source/methodology/units to keep incompatible disclosures distinguishable. Scopes are nullable independently, and absent company-year records remain absent. Database foreign keys, nonnegative emissions constraints, positive price constraints and company/date query indexes complement Pydantic input validation.
 
@@ -15,7 +15,7 @@ Alembic owns schema changes. Docker runs PostgreSQL and the API; Vite runs on th
 Official implementation references: [FastAPI database guide](https://fastapi.tiangolo.com/tutorial/sql-databases/) and [Vite guide](https://vite.dev/guide/).
 
 
-## Task 02 extensions
+## Data quality and provenance
 
 An additive migration preserves legacy records with unknown status/basis/adjustment and nullable disclosure/source-retrieval fields. Per-scope reported/estimated status, original disclosure references, source sector classification/mapping and publication dates are exposed through the existing response contracts. Emissions uniqueness now includes Scope 2 basis. Downgrading cannot collapse conflicting market/location records; resolve such rows explicitly before attempting downgrade. No records are silently merged.
 
@@ -23,12 +23,12 @@ Real CLI imports require a hashed manifest with retrieval timestamp, permission 
 
 `ecb.py` is the only live adapter: it uses the provider's advertised historical XML download and writes an immutable bundle before database import. Corporate providers with unresolved access/terms use documented manual CSV preparation. `provenance.py` builds/checks bundles; `preparation.py` contains pure normalization, returns, exact-date opt-in FX conversion and descriptive/PIT alignment functions. Original emissions units/values remain stored; normalized fields are derived and returned separately.
 
-CLI success audit rows commit with data; validation failures record rolled-back batch counts in a separate transaction where possible. Legacy imports and unreachable databases may lack audit records. `/api/data/coverage` retains its array shape and original fields with an added `quality` object. `/api/data/quality?synthetic=false` provides the aggregate research report; `synthetic=true` produces a separate demo report. Its candidate match count is not proof of statistical eligibility, verified calendars or historical membership. Services remain synchronous and sized for a small pilot; no correlation or portfolio code was added.
+CLI success audit rows commit with data; validation failures record rolled-back batch counts in a separate transaction where possible. Legacy imports and unreachable databases may lack audit records. `/api/data/coverage` retains its array shape and original fields with an added `quality` object. `/api/data/quality?synthetic=false` provides the aggregate research report; `synthetic=true` produces a separate demo report. Its candidate match count is not proof of statistical eligibility, verified calendars or historical membership. The quality response also exposes membership dates and source digests so different snapshots can be distinguished.
 
 
-Task 03 reused all existing models, CLI ingestion and APIs unchanged. A private, hashed Siemens bundle adds sparse real closes and annual disclosures; `scripts/validate_corporate_pilot.py` compares its local CSVs with live API responses and calls the existing returns/alignment services. The older smoke scripts now isolate demo assertions by source.synthetic rather than assuming the whole database is synthetic. Source/rights references, counts and checksums are public; original PDFs/HTML and derived financial observations remain in ignored data/private. No duplicate importer or migration was introduced.
+The [six-screen client](design-decisions.md) reads imported observations in Explorer and Data Quality. Overview shows real counts and the single-feed ECB reference history. Statistics and evaluation share a generated historical dataset in demonstration mode. The static portfolio uses its own seeded scenario. The signed optimizer and historical engine run on the server. An explicit real-only coverage study uses the same service as the runner for dated disclosures and year-end price changes. These endpoints never enter the estimation matrix.
 
-## Task 05 portfolio boundary
+## Portfolio boundary
 
 `schemas/portfolio.py` defines typed research requests/results. `repositories/portfolio.py` retrieves a mode-isolated observation universe and local review attestations; `portfolio_data.py` reuses existing financial and publication-alignment services to prepare one common estimation matrix. Pure `portfolio.py` validates/estimates numerical inputs and solves the fixed-sleeve convex model with CVXPY/Clarabel. `portfolio_experiment.py` holds estimates/constraints fixed across comparisons and sensitivity. Thin `api/portfolio.py` exposes stateless GET/POST endpoints; no persistence model or migration is added. The Portfolio React component and typed HTTP client render actual solver results. Seeded synthetic observations live separately under data/synthetic and are generated in memory without DB writes. See portfolio-optimization.md.
 
@@ -37,4 +37,4 @@ Task 06 adds modular schedule/eligibility/optimizer-execution/accounting/metrics
 
 ## Final reproducible experiments
 
-`app/services/research.py` orchestrates existing services, preserving their readiness gates; `scripts/run_research.py` supplies validated JSON configuration and read-only database sessions. Exports carry full step statuses and fingerprints. Synthetic generation is database-independent. Genuine exports are restricted to ignored private storage. `scripts/extract_disclosures.py` produces source-hashed review candidates only. `scripts/build_report_pdf.py` renders the editable academic Markdown draft. Historical review contracts now retain dated classification/security transition evidence; no new observation schema or duplicate optimizer was introduced.
+`app/services/research.py` orchestrates existing services, preserving their readiness gates; `scripts/run_research.py` supplies validated JSON configuration and read-only database sessions. Exports carry full step statuses and fingerprints. Synthetic generation is database-independent. Genuine exports are restricted to ignored private storage. `scripts/extract_disclosures.py` produces source-hashed review candidates only. `scripts/build_report_pdf.py` compiles the editable LaTeX source with Tectonic and can regenerate plots from the public reference. Historical review contracts now retain dated classification/security transition evidence; no new observation schema or duplicate optimizer was introduced.

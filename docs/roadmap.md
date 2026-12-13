@@ -1,5 +1,7 @@
 # Roadmap
 
+> Historical milestone. See the [current source ledger](final-data-acquisition.md), [results](final-research-status.md) and [validation](final-validation.md) for the December study.
+
 ## Phase 1 — Foundation
 
 PostgreSQL schema, migrations, provenance, validated CSV imports, coverage endpoints and Company Explorer. Confirm real research access and evaluate data quality before proceeding to analysis.

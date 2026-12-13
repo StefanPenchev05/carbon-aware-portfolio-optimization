@@ -1,34 +1,18 @@
-# Final presentation outline
+# Carbon-aware portfolio optimization · presentation outline
 
-12 minutes total: approximately 9 minutes of slides and 3 minutes of demonstration. All genuine results are currently insufficiency/coverage findings; synthetic figures belong in a separately labeled software-validation section. This outline can be transferred into slides. No existing slide-generation workflow was found in the repository.
+Stefan Penchev · Bachelor in Computer Science · University of Luxembourg · Winter 2026/27
 
-| Slide | Time | Content / speaker emphasis |
+Suggested timing is nine minutes of slides and a [three-minute demonstration](demo-script.md). Adapt the duration to the course instructions. Use the [paper](final-report.pdf) for figure captions and source attribution. Keep a visible synthetic label on each artificial result.
+
+| Slide | Time | Argument and visual |
 |---|---:|---|
-| 1 Motivation and questions |0:45| Corporate carbon disclosure plus financial risk/return. Ask about associations, sector differences and the effect of a carbon penalty. |
-| 2 Objectives and implementation |0:45| Data collection, exploratory statistics, long-short allocation, carbon penalty, historical evaluation and interactive research dashboard. |
-| 3 Stack and architecture |1:00| React/TypeScript/Recharts → FastAPI → repositories/services → PostgreSQL. CVXPY/Clarabel; source manifests; separate synthetic generators. Use the report's architecture diagram. |
-| 4 Sources and readiness |1:15| Two real issuers, seven sparse unadjusted closes, eight disclosure rows/five company-years, one later snapshot, zero eligible daily pairs. ECB quotes are separate. Bloomberg permission unconfirmed. |
-| 5 Statistical methodology |0:45| One company-year per pair; Pearson/Spearman; sector sample counts; publication-before-window convention; no pseudoreplication or causal claims. Real coefficients unavailable. |
-| 6 Long-short optimization |1:15| μᵀw−γwᵀΣw−λC(w). Positive/negative sleeves, fixed matched constraints and estimated inputs. Carbon is a long-book relative rank proxy, not financed emissions or neutrality. |
-| 7 Historical evaluation |1:00| Past-only rolling training, dated eligibility, monthly rebalance, subsequent holding returns, signed cash/P&L and drift. Zero trading/borrow/financing costs. |
-| 8 Results and validation |1:15| Separate genuine insufficiency from artificial validation. Show the synthetic equity/sensitivity figures. Both default synthetic paths lose capital; no empirical superiority. Mention actual final tests from final-validation.md. |
-| 9 Limitations and conclusion |1:00| Data/permission gaps, small sample, boundaries, vintage/membership bias, size effects, omitted costs. Contribution is a working auditable prototype; empirical objectives remain incomplete. |
+| 1. When did the investor know? | 0:45 | A 2022 comparative can appear in a 2025 release. Introduce the three questions about association, allocation and subsequent performance. |
+| 2. From filing to screen | 1:00 | Use Figure 2. Trace an ISIN through the source manifest, transaction, PostgreSQL, analysis services and React. Explain why a hash alone cannot verify availability. |
+| 3. What the data support | 1:30 | Show Tables 3 and 4. Thirteen firms contribute 42 issuer-years represented by 72 records. Only seven firms had both required scopes before 2024 and nine before 2025. Explain the later secondary membership check and survivor selection. |
+| 4. Prices and association | 1:00 | Table 5 has six changes between raw endpoints. With 31 sparse closes and no adjusted chain, zero of 52 windows pass. Explain a single pair per firm-year. Optionally show Figure 3 as a separate artificial example. |
+| 5. Long and short books | 1:15 | Explain signed weights, covariance, fixed +0.5 and −0.5 sleeves, 0.25 cap, γ = 3 and the long-weighted relative rank. The short sleeve never cancels the long score. |
+| 6. Fitted comparison · synthetic | 1:00 | Figure 4 and Table 6. At λ = 0.10 the long score falls from 0.4192 to 0.3044 and estimated return falls from 13.38% to 11.82%. This change cannot be translated into avoided tonnes. |
+| 7. Subsequent outcomes · synthetic | 1:30 | Figures 1 and 5. Show 126 prior returns, monthly decisions and signed P&L with drifting weights. Both strategies lose money over 521 subsequent observations. Volatility and maximum drawdown are slightly higher at λ = 0.10. |
+| 8. What would change the conclusion? | 1:00 | Name the missing adjusted histories, contemporaneous universe and compatible disclosure vintages. Explain the need for independent testing and costs. State that genuine performance remains unknown. |
 
-## Figures and tables
-
-- Use the coverage counts from docs/final-data-acquisition.md for genuine data; do not expose private raw source values.
-- Artificial scatterplot: research/outputs/synthetic/reference-2026-11-30/emissions_returns.svg.
-- Artificial fitted sensitivity: research/outputs/synthetic/reference-2026-11-30/penalty_sensitivity.svg.
-- Artificial subsequent equity: research/outputs/synthetic/reference-2026-11-30/equity.svg.
-- Artificial target carbon history: research/outputs/synthetic/reference-2026-11-30/carbon_history.svg.
-- Use CSVs from the same run for numerical tables. Do not mix different seeds/runs or fitted and subsequent returns.
-
-## Opening
-
-“My project builds a platform for investigating corporate emissions and financial performance, and for comparing traditional and carbon-aware long-short portfolios. I will distinguish the genuine data acquired from the artificial experiments used to validate the software. The empirical questions remain open because complete permitted financial histories are still missing.”
-
-## Closing
-
-“The platform now connects traceable imports, analysis, constrained optimization and historical evaluation. Its current contribution is a working reproducible research workflow. Genuine investment or sector conclusions require the missing data and methodological review; they cannot be inferred from the artificial demonstration.”
-
-See [demo script](demo-script.md), [report](final-report.md) and the more conversational [presentation README](../PRESENTATION_README.md).
+Use the [source ledger](../docs/final-data-acquisition.md) for questions about venue, quotation units and release dates. The [results](../docs/final-research-status.md) separate the real observations from all simulations.

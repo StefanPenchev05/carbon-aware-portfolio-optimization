@@ -2,7 +2,7 @@
 
 University of Luxembourg · Bachelor Semester Project · Winter 2026/2027
 
-Prepared: 4 November 2026; updated: 30 November 2026
+Updated 13 December 2026
 
 Latest detailed materials: [final presentation outline](reports/presentation-outline.md), [demo script](reports/demo-script.md), and [research status](docs/final-research-status.md).
 
@@ -12,7 +12,7 @@ This README explains what the project does, what to present, and how to demonstr
 
 The project builds a research platform for studying the relationship between corporate carbon emissions and financial performance, and for comparing traditional and carbon-aware long–short portfolios.
 
-The intended research context is a selected STOXX Europe 600 universe across **Energy, Industrials and Pharmaceuticals**. A complete verified historical research dataset has not yet been acquired. The implemented software therefore combines a small genuine corporate pilot with clearly separated synthetic experiments.
+The intended research context is a selected STOXX Europe 600 universe across **Energy, Industrials and Pharmaceuticals**. A complete verified historical research dataset has not yet been acquired. The implemented software therefore combines a retrospective 13-company cohort with clearly separated synthetic experiments.
 
 The central research questions are:
 
@@ -31,13 +31,14 @@ The central research questions are:
 
 | Part | What it does | What to show or explain |
 |---|---|---|
+| Overview | Shows aggregate coverage, ECB history and eligibility | The difference between source coverage and eligible analysis |
 | Explorer | Displays company identity, prices, emissions and source metadata | Data provenance, units, publication dates and missing coverage |
 | Analysis | Prepares returns, volatility, correlations and sector comparisons | Why insufficient data prevents a calculation |
 | Portfolio | Solves traditional and carbon-aware long–short allocations | The effect of changing the carbon penalty under matching constraints |
 | Evaluation | Rebalances portfolios through time and measures subsequent outcomes | Past-only training, allocation changes, equity, risk and carbon scores |
-| Data foundation | Validated CSV imports, database storage and quality checks | Reproducible inputs and separation of genuine and synthetic data |
+| Data Quality | Validated CSV imports, database storage and quality checks | Reproducible inputs and separation of genuine and synthetic data |
 
-The frontend uses **React, TypeScript and Recharts**. The backend uses **FastAPI**, with **PostgreSQL/SQLAlchemy** for storage. Python numerical services prepare the data; **CVXPY and Clarabel** solve the optimization problem.
+The frontend uses **React, TypeScript, Radix and Recharts**. The backend uses **FastAPI**, with **PostgreSQL/SQLAlchemy** for storage. Python numerical services prepare the data; **CVXPY and Clarabel** solve the optimization problem.
 
 Explain the flow simply:
 
@@ -60,8 +61,8 @@ The slide times below total **9 minutes**. The live demonstration adds **3 minut
 | Slide | Time | Main message and talking points |
 |---|---:|---|
 | 1. Problem and purpose | 0:45 | Financial portfolio decisions can also include an explicit carbon preference. Introduce the project and its research questions. |
-| 2. Platform and architecture | 1:00 | Show the four dashboard tabs and the data-to-dashboard flow. Explain the role of the backend, database and optimizer. |
-| 3. Data and research integrity | 1:15 | Separate the genuine Siemens/ECB pilot from synthetic data. Explain publication dates, missingness and why the real analysis is blocked. |
+| 2. Platform and architecture | 1:00 | Show the six workspace views and the data-to-dashboard flow. Explain the role of the backend, database and optimizer. |
+| 3. Data and research integrity | 1:15 | Separate the genuine corporate sample and ECB quotes from synthetic data. Explain publication dates, missingness and why the real analysis is blocked. |
 | 4. Statistical analysis | 0:45 | Prices become returns; returns are aligned with eligible disclosures. Explain sector comparisons and the need for enough independent observations. |
 | 5. Portfolio construction | 1:30 | Explain long/short positions, the objective, fixed constraints and the long-book carbon penalty. |
 | 6. Historical evaluation | 1:15 | Train on earlier observations, rebalance, measure subsequent returns, then repeat. Explain weight drift and zero-cost assumptions. |
@@ -74,16 +75,14 @@ For a **5-minute version**, use slides 1, 3, 5, 7 and 8; replace the live demons
 
 | Dataset | Current coverage | What it supports |
 |---|---|---|
-| Genuine Siemens pilot | One company; seven sparse unadjusted prices; FY2023/FY2024 Scope 1 and market-based Scope 2 disclosures | Demonstrating acquisition, provenance and import quality |
+| Genuine corporate cohort | 13 issuers, 42 issuer-years, 72 records and 31 sparse closes | Descriptive reporting coverage and six unadjusted price changes |
 | Genuine ECB reference rates | 7,690 observations across five currencies for 2020–2025 | Demonstrating the FX adapter and validated ingestion |
 | Synthetic portfolio example | Eight fictitious companies; 260 common daily returns | Demonstrating in-sample allocation and carbon-penalty sensitivity |
 | Synthetic historical scenario | Eight fictitious securities; simulated histories for 2022–2025 | Demonstrating walk-forward evaluation and accounting |
 
-The genuine Siemens data has **no complete adjusted daily price series and zero usable daily return/emissions pairs**. The final acquisition adds Novartis disclosures for three years (six basis-specific rows) without prices. Two companies still cannot establish cross-company or sector relationships. ECB FX data does not fill the missing equity history, and portfolios do not perform implicit currency conversion.
+Only seven issuers had both required scopes published before 2024 and nine before 2025. Repeated Scope 1 values across Scope 2 bases refer to a single inventory. The Siemens FY2023 comparative uses 5 December 2024. The Novartis FY2022 comparative uses 31 January 2025. Neither the September nor October 2026 membership reference establishes historical eligibility.
 
-Both Siemens reporting years preserve the source report's **5 December 2024 publication date**. Earlier reporting-year labels do not mean the information was available earlier. The September 2026 STOXX snapshot also cannot establish membership during 2022–2025.
-
-University permission to store and analyze Bloomberg exports remains **unconfirmed**. Present this as an unresolved data-access requirement, not an approved source of project data.
+There are **zero adjusted equity histories and zero eligible annual pairs**. The six [London price changes](docs/final-research-status.md) exclude distributions and adjustments. They do not enter the models. University permission to store and analyze Bloomberg exports remains unconfirmed.
 
 ## 5. Explain the methods in plain language
 
@@ -151,25 +150,13 @@ These two tables use different synthetic datasets and answer different questions
 
 ### Validation evidence
 
-The earlier Task 06 validation reported **154 passing backend tests and 12 passing frontend tests**. For the current regression counts, build and audit evidence, use [final validation](docs/final-validation.md). Tests cover independently calculable portfolio allocations and P&L, short losses, drift, drawdown, turnover, feasibility, future-information exclusion, dated universe changes and missing-data failures.
+See [final validation](docs/final-validation.md) for the current automated, browser, database and report checks. Tests cover independently calculable portfolio allocations and P&L, short losses, drift, drawdown, turnover, feasibility, future-information exclusion, dated universe changes and missing-data failures.
 
 These checks support implementation correctness under the documented assumptions. They do not establish profitability, empirical carbon relationships or the completeness of real market data.
 
 ## 7. Three-minute live demonstration
 
-1. **Explorer — 40 seconds:** show Siemens if the private pilot is available locally. Point to the source, units, publication dates and sparse prices. Otherwise use a clearly labeled synthetic company and explain the genuine pilot from the coverage table above.
-2. **Analysis — 25 seconds:** show the genuine-data insufficiency message. Explain that blocking unsupported calculations is a deliberate research safeguard.
-3. **Portfolio — 50 seconds:** select synthetic mode, run the default traditional/carbon-aware comparison and show the weights and carbon score. Identify the results as in-sample estimates.
-4. **Evaluation — 65 seconds:** select synthetic mode and run the default monthly comparison. Show the equity chart, one rebalance's training/allocation audit and carbon results. Explain that subsequent returns are out of sample relative to each training window, but still artificial and costless. Show that genuine evaluation remains blocked.
-
-### Before presenting
-
-- Start the backend with `docker compose up --build -d` from the project root. Keep an existing `.env`; follow [the technical README](README.md) for first-time configuration.
-- In a second terminal, run `cd frontend`, `npm ci` if dependencies are missing, then `npm run dev`.
-- Open the exact local URL printed by Vite; the port can differ if another server is already running. Check the backend at <http://localhost:8000/docs>.
-- Run the intended synthetic comparisons once beforehand and check that the results are visible.
-- Capture clearly labeled screenshots of the working pages as a fallback. Keep the result tables above available if a live run fails.
-- Keep credentials and private source files out of slides and screen sharing. The synthetic Portfolio/Evaluation demonstration does not require importing the private Siemens bundle.
+Use the [timed walkthrough](reports/demo-script.md) to visit all six screens with the public installation. Use the [actual captures](reports/figures/ui/) as a fallback. Only show private observations to an authorized audience.
 
 ## 8. Questions to prepare for
 

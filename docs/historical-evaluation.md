@@ -1,6 +1,6 @@
-# Historical evaluation — Task 06
+# Historical evaluation
 
-The engine performs walk-forward evaluation under an explicit **zero-cost signed-equity accounting convention**. Synthetic results demonstrate software behavior, not empirical strategy performance. Real Siemens data remains insufficient. This is neither live trading nor a claim of achievable returns.
+The engine performs walk-forward evaluation under an explicit **zero-cost signed-equity accounting convention**. Synthetic results demonstrate software behavior, not empirical strategy performance. The December corporate cohort has no eligible holding periods. This is neither live trading nor a claim of achievable returns.
 
 ## Architecture and reuse
 
@@ -24,13 +24,13 @@ Before construction at every d:
 
 1. Apply the requested company/sector universe; unknown IDs reject the request rather than being silently substituted.
 2. Consider only universe events with effective date ≤ d and publication date < d. Latest effective/known event determines inclusion. Entry/exit must be documented, with verified coverage of the evaluation period; tied ambiguous events are rejected. Membership is checked at decisions; a mid-holding membership change is acted on at the next rebalance, not through an invented immediate trade.
-3. Select an explicitly reviewed price/emission source specification known before d. Historical corporate-action/adjusted-price vintage and stable historical sector classification evidence are mandatory. Current data labels alone are not point-in-time evidence.
+3. Select an explicitly reviewed price/emission source specification known before d. Historical corporate-action/adjusted-price vintage and dated or verified stable historical sector classification evidence are mandatory. Current data labels alone are not point-in-time evidence.
 4. Require complete consistently adjusted training history using the existing financial checks. Apply only prior published carbon disclosures through `align_emissions`. Missing/unknown/future/same-day disclosure dates are excluded; later vintages are not backdated. Source/version selection is explicit, not a scan for the most convenient future disclosure.
 5. Build the common eligible universe, normalize reported Scope1 + market-based Scope2 ranks over that universe, and reuse Task 05’s annual mean/covariance estimation and deterministic candidate selection. Report company-specific exclusions at each decision and aggregate reason counts.
 
 The eligible universe can change with membership, available training history and disclosures. Such changes occur identically for all penalties. No eligibility rule consults future holding returns, future availability of prices or realized profitability. A later missing holding price causes an **all-or-nothing failure**; the engine never drops that asset or period and restarts to manufacture a surviving sample. Readiness includes a separate retrospective holding-data audit after past-only plans are formed; this audit checks completeness, not eligibility or construction.
 
-A September 2026 STOXX snapshot is **never** treated as 2022–2025 membership. Real evaluation requires either a verified historical membership history or an explicitly documented historical research universe that makes no index-membership claim. The synthetic history uses the latter and is not called STOXX data. A retrospectively chosen fixed survivor sample would need a clear selection-bias justification; a current snapshot is not approved automatically.
+The September and October 2026 references cannot establish 2022–2025 membership. Real evaluation requires either a verified historical membership history or an explicitly documented historical research universe that makes no index-membership claim. The synthetic history uses the latter and is not called STOXX data. A retrospectively chosen fixed survivor sample would need a clear selection-bias justification; a current snapshot is not approved automatically.
 
 ## Calendars, corporate actions and currency
 
@@ -109,7 +109,7 @@ The artificial comparison does not establish a carbon-aware advantage. Both path
 
 ## Real readiness and local historical evidence
 
-Current Siemens: one real company, seven sparse unadjusted prices, zero adjusted daily history, two annual carbon records, and one much later membership snapshot. There is no adequate historical universe, historical sector/source/corporate-action review or multi-security training/holding matrix. Real endpoints return `insufficient` with no fabricated allocations or performance. The UI disables the current real-mode evaluation action.
+The December study covers 13 real issuers. Its 31 sparse closes, 72 emissions records and 14 post-period index observations yield zero eligible genuine holding periods. The real endpoint returns `insufficient` with no equity path. Six unadjusted changes in the separate coverage study are excluded. [Required evidence](final-data-acquisition.md#reproduce-or-extend) includes verified calendars, historical eligibility, adjusted observations and source vintages.
 
 `BACKTEST_REVIEW_FILE` optionally supplies a local JSON review, mounted via the existing read-only data directory (e.g. `/data/private/history-review.json` inside Docker). Nothing is approved by default. This is separate from the Task 05 one-time optimization review. Structure:
 
@@ -142,7 +142,7 @@ Current Siemens: one real company, seven sparse unadjusted prices, zero adjusted
 }
 ```
 
-Placeholders are explanatory, not runnable data. The alternative `universe_kind` is `historical-index-membership`; either requires actual evidence and dated event history, not an undated/current constituent list. Sector classification must be verified stable over the evaluated period for the stored company labels; changing historical classifications require a future dated-classification adapter rather than using today’s labels. Review flags/known-from dates are human attestations requiring retained source evidence, reviewer identity and usage permissions; they do not mechanically certify truth. Immutable source versions must support historical price/action and emissions vintages. Invalid review files fail closed. No raw/private observations or their manifests are modified.
+Placeholders are explanatory, not runnable data. The alternative `universe_kind` is `historical-index-membership`; either requires actual evidence and dated event history, not an undated/current constituent list. Sector classification must be verified stable over the evaluated period for the stored company labels; changes require the dated classification events described below. Review flags/known-from dates are human attestations requiring retained source evidence, reviewer identity and usage permissions; they do not mechanically certify truth. Immutable source versions must support historical price/action and emissions vintages. Invalid review files fail closed. No raw/private observations or their manifests are modified.
 
 ## API and interface
 
@@ -154,32 +154,7 @@ The Evaluation tab contains functional protocol controls, real/synthetic labels 
 
 ## Reproduction
 
-From the workspace root, retain the existing configured `.env`:
-
-```sh
-docker compose up --build -d backend
-cd backend
-.venv/bin/pytest -q
-.venv/bin/ruff check app tests alembic ../scripts
-.venv/bin/ruff format --check app tests alembic ../scripts
-cd ..
-npm test --prefix frontend
-npm run build --prefix frontend
-npm run format:check --prefix frontend
-python3 scripts/smoke_backtest.py
-python3 scripts/smoke_portfolio.py
-python3 scripts/smoke.py
-python3 scripts/smoke_research.py
-backend/.venv/bin/python scripts/validate_corporate_pilot.py data/private/siemens_pilot_v1
-```
-
-Example:
-
-```sh
-curl -s http://localhost:8000/api/backtest/compare \
-  -H 'Content-Type: application/json' \
-  -d '{"data_mode":"synthetic","training_sessions":126,"frequency":"monthly","carbon_penalty":0.1,"penalties":[0,0.1]}'
-```
+The [runner](../research/README.md) exports `evaluation.json`, `evaluation_metrics.csv`, `rebalances.csv` and `equity.csv`. The synthetic reference uses 126 prior returns, 24 monthly rebalances and 521 subsequent returns. See the [results and limitations](final-research-status.md) and [test log](final-validation.md).
 
 ## Research limitations and next actions
 
@@ -187,17 +162,10 @@ Historical means/covariance estimates remain noisy; repeated inspection of these
 
 Costs, short-borrow availability/fees, recalls, collateral segregation, margin calls, financing, taxes, execution slippage and liquidity are omitted. No deep-learning forecast, best-penalty optimization, brokerage/live trading or cloud deployment is implemented. Next: acquire permitted multi-security adjusted histories, complete dated universe/source/disclosure evidence and a reviewed historical dataset; then reserve independent validation/final test data before tuning parameters or making empirical comparisons. Bloomberg export permission remains unconfirmed.
 
-### Executed validation — 3 November 2026
-
-**154 backend tests and 12 frontend tests passed**, including all prior suites. Strict TypeScript/production build, Ruff lint/format, Prettier and Git whitespace checks passed. Live Docker/API verification passed the default 24-period/521-return comparison, expanding/quarterly 8-period protocol, explicit null risk-free/Sharpe handling, short-window annualization suppression and the API’s 252-session annualization floor. The existing portfolio, Explorer/FX smoke checks and private Siemens manifest verifier passed unchanged.
-
-Chromium confirmed the disabled real action and specific PIT/data blockers, switching to explicitly synthetic history, functional API-driven evaluation, all result sections, reference currency and training/holding labels. Desktop and mobile result layouts were inspected; mobile page width remains within its viewport. No raw/private dataset or observation schema changed. Nonblocking warnings remain the Starlette/httpx TestClient deprecation and Vite’s main-chunk warning (about 699 kB).
-
-
 ## Final evidence and export extensions
 
 The optional historical review accepts `classification_events` with company_id, publication/effective dates, sector and evidence. Classification is resolved before the decision's sector filter; a later label is never backdated. If a company has an event stream but no earlier eligible classification, evaluation is insufficient. Duplicate effective/publication events are rejected as ambiguous.
 
 `security_events` preserve identifier changes, name changes and corporate actions with previous/current labels, dates, evidence and explicit price_continuity_verified (default false). A known effective unresolved transition blocks construction; no prices are automatically spliced, identifiers rewritten or adjustments invented. This extends the existing analyst review contract without changing immutable company master records. Real users must review transition evidence; a boolean supplied without truth does not certify a dataset.
 
-The configured runner exports complete API-equivalent histories, equity, metrics, target carbon/concentration/turnover and security weights. See ../research/README.md. Genuine evaluation remains blocked after the second disclosure-only issuer pilot; only artificial evaluation is executed successfully.
+The configured runner exports complete API-equivalent histories, equity, metrics, target carbon/concentration/turnover and security weights. See ../research/README.md. Only the artificial histories produce an eligible comparison.

@@ -1,48 +1,44 @@
-# Final validation - 30 November 2026
+# Integrated validation · 13 December 2026
 
-## Executed checks
+The [setup and test commands](../README.md) use Python 3.12.1, the research constraint file, PostgreSQL 16.14 in Docker Compose, Node 24.15.0, npm 11.12.1 and the frontend lockfile. A fresh virtual environment and a clean frontend install avoided partially available local dependencies. The starting revision was `38e05b8`. The baseline passed 167 Python tests and 12 frontend tests. The original interface was captured before the redesign.
 
-| Check | Actual result |
+| Check | Integrated result |
 |---|---|
-| Backend regression | **167 passed**, including the previous 154 tests and 13 new pipeline/lifecycle tests |
-| Frontend regression | **12 passed across 5 files** in a fresh temporary checkout at the same baseline frontend commit; frontend source is unchanged |
-| TypeScript + Vite production build | Passed; main JavaScript chunk 698.70 kB, existing >500 kB advisory |
-| Ruff application/new-script lint | Passed with backend/pyproject.toml configuration |
-| Ruff backend formatting | Passed (49 Python files checked); new scripts checked separately |
-| Frontend Prettier | Passed; all matched files use Prettier style |
-| Dependency audit - backend constraints | Initial audit flagged pytest 8.4.2; upgraded to 9.0.3; subsequent audit found no known vulnerabilities |
-| Dependency audit - research extras | Initial old PDF parser was flagged; upgraded to pypdf 7.2.0 and regenerated research constraints; subsequent audit found no known vulnerabilities |
-| npm dependency audit | Fresh npm ci audited 234 packages, 0 vulnerabilities |
-| Docker build/startup | Rebuilt backend; PostgreSQL volume retained; /api/health reports connected |
-| PostgreSQL migrations | alembic current: e 8db 33820287 (head); startup migration succeeded without schema changes |
-| Live API integration | smoke.py, smoke_research.py, smoke_portfolio.py and smoke_backtest.py passed |
-| New real import | Novartis 1 company + 6 disclosure rows imported; emission replay 0 inserted / 6 skipped |
-| Real research execution | INSUFFICIENT_DATA for statistics, optimization, sensitivity and historical evaluation; no fabricated outputs |
-| Synthetic research execution | Annual pairs, matched optimization/sensitivity and walk-forward comparison executed; tables, figures and manifest exported |
-| Browser | Explorer displays both real issuers/provenance; real evaluation disabled with blockers; synthetic comparison displays 24 periods / 521 returns and matching metrics |
-| Mobile layout | 390 px viewport; document width 375 px; no horizontal page overflow in Evaluation; temporary viewport reset |
-| Report PDF | Generated from Markdown; title/method/figure pages rendered and reviewed; transpose glyph issue corrected |
-| Git whitespace | git diff --check passed; staged review excludes private sources and credentials |
+| Backend | 183 passed. One Starlette TestClient deprecation warning about httpx. Ruff lint and format checks passed across 52 backend and eight script files. |
+| Frontend | 21 tests in six files passed. TypeScript, Vite 6.4.5, Prettier and npm audit passed. The audit returned zero known vulnerabilities at execution. Largest JS chunk 442.19 kB before compression. |
+| Database | An isolated empty PostgreSQL database upgraded to `e8db33820287`. Alembic reported no pending model changes on fresh and existing databases. Temporary database removed. No project schema migration was needed. |
+| Public import | Three synthetic companies, seven prices, three emissions records and 7,690 real ECB quotes inserted. The second pass skipped every row. |
+| Private imports | Six new private bundles plus two earlier issuer pilots. Verified nine manifests including ECB. The live quality endpoint reported zero rejected rows, zero missing disclosure dates and zero usable daily matches. |
+| HTTP | All four smoke programs and the independent Siemens manifest verifier passed against the live API. The verifier now checks the exact source digest and snapshot date despite the later secondary observation. |
+| Browser | The public database and expanded local database each passed 13 Playwright/axe states per viewport at 1340 and 390 CSS pixels plus loading, simulated 503 and retry. [Browser evidence](browser-validation.md) covers keyboard, tables, theme and narrow-screen checks. |
+| Research | Synthetic workflow completed. The real workflow exported descriptive results and explicit `INSUFFICIENT_DATA` outcomes for correlations, portfolio construction and historical evaluation. No execution failure. |
+| Paper | 13 A4 pages rendered and inspected. Two-column LaTeX, 11 figures, seven tables, 23 bibliography entries. Repeated fixed-epoch, offline and source-archive builds matched. [Details](report-validation.md). |
 
-The initial environment attempts were **not successful validations**: Docker was stopped, and macOS had offloaded tracked source/sample files and dependencies to iCloud. This caused stalled reads, Errno 35 and Vitest worker startup timeouts, including the single-worker retry. An identical fresh checkout at 83cd 8d 5 and fresh package installation outside the cloud directory resolved frontend validation. Backend validation used a fresh temporary Python environment against the actual current working-tree source. Unchanged tracked placeholders were restored byte-for-byte from that baseline; user modifications/private originals were preserved. These initial failures are not counted as passing tests.
+## Data and numerical checks
 
-## New safeguards tested
+A record-by-record comparison matched the 13 issuer identities, 31 raw prices, 72 emissions records and 14 dated index observations against their source CSVs and SHA-256 digests. The checks included nulls, original units, normalized scopes, dates and quotation units. An initial comparison exposed an omitted ISIN on the price response and a null ISIN on the emissions response. Both endpoints now carry the owning listing identifier. A regression test covers both. The new Data Quality tables matched the runner's signed simple and log changes and all twelve sector-year disclosure counts. Direct [SQL checks](report-validation.md#evidence-checks) independently reproduced the corporate totals and simple changes.
 
-- Invalid/mixed dataset modes, nonfinite parameters and malformed annual-analysis configuration are rejected.
-- Real export paths must remain private; output directories cannot be overwritten.
-- Source hash failure blocks dependent research and produces a FAILED manifest.
-- Real insufficiency remains distinct from successful execution; independent exports still run.
-- Repeated synthetic generation fingerprints match; a changed input changes its digest.
-- Scope 2 bases are selected explicitly; duplicate market-based vintages are not independent companies.
-- Classification is resolved before sector filtering; future labels are not backdated.
-- Unresolved identity/corporate-action transitions prevent automatic price splicing.
-- Artificial annual pairs use synthetic calendars and earlier disclosures; no iid p-values are fabricated.
-- An induced figure-export failure marks the run FAILED while preserving successful independent experiments.
+The statistical tests cover ties, constants, sample gates, duplicate firm-years, disclosure timing, incompatible inputs and insufficient results. Portfolio checks cover fixed sleeves, signed exposures, constraints, feasibility, score behavior and identical inputs at λ = 0. Historical tests cover dates, missing holding data, drift, signed short losses, drawdowns, turnover and future-information exclusion. Regression checks added for source-bound endpoints, release-day cutoffs, mixed dataset selectors, FX source conflicts, snapshot provenance, invalid strategy status and archive fingerprints.
 
-Existing mathematical fixtures also cover portfolio variance/constraints, signed short losses, cash/equity conservation, drift, turnover, drawdown, future/decision-price perturbation, publication delays and dated universe entry/exit. Tests establish software behavior under modeled assumptions; they do not certify sources or establish profitability.
+An intermediate sector test surfaced an overly broad restriction on summaries. A single issuer can retain its descriptive value. The real runner withholds pooled inventory averages across unreviewed boundaries. An intermediate browser rerun timed out while navigating immediately after closing help. The test now checks that focus returns to the trigger before pressing the next link. The [browser suite](../frontend/tests/workspace.mjs) verifies this in both layouts.
 
-## Warnings and limits
+## Reproduction checks
 
-Starlette deprecates its httpx TestClient adapter; tests still pass. Vite reports the existing large main bundle. Python audit advises hash-pinning: the supplied constraints pin versions but are not a fully hashed cross-platform lock. Audit results describe advisories available at execution time, not a permanent security guarantee.
+An archive with no Git metadata, `.env` or private files reproduced the eight original [reference CSVs](../research/outputs/synthetic/reference-2026-11-30/) byte for byte. It also generated `scope_correlations.csv` and `disclosure_availability.csv`. An earlier archive run emitted a Git diagnostic and lacked a source fingerprint. The corrected archive replay and checkout shared the same SHA-256 over 71 source and dependency files. Git fields remain null outside a checkout.
 
-Visual source review does not establish release-day byte equivalence. No missing institutional entitlement, equity history, independent carbon comparability approval or historical universe review was fabricated. Existing private Siemens raw files remain cloud-offloaded locally; a fresh full raw-manifest replay was not claimed. Its database observations were preserved; the new import targets only the distinct Novartis ISIN/source.
+The experiment environments included NumPy 2.5.4, pandas 2.3.3, SciPy 1.18.1, CVXPY 1.9.3, Clarabel 0.11.1 and Matplotlib 3.10.8. The results are described in [research status](final-research-status.md). Recompute the output hashes for either run from the root with an activated Python environment. Change the directory to the run being audited.
+
+```sh
+python - output/replay-01/synthetic <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+run = Path(sys.argv[1])
+m = json.loads((run / "manifest.json").read_text())
+for name, expected in m["output_hashes"].items():
+    assert hashlib.sha256((run / name).read_bytes()).hexdigest() == expected, name
+print(m["status"], len(m["output_hashes"]), m["source_sha256"])
+print({key: value["status"] for key, value in m["steps"].items()})
+PY
+```
+
+The synthetic and private manifests cover 23 and 27 output files respectively. The fixed-date PDF SHA-256 is `e4b1b85495bb22accd4b8b05d27b1052bd16301621454f28b8856c50cba88b42`. PDF identity depends on the TeX bundle, fonts and plot dependencies. The UI review used Chrome emulation and automated accessibility checks. No physical-device, screen-reader or human usability study was performed. The test results concern software behavior. They do not establish inventory comparability, institutional permissions, academic approval or empirical portfolio performance.
