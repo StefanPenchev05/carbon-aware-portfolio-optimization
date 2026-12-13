@@ -81,7 +81,12 @@ async function workflow(width) {
       await check("dark overview");
       await button("Use light theme").click();
       await button("Eligibility checks").click();
+      await button("Close explanation").waitFor();
       await page.keyboard.press("Escape");
+      // Wait for Radix to restore focus before moving to the next link.
+      await page
+        .locator('button[aria-label="Eligibility checks"]:focus')
+        .waitFor();
       continue;
     }
     await dataset.selectOption("synthetic");

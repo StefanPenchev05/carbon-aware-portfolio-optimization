@@ -160,3 +160,18 @@ def test_study_excludes_synthetic_fixtures_and_requires_real_config(client, tmp_
     config["analysis"] = {"data_mode": "synthetic"}
     path.write_text(json.dumps(config))
     assert client.get(endpoint).status_code == 503
+
+
+def test_archive_replay_keeps_source_fingerprint_without_git(tmp_path):
+    from app.services.research import code_identity
+
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    (tmp_path / ".env").write_text("excluded")
+    script = scripts / "run_research.py"
+    script.write_text("# test")
+    first = code_identity(tmp_path)
+    assert first["git_commit"] is first["git_dirty"] is None
+    assert list(first["source_files"]) == ["scripts/run_research.py"]
+    script.write_text("# changed")
+    assert code_identity(tmp_path)["source_sha256"] != first["source_sha256"]

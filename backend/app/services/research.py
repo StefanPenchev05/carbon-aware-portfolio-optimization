@@ -95,30 +95,36 @@ def write_csv(path, rows, fields):
 
 def code_identity(root):
     def git(*args):
-        return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+        return subprocess.check_output(["git", "-C", str(root), *args], text=True, stderr=subprocess.DEVNULL).strip()
 
     try:
+        # Never attribute an extracted source archive to an unrelated parent checkout.
+        if not (root / ".git").exists():
+            raise FileNotFoundError
+        commit = git("rev-parse", "HEAD")
+        dirty = bool(git("status", "--porcelain"))
         paths = git("ls-files").splitlines()
-        hashes = {
-            p: hashlib.sha256((root / p).read_bytes()).hexdigest()
-            for p in paths
-            if (root / p).is_file()
-            and (
-                p.startswith(("backend/app/", "scripts/", "frontend/src/"))
-                or p in ("backend/requirements.lock", "backend/pyproject.toml")
-            )
-        }
-        # Include newly authored source before its first commit, without scanning private/untracked data.
-        for path in [*root.glob("backend/app/**/*.py"), *root.glob("scripts/*.py")]:
-            hashes[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
-        return {
-            "git_commit": git("rev-parse", "HEAD"),
-            "git_dirty": bool(git("status", "--porcelain")),
-            "source_sha256": digest(hashes),
-            "source_files": hashes,
-        }
     except (OSError, subprocess.CalledProcessError):
-        return {"git_commit": None, "git_dirty": None, "source_sha256": None, "source_files": {}}
+        commit = dirty = None
+        paths = [
+            p.relative_to(root).as_posix()
+            for folder in ("backend/app", "scripts", "frontend/src")
+            for p in (root / folder).rglob("*")
+            if p.suffix in {".py", ".ts", ".tsx", ".css"}
+        ] + ["backend/requirements.lock", "backend/pyproject.toml"]
+    hashes = {
+        p: hashlib.sha256((root / p).read_bytes()).hexdigest()
+        for p in paths
+        if (root / p).is_file()
+        and (
+            p.startswith(("backend/app/", "scripts/", "frontend/src/"))
+            or p in ("backend/requirements.lock", "backend/pyproject.toml")
+        )
+    }
+    # Include newly authored source before its first commit, without scanning private/untracked data.
+    for path in [*root.glob("backend/app/**/*.py"), *root.glob("scripts/*.py")]:
+        hashes[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return dict(git_commit=commit, git_dirty=dirty, source_sha256=digest(hashes), source_files=hashes)
 
 
 def sector_summary(companies, emissions, pairs, *, common_boundary=False):
