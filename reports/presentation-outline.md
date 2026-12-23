@@ -1,18 +1,20 @@
-# Carbon-aware portfolio optimization · presentation outline
+# Carbon-aware portfolio optimization · ten-minute presentation
 
 Stefan Penchev · Bachelor in Computer Science · University of Luxembourg · Winter 2026/27
 
-Suggested timing is nine minutes of slides and a [three-minute demonstration](demo-script.md). Adapt the duration to the course instructions. Use the [paper](final-report.pdf) for figure captions and source attribution. Keep a visible synthetic label on each artificial result.
+[Editable slides](../presentations/BSP_Final_Presentation.pptx) · [Projection PDF](../presentations/BSP_Final_Presentation.pdf) · [Speaker notes](../presentations/speaker-notes.md) · [Corporate results and register](../presentations/BSP_Corporate_Results.pdf)
 
 | Slide | Time | Argument and visual |
 |---|---:|---|
-| 1. When did the investor know? | 0:45 | A 2022 comparative can appear in a 2025 release. Introduce the three questions about association, allocation and subsequent performance. |
-| 2. From filing to screen | 1:00 | Use Figure 2. Trace an ISIN through the source manifest, transaction, PostgreSQL, analysis services and React. Explain why a hash alone cannot verify availability. |
-| 3. What the data support | 1:30 | Show Tables 3 and 4. Thirteen firms contribute 42 issuer-years represented by 72 records. Only seven firms had both required scopes before 2024 and nine before 2025. Explain the later secondary membership check and survivor selection. |
-| 4. Prices and association | 1:00 | Table 5 has six changes between raw endpoints. With 31 sparse closes and no adjusted chain, zero of 52 windows pass. Explain a single pair per firm-year. Optionally show Figure 3 as a separate artificial example. |
-| 5. Long and short books | 1:15 | Explain signed weights, covariance, fixed +0.5 and −0.5 sleeves, 0.25 cap, γ = 3 and the long-weighted relative rank. The short sleeve never cancels the long score. |
-| 6. Fitted comparison · synthetic | 1:00 | Figure 4 and Table 6. At λ = 0.10 the long score falls from 0.4192 to 0.3044 and estimated return falls from 13.38% to 11.82%. This change cannot be translated into avoided tonnes. |
-| 7. Subsequent outcomes · synthetic | 1:30 | Figures 1 and 5. Show 126 prior returns, monthly decisions and signed P&L with drifting weights. Both strategies lose money over 521 subsequent observations. Volatility and maximum drawdown are slightly higher at λ = 0.10. |
-| 8. What would change the conclusion? | 1:00 | Name the missing adjusted histories, contemporaneous universe and compatible disclosure vintages. Explain the need for independent testing and costs. State that genuine performance remains unknown. |
+| 1. Research question | 0:40 | Can a long–short portfolio lower its carbon exposure while preserving financial performance? Introduce the 151 companies and the decision date. |
+| 2. Research design | 0:50 | Separate association, allocation and subsequent performance. Table 3 shows 254,792 price records and 328 disclosures. The 151 companies were selected retrospectively. |
+| 3. Publication dates | 1:05 | Trace the import and explain why only 87 of 247 company-years have release dates. Figure 3 and Tables 4–5 distinguish fiscal year from decision year. Before 2025, 21 firms had the two required scopes. |
+| 4. Scope 2 accounting | 1:05 | Equation 16, Figure 4 and Table 6 compare two accounting methods within the same company and year. The median gap is −15.6% across 77 matched pairs. No physical change follows from this comparison. |
+| 5. Year-end prices | 1:05 | Use Figure 5 and Table 7 to compare the 2022 and 2025 medians, the same 139 listings every year and the 24 London listings. The 716 observations are changes in local closes. |
+| 6. Optimization | 1:20 | Explain signed weights, covariance, a 25% cap, +50% and −50% exposure and the long-weighted carbon rank. In the synthetic fit the score moves from 0.4192 to 0.3044 as λ moves from 0 to 0.10. |
+| 7. Software | 0:50 | Trace both entry points into the same calculation layer. Two December runs produced matching hashes for 27 outputs. |
+| 8. Walk-forward evaluation | 1:05 | Figure 8 and Table 9 use a separate synthetic history. Training precedes each decision. Both strategies lost money over 521 returns. |
+| 9. Application | 1:05 | Compare the real coverage screen with the synthetic controls, weights and subsequent equity paths. The optional [live route](../presentations/README.md#optional-live-demonstration) replaces this explanation. |
+| 10. Conclusion | 0:55 | The daily coverage count cannot establish annual eligibility. The 604 candidate company-years lack a joint specification, so the real portfolio comparison remains unresolved. |
 
-Use the [source ledger](../docs/final-data-acquisition.md) for questions about venue, quotation units and release dates. The [results](../docs/final-research-status.md) separate the real observations from all simulations.
+The full [paper](final-report.pdf) gives the methodology. The [supervisor questions](../presentations/supervisor-questions.md) include source checks, counterexamples and limitations. The [three-minute walkthrough](demo-script.md) is available separately for an extended session.

@@ -44,8 +44,7 @@ The local database covers 151 issuers, 254,792 price records, 328 emissions reco
 
 The [paper](reports/final-report.pdf) covers all 151 companies in Appendix D. Section 8 reports 716 local closing-price changes, including the 72 London comparisons, and compares Scope 2 accounting methods for 77 issuer-years. [Build and verification](docs/report-validation.md) describe the inputs and checks.
 
-**13 December 2026 · Archived study**
-The presentation and [original acquisition ledger](docs/final-data-acquisition.md) describe the earlier 13-issuer sample.
+The [ten-minute PowerPoint](presentations/BSP_Final_Presentation.pptx) and [projection PDF](presentations/BSP_Final_Presentation.pdf) use the same cohort as the paper. The [four-page reference](presentations/BSP_Corporate_Results.pdf) contains all five corporate tables, three graphs and the 151-company register. The [original acquisition ledger](docs/final-data-acquisition.md) documents the 13 December archive.
 
 ![Overview showing the 151-company cohort and ECB exchange rates](reports/figures/ui/overview-151.png)
 

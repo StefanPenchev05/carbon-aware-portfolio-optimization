@@ -1,0 +1,130 @@
+% Compile from the repository root. See presentations/README.md.
+\documentclass[10pt,a4paper]{article}
+\usepackage[english]{babel}
+\usepackage[left=19mm,right=19mm,top=21mm,bottom=22mm,headheight=12pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{booktabs,graphicx,array,fancyhdr,microtype,xcolor,hyperref}
+\definecolor{ink}{HTML}{213C59}
+\definecolor{teal}{HTML}{006C60}
+\definecolor{ochre}{HTML}{A45415}
+\hypersetup{colorlinks=true,urlcolor=teal,pdfauthor={Stefan Penchev},
+pdftitle={Carbon-Aware Portfolio Optimization and Financial Analytics Platform},
+pdfsubject={Corporate results and issuer coverage, 22 December 2026}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{ink}University of Luxembourg\enspace / \enspace Bachelor Semester Project}
+\fancyhead[R]{\sffamily\footnotesize\color{ink}Winter 2026/2027}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Stefan Penchev}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{\sffamily\footnotesize\color{ink}22 December 2026}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.2em}
+\renewcommand{\arraystretch}{1.27}
+\newcommand{\topic}[2]{\noindent{\color{teal}\sffamily\small\bfseries #1\par}\vspace{5pt}{\color{ink}\huge\bfseries #2\par}\medskip}
+\newcommand{\subtopic}[1]{\noindent{\large\bfseries\color{ink}#1\par}\smallskip}
+\newcommand{\source}[1]{\par\smallskip{\small\color{ink}#1\par}}
+\input{real-tables}
+\begin{document}
+\topic{SLIDES 2--3 \quad / \quad CORPORATE DATA}{Coverage and publication dates}
+Of 151 companies with a closing price, 94 have an emissions record and 27 have a known publication date for at least one disclosure. The October 2026 list identifies a retrospective cohort. Historical membership during 2022--2025 remains unverified.
+\vfill
+\subtopic{Which companies have data?}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Stock prices} & \multicolumn{3}{c}{Emissions} & \multicolumn{2}{c}{Dated emissions}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Sector & Firms & Prices & Adj. & Firms & Records & Issuer--years & Firms & Issuer--years\\
+\midrule
+\CohortRows
+\bottomrule
+\end{tabular*}}
+\source{Paper, Table 3. Prices count source observations. Adj.\ counts firms with any vendor-adjusted price. Counting the 27 overlapping source dates once leaves 254,765 distinct company--dates.}
+\vfill
+\subtopic{Fiscal year and release date}
+\begin{minipage}[c]{.495\linewidth}
+\includegraphics[width=\linewidth]{real-coverage.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.475\linewidth}
+\small\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Year & Rows & Firms & Dated & M & L & U & S3\\
+\midrule
+\InventoryRows
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\source{Paper, Figure 3 and Table 4. M, L and U count market-based, location-based and unclassified Scope 2 records. U includes four missing values. Dated and S3 count firms with a publication date or Scope 3 figure, respectively.}
+\vfill
+\subtopic{What could an investor know on 1 January?}
+\begin{minipage}[t]{.475\linewidth}
+\vspace{0pt}\small\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Year & Energy & Indust. & Pharma & Total & Adj.\\
+\midrule
+\CutoffRows
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}
+\vspace{0pt}For 2025, 21 firms had disclosed Scope 1 and market-based Scope 2 before the cutoff. Of these firms, 17 have at least one vendor adjustment. Only Industrials retains five or more firms after that check.\\[4pt]
+A populated field alone cannot establish consistent dividend or stock-split treatment.
+\end{minipage}
+\source{Paper, Table 5. This screen permits flagged estimates. An undated inventory cannot inform a historical decision.}
+\vfill
+\hrule\medskip
+{\small\textbf{Sources.} Stefan Penchev, \emph{Carbon-Aware Portfolio Optimization and Financial Analytics Platform}, Sections 3 and 8. The study combines issuer reports, SCI, Corporate Emission Reports, Open Sustainability Index and Carbon3 Data Hub. Prices use Paavum v145 and issuer sources.}
+\newpage
+\topic{SLIDES 4--5 \quad / \quad CORPORATE DATA}{Emissions methods and year-end prices}
+\subtopic{Paired comparison of Scope 1 and 2 totals}
+Each pair holds the company, fiscal year, Scope 1 amount and source constant. The gap equals 100 times the difference between market-based and location-based totals divided by the location-based total.
+\medskip
+
+\begin{minipage}[c]{.495\linewidth}
+\includegraphics[width=\linewidth]{real-basis.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.475\linewidth}
+\small\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Sample & $n$ & Lower & Equal & Higher & Median\\
+\midrule
+\BasisRows
+\bottomrule
+\end{tabular*}
+\medskip
+
+The median gap is a percentage. Both methods describe the same operations. A lower total under one method cannot establish a physical reduction.
+\end{minipage}
+\source{Paper, Equation 16, Figure 4 and Table 6. The 77 pairs come from 26 companies. The chart excludes the two exact ties. The four rows are overlapping samples.}
+\vfill
+\subtopic{Local price changes between consecutive year-end closes}
+\includegraphics[width=\linewidth]{real-prices.pdf}
+\source{Paper, Figure 5. Within each sector the dot is the median and the line spans the 25th to 75th percentiles. Each issuer has equal weight. Both endpoints must be final trading sessions for the same listing, feed and currency.}
+\vfill
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Year & Firms & Positive & Q1 & Median & Q3 & Fixed sample & London\\
+\midrule
+\EndpointRows
+\bottomrule
+\end{tabular*}}
+\source{Paper, Table 7. Changes are percentages. The fixed sample contains 139 firms. The 72 London comparisons across 24 firms form a subset of the 716 price changes. These ratios add no dividends. Corporate action treatment is unverified.}
+\vfill
+\hrule\medskip
+\textbf{Research limit.} All 604 candidate issuer--years for 2022--2025 lack a joint review of price adjustments, calendars and emissions boundaries. The study yields no empirical annual correlation or portfolio backtest.
+\newpage
+\topic{SLIDES 2--5 \quad / \quad APPENDIX D}{Issuer coverage register}
+\newcommand{\datedcell}{\textcolor{teal}{\textbf{D}}}
+\newcommand{\undatedcell}{\textcolor{ochre}{\textbf{U}}}
+\newcommand{\emptycell}{\textcolor{gray}{\textperiodcentered}}
+\newcommand{\registerpage}[1]{%
+\ifnum#1=2\relax\newpage\topic{SLIDES 2--5 \quad / \quad APPENDIX D}{Issuer coverage register (continued)}\fi
+\noindent\small Each row describes one listing. S denotes the sector (E Energy, I Industrials, P Pharmaceuticals). Prices count source observations. An asterisk marks listings without a vendor-adjusted field. Columns 20--25 refer to fiscal years 2020--2025.\par\smallskip
+\noindent\datedcell\enspace Publication date known \hfill\undatedcell\enspace Publication date unknown \hfill\emptycell\enspace No inventory in the sample\par\medskip
+\begingroup\sffamily\fontsize{8}{10.6}\selectfont\setlength{\tabcolsep}{1.1pt}\renewcommand{\arraystretch}{1.32}\noindent\ignorespaces}
+\input{issuer-index}
+\medskip\noindent\small Issuer names and groupings adapted from \href{https://en.wikipedia.org/w/index.php?title=STOXX_Europe_600\&oldid=1388023549}{Wikipedia contributors, STOXX Europe 600, revision 1388023549} under \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}. Coverage follows the paper's Appendix D. A dated record may still fail the unit, scope or publication cutoff.
+\end{document}

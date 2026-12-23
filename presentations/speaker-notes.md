@@ -1,141 +1,137 @@
 # Ten-minute rehearsal script
 
-The ten windows total exactly 10 minutes. Speak the paragraphs, use the italic cues for pauses and pointing, and move on at each end time. The sources are for preparation. The same script appears in PowerPoint’s speaker notes.
+The ten sections total ten minutes. Read the paragraphs aloud and use the italic cues for pauses or pointing. The source lines are for reference. Corporate figures use the 22 December 2026 study. All fitted portfolios and walk-forward returns use separate synthetic inputs.
 
 ## 1. Carbon-Aware Portfolio Optimization and Financial Analytics Platform
-**0:00–0:45 · 45 seconds**
+**0:00–0:40 · 40 seconds**
 
-Imagine you have two portfolios with similar expected returns and similar risk. One places more capital in companies that report higher emissions. How much return would you be willing to give up to change that allocation?
+Suppose two portfolios have similar financial risk, but one puts more money into companies with higher emissions. Could we lower that exposure without giving up too much return?
 
-I’m Stefan Penchev. For my Bachelor Semester Project, I built a research prototype to make that question testable. It adds a carbon preference to a traditional portfolio model. We can then change that preference, see which positions move and measure what happens afterwards. The score is a relative measure of the companies held on the long side. The first challenge is deciding what would make the comparison fair.
+I’m Stefan Penchev. I built a research platform to test that question using European companies. It combines data engineering, constrained optimization and a dashboard where I can inspect individual decisions. The surprising part was how often a number that I can see today would have been unavailable to the investor making the decision. That distinction shapes both the database and the mathematics.
 
-*Pause on the question before introducing the three tests.*
+*Pause on the central question.*
 
-Sources — Winter BSP declaration, pp. 1–3. Winter report, sections 1–2.
+Sources — Winter BSP declaration, pages 1–3. Paper, Sections 1–2.
 
-## 2. Three research questions
-**0:45–1:35 · 50 seconds**
+## 2. 151 European companies across three sectors
+**0:40–1:30 · 50 seconds**
 
-I split the problem into three questions. First, across companies, do previously disclosed emissions move together with subsequent stock returns? I want to compare Energy, Industrials and Pharmaceuticals because a pooled relationship could simply reflect what each industry produces.
+I split the problem into three questions. Do previously disclosed emissions relate to later returns? How does a penalty change an allocation? And what happens after we invest?
 
-Second, if I hold the companies, risk estimates and investment limits fixed, how does a carbon penalty change the long and short positions?
+I selected twenty-five Energy companies, a hundred and four Industrials and twenty-two Pharmaceuticals from a later European index list. That choice risks survivorship bias because firms that left earlier may be missing.
 
-Third, do the differences persist after the portfolio is formed? That requires a separate historical experiment. Only nine of thirteen firms had both scopes available before January twenty twenty-five. All three questions depend on one detail that a simple database join can easily miss.
+Every company has prices. Ninety-four have emissions data, and only twenty-seven have at least one dated disclosure. There are more records than company-years because some reports give two versions of the same inventory. The fifty-seven firms without emissions stay visible. Assigning them a zero would reward missing information.
 
-*Point to the sector totals and the January cutoff.*
+*Point to the total row, then to the 87 dated company-years.*
 
-Sources — Winter BSP declaration, section 2. Winter report, sections 1.2 and 8, Tables 3–4. docs/final-research-status.md.
+Sources — Paper, Sections 3.1 and 8.1, Table 3 and Appendix D. The October 2026 list cannot verify historical membership.
 
-## 3. When was the disclosure available?
-**1:35–2:35 · 60 seconds**
+## 3. When could an investor use a disclosure?
+**1:30–2:35 · 65 seconds**
 
-Consider Novartis. The report I used contains a figure for twenty twenty-two, but that version came out on the thirty-first of January twenty twenty-five. A join on reporting year would let a January investor use a figure from the future. I store both dates and require publication before the decision.
+The importer matches securities by ISIN, trading venue and currency. It retains the original units, checks missing fields and records each source version in PostgreSQL. That matters when a London price is in pence, or a report uses carbon dioxide alone.
 
-I selected the sample retrospectively. The later index list cannot verify membership in earlier years.
+Look at 2024 on the left. Seventy-seven firms have emissions figures for that year, but only eleven have a documented release date. A report can also repeat much older figures. Alfa Laval published its 2020 comparison in March 2024. Using that copy in a January 2024 decision would introduce look-ahead bias.
 
-The importer matches the security by its international identifier, or ISIN, and checks its venue and quotation unit. A pound and a penny differ by a factor of a hundred. The system keeps native units, requires explicit currency conversion and preserves missing values.
+For the 2025 screen, twenty-one companies had already published both required scopes. Seventeen also had some adjusted price data. Even those adjustments need verification. For example, I withheld London adjustments when their scale suggested confusion between pounds and pence.
 
-For carbon, I distinguish direct emissions from purchased energy and keep the two Scope Two methods separate. Each source version has a fingerprint. The database can now tell us exactly what qualifies.
+*Trace the dated segment for 2024 and the final row of the cutoff table.*
 
-*Trace the year and release date. The cohort was selected retrospectively.*
+Sources — Paper, Sections 3 and 8.1–8.2, Figure 3 and Tables 4–5. Date-only releases must precede 1 January. GBP conversion first divides GBX by 100. The database contains 10,728 ECB rates for six currencies.
 
-Sources — Winter report, sections 3.1–3.4. Novartis Integrated Report 2024, p. 61, released 31 January 2025. docs/final-data-acquisition.md. backend/app/services/ingest.py, provenance.py and preparation.py.
+## 4. How much does the Scope 2 method matter?
+**2:35–3:40 · 65 seconds**
 
-## 4. Emissions and annual stock returns
-**2:35–3:35 · 60 seconds**
+There is one comparison we can make without reconstructing a portfolio. Scope one covers direct emissions. For purchased electricity, the location method reflects the local grid, while the market method can reflect the electricity contracts a company holds.
 
-I calculate a daily return by dividing one adjusted close by the previous close and subtracting one. Annualized volatility is the sample standard deviation of daily returns times the square root of two hundred and fifty-two.
+I kept the same company, year, document and direct emissions, and changed only the Scope two method. I then divided the difference by the location-based total.
 
-For correlation, each point represents one company in one year. Repeating an annual disclosure on every trading day would artificially inflate the sample.
+Across twenty-six companies, I found seventy-seven matched pairs. Sixty-two came out lower, thirteen higher and two equal. The median difference was minus fifteen point six percent. Some companies appear more than once. Taking just the latest pair per company still leaves twenty-three out of twenty-six with a lower market-based total. This matters because the choice of method can affect a company’s rank without any change in its physical operations.
 
-In this synthetic example, Pearson measures a linear relationship. Spearman uses the ranks. The two coefficients differ, and neither establishes causation. No sector has the five companies required by the default rule.
+*Indicate the two sides of zero. The chart excludes the two ties.*
 
-In the real data, Shell and AstraZeneca give me six changes between year-end quotes. Both fell in twenty twenty-four and rose the following year. The gaps in the daily series remain, so no real pair qualifies. I can still test the optimizer independently.
+Sources — Paper, Section 8.3, Equation 16, Figure 4 and Table 6. The 77 pairs exclude four CO₂-only company-years. The interquartile range is −40.1% to −1.4%. Latest-per-company median −17.8%, reported-only −14.7%, dated-only −19.1%.
 
-*Indicate the eight plotted observations, then the real-data limitation.*
+## 5. Median price changes by sector and year
+**3:40–4:45 · 65 seconds**
 
-Sources — Winter report, sections 4 and 8, Appendix A.1. Public reference files company_year_pairs.csv and correlations.csv. backend/app/services/analysis.py and coverage_study.py.
+I compared consecutive year-end closes for the same listing, feed and currency. The calculation divides the later price by the earlier price and subtracts one. I required the final scheduled session on each exchange. That gave seven hundred and sixteen comparisons.
 
-## 5. The long–short optimization model
-**3:35–4:50 · 75 seconds**
+In 2022 the median fell by about eleven percent overall. Energy rose by nearly twelve percent at the median, while Industrials fell by sixteen. The dots show those medians and the lines show the middle half of each sector.
 
-Read the objective from left to right. Mu contains estimated annual returns. Multiplying it by the signed weights gives the portfolio’s expected return. A positive position benefits when the stock rises. A negative position loses money on that same rise.
+In 2025 the overall median rose to nineteen and a half percent. Restricting every year to the same companies brings it down to sixteen and three quarters. The London column gives a cross-check. All seventy-two changes matched the wider calculation and enter the total only once. The figures add no dividends, and I could not verify how the feed treats every corporate action.
 
-The middle term measures risk. Sigma is the covariance matrix, so it captures how companies move together. Gamma controls how heavily the model penalizes that variance.
+*Compare the 2022 rows in Energy and Industrials. Then point to the fixed sample in 2025.*
 
-I fix the candidate groups before solving. In the automatic version, the top half by estimated return can go long and the rest can go short. Each side must allocate half the capital in absolute terms, with a quarter per company at most. That fixes gross exposure and keeps net exposure at zero.
+Sources — Paper, Section 8.4, Figure 5 and Table 7. The 72 London comparisons form a subset. The balanced panel has 139 listings. There is no 2026 endpoint. Simple change = end close / start close − 1. The table uses local closes without conversion to a common investor currency.
 
-Fixing the signs in advance keeps these constraints linear. The solver can therefore solve a convex problem without choosing which stocks to short.
+## 6. How the carbon penalty changes the portfolio
+**4:45–6:05 · 80 seconds**
 
-The final term penalizes carbon exposure on the long side. Setting lambda to zero gives the baseline. Raising it changes the preferred weights while keeping the constraints fixed.
+Now I switch to synthetic inputs to test the optimizer. The first term combines expected returns, mu, with signed portfolio weights. A long position benefits when the stock rises. A short position benefits when it falls. The second term uses the covariance matrix to measure portfolio variance. Gamma sets how heavily I penalize that risk.
 
-*Point to Company 01 and then to the changes below zero.*
+I fix the candidate groups before solving. Each side gets fifty percent exposure, with a quarter of equity as the limit for any individual stock.
 
-Sources — Winter report, section 5, Eqs. 5–10 and Figure 4. backend/app/services/portfolio.py. Public reference weights.csv, portfolio.json and optimization.csv.
+For the third term, I rank comparable direct and market-based emissions, then scale those ranks between zero and one. I weight them by the long positions. Shorting a company earns no carbon credit.
 
-## 6. The cost of a lower carbon score
-**4:50–5:50 · 60 seconds**
+Lambda of zero gives the baseline. At zero point one, the score falls from about zero point four two to zero point three zero. Expected annual return falls by one point five six percentage points. Look at the first company. Its weight drops from twenty-five percent to just over thirteen. Volatility falls too. These are fitted estimates, so I test subsequent performance separately.
 
-The starting measurement is tonnes of carbon dioxide equivalent. I combine direct emissions with market-based emissions from purchased energy only when the reporting boundaries are comparable. I rank those totals across the eligible companies, average ties and scale the ranks between zero and one.
+*Point to the two highlighted rows and the weight change for company 01.*
 
-I multiply each scaled rank by its long weight and add the contributions. A short position cannot cancel a company’s physical emissions.
+Sources — Paper, Section 5, Equation 9, Appendix A.2, Figure 7 and Table 8. Long and short targets are +50% and −50%, capped at 25% per security. Gross exposure is 100% and net exposure is zero at formation. Company 01 falls from 25.00% to 13.24%.
 
-Look at the five synthetic fits. At a penalty of one tenth, the score falls from about point four two to point three zero. Estimated annual return falls by about one and a half percentage points. Volatility falls too, then rises at the last setting. Shifting weight away from a high emitter can also change diversification. How do we keep that experiment consistent across the software?
+## 7. Software architecture and reproducibility
+**6:05–6:55 · 50 seconds**
 
-*Trace the full curve. Emphasize that the estimates use the fitting sample.*
+I wanted a result shown in a browser to be reproducible from a configuration file. Both routes use the same Python services. React sends typed requests through FastAPI. The runner calls the services directly and saves their outputs.
 
-Sources — Winter report, sections 5.2–5.4 and Table 6. backend/app/services/portfolio.py and portfolio_experiment.py. Public reference optimization.csv and weights.csv.
+SQLAlchemy retrieves the observations. Pandas and NumPy align the returns, SciPy computes associations, and CVXPY expresses the constrained problem for Clarabel. I check the resulting weights against the original constraints. Automated tests cover missing prices and the sign of a short loss.
 
-## 7. Software architecture
-**5:50–6:55 · 65 seconds**
+Two runs verified sixteen source manifests and produced matching hashes for twenty-seven outputs, including the reasons for excluding observations.
 
-There are two ways to run an experiment. A user changes a setting in React, which sends a typed request to FastAPI. A researcher can also supply a configuration file to the command-line runner. Both paths call the same Python calculation services.
+*Follow both entry points into the same calculation layer.*
 
-On the data side, a file import is transactional. A conflicting duplicate rolls back the file. The repository layer retrieves the selected observations through SQLAlchemy.
-
-Pandas and NumPy align the returns and estimate covariance. SciPy computes correlations. CVXPY checks the convex formulation, then Clarabel solves it. I independently verify the weights before returning a result.
-
-The interface plots the response, or explains why a calculation failed. The runner also records input fingerprints, versions and step outcomes. That shared implementation matters most when I repeat the optimization through time.
-
-*Trace the two entry points into the same calculation layer.*
-
-Sources — Winter report, section 7 and Figure 2. backend/app/api, repositories and services. scripts/run_research.py. frontend/src/App.tsx and services/api.ts. docs/architecture.md.
+Sources — Paper, Sections 5.4 and 7, Figure 2 and Appendix B. The dashboard renders results with Recharts. The automated checks include future-data leakage, missing holding observations, exposure constraints and signed accounting.
 
 ## 8. Monthly walk-forward evaluation
 **6:55–8:00 · 65 seconds**
 
-At each monthly decision, I use the previous hundred and twenty-six returns. Training ends one trading session before execution. A disclosure must be public before that decision. Both strategies see the same assets and dates.
+A fitted portfolio uses the history that produced its weights. To test what happens next, I generated a separate synthetic history. Each month I trained on the previous hundred and twenty-six returns, stopping before the trade. Both strategies used the same information and holding dates.
 
-I assume execution at the closing price. Between trades the positions drift. A rising share price increases the liability on a short position. If a required holding price disappears, the comparison stops instead of quietly removing the company.
+Between trades, positions drift. If a shorted stock rises, its signed contribution reduces equity. The engine tracks annualized volatility and the largest fall from an earlier peak. If a scheduled holding price is missing, the engine stops the comparison. Dropping that stock afterwards could bias both paths.
 
-This chart uses a separate synthetic history. Over twenty-four periods both strategies lost money. Starting with one euro, the baseline lost nearly three cents and the alternative lost just over one cent. The penalized strategy lost less, but its volatility and maximum decline from a previous peak were slightly higher. Costs and borrowing fees are zero here. Let me show you where those differences appear in the application.
+Across twenty-four periods both strategies lost money. The penalized strategy lost less, but its volatility and maximum drawdown were slightly higher. This simulation assumes zero financing and trading costs. It verifies the accounting and shows why a lower fitted score cannot guarantee better performance.
 
-*Follow the sequence across the top and compare the two ending values.*
+*Trace the common decline and compare both the total return and drawdown rows.*
 
-Sources — Winter report, section 6, Appendix A.3 and Table 7. backend/app/services/backtest_schedule.py, backtest_data.py, backtest_accounting.py and backtest_metrics.py. Public reference equity.csv, evaluation_metrics.csv and rebalances.csv.
+Sources — Paper, Section 6, Appendix A.3, Figure 8 and Table 9. There are 521 holding returns. Annual volatility is the sample standard deviation of daily returns multiplied by √252. The synthetic fit and walk-forward history are independent experiments.
 
-## 9. The research application
-**8:00–9:10 · 70 seconds**
+## 9. From company records to portfolio decisions
+**8:00–9:05 · 65 seconds**
 
-These are captures of the running application. On the left, the Company Explorer lets me select a listing and trace the observations back to their source. It uses three small example companies. The statistics screen switches to a separate eight-company history. I can change the scope and see when the sample becomes insufficient.
+Here is how I use the application. On the left, the live database summary shows the real companies and price records. In Company Explorer I can inspect a disclosure, its basis and its release date. In Data Quality I can see why a row is missing from an analysis.
 
-In the middle, I can change the penalty while leaving risk aversion and position limits alone. Editing a setting clears the old result, so the interface cannot show weights for a previous request as if they were current.
+To see why that matters, consider a company with two reported totals. Counting them as separate companies would give one firm twice the influence. The annual analysis selects one basis and one eligible version.
 
-On the right, the first company’s long position falls from twenty-five percent to just over thirteen percent. Notice that the negative bars change too. Both sides contribute to risk through their covariance. Below that, I can switch the historical chart to drawdown and inspect a rebalance. I can check the final training date against the trade date and see exactly which companies qualified. These are separate experiments. What can we actually conclude from them?
+The statistical view measures linear association with Pearson and rank association with Spearman. Neither establishes causation. It reports exclusions when the sample is insufficient.
 
-*Use the three screen groups as a left-to-right walkthrough. The optional live sequence replaces this narration.*
+On the right I switch to synthetic mode. I can change the carbon penalty, inspect the long and short weights and compare the two equity paths. The mode label identifies which experiment produced each result.
 
-Sources — Live React application at revision d92b3f0, public synthetic inputs only. frontend/src/components/Explorer.tsx, Analysis.tsx, Portfolio.tsx and Evaluation.tsx. Public reference weights.csv.
+*Use the screenshots or the timed live route in the README. Avoid doing both.*
 
-## 10. Results and limitations
-**9:10–10:00 · 50 seconds**
+Sources — Paper, Appendix C, Figures 9–14. The real Overview capture comes from the updated paper. The portfolio controls, allocation chart and historical chart are separate synthetic application captures.
 
-The prototype answers the engineering part of my question. With controlled inputs, it can reduce the long-book score and quantify what changes in the portfolio. The historical example also shows why a lower fitted score cannot guarantee lower risk later.
+## 10. What can the data establish?
+**9:05–10:00 · 55 seconds**
 
-The real cohort contains thirteen companies and seventy-two disclosure records. Thirty-one isolated closing prices cannot support the daily estimates. I therefore have no genuine correlation, optimized allocation or historical portfolio result.
+The dashboard counts over fourteen thousand candidate daily matches. A single annual disclosure can appear many times. For the research question I need one eligible company and year at a time.
 
-The next step is to obtain adjusted histories, dated membership changes and comparable disclosures available at each decision. With that evidence, I can repeat the same experiment and test the financial question directly.
+The study considered six hundred and four windows. None had the required joint review of trading sessions, price adjustments and emissions boundaries. So I cannot estimate a real correlation or compare real portfolio performance.
 
-*Pause for questions at ten minutes.*
+A zero here counts eligible observations. It does not mean that the true correlation is zero.
 
-Sources — Winter report, sections 8–10. docs/final-research-status.md, docs/final-data-acquisition.md and docs/final-validation.md. research/configs/real.json.
+What I can show is that the accounting method affects measured exposure, and the penalty lowers the fitted score in simulation. The platform records exactly what evidence each decision used, so another researcher can repeat the test.
+
+*Finish on the research question. Leave the conclusion visible for questions.*
+
+Sources — Paper, Sections 8.5–10. All 604 windows received the same configuration-level exclusion. No empirical coefficients, fitted corporate weights or real holding periods were available.

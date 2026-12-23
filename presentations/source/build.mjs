@@ -33,16 +33,13 @@ async function input(name) {
     );
   });
 }
-const [pairs, corr, fit, positions, metrics, history] = await Promise.all(
-  ["company_year_pairs", "correlations", "optimization", "weights", "evaluation_metrics", "equity"].map((f) =>
-    input(f + ".csv"),
-  ),
+const [fit, positions, metrics, history] = await Promise.all(
+  ["optimization", "weights", "evaluation_metrics", "equity"].map((f) => input(f + ".csv")),
 );
 const pct = (n) => (100 * n).toFixed(2).replace("-", "−") + "%";
 const get = (rows, l) => rows.find((r) => r.carbon_penalty === l);
 const labels = ["λ = 0", "λ = 0.10"];
 const chosen = [0, 0.1];
-assert.equal(pairs.length, 8);
 assert.equal(positions.length, 40);
 assert(fit.every((r) => r.solver_status === "optimal"));
 const deck = Presentation.create({ slideSize: { width: 1280, height: 720 } });
@@ -203,13 +200,14 @@ async function shot(s, file, alt, x, y, w) {
     "Project title",
     "Carbon-Aware Portfolio Optimization\nand Financial Analytics Platform",
     57,
-    177,
+    157,
     1174,
     177,
     62,
     { font: serif },
   );
-  rule(s, 62, 382, 1152, grid);
+  tx(s, "Study", "151 European companies     ·     22 December 2026", 63, 337, 1140, 34, 22, { color: soft });
+  rule(s, 62, 389, 1152, grid);
   tx(
     s,
     "Research question",
@@ -228,209 +226,303 @@ async function shot(s, file, alt, x, y, w) {
     color: soft,
   });
 }
-// 2. Real screening counts are public aggregates in Winter report tables 3 and 4.
+// Tables 3–7 are read from the same LaTeX source as the paper. Chart data
+// unavailable in the rounded tables are public aggregates from corporate.py.
+const evidence = JSON.parse(await fs.readFile(path.join(src, "corporate.json"), "utf8"));
+const figures = path.resolve("reports/figures");
+for (const [file, hash] of Object.entries(evidence.paperInputs)) {
+  const b = await fs.readFile(path.join(figures, file));
+  assert.equal(crypto.createHash("sha256").update(b).digest("hex"), hash, file);
+}
+const tex = await fs.readFile(path.join(figures, "real-tables.tex"), "utf8");
+function rows(macro) {
+  return tex
+    .split("\\newcommand{\\" + macro + "Rows}{%")[1]
+    .split("\n}")[0]
+    .split("\n")
+    .filter((x) => x.includes(" & "))
+    .map((x) =>
+      x
+        .split(" & ")
+        .map((v) =>
+          v
+            .replaceAll("\\textemdash", "—")
+            .replaceAll("\\\\", "")
+            .replaceAll("$", "")
+            .replaceAll("-", "−")
+            .trim(),
+        ),
+    );
+}
+const cohort = rows("Cohort"),
+  inventory = rows("Inventory"),
+  cutoff = rows("Cutoff"),
+  basis = rows("Basis"),
+  endpoint = rows("Endpoint");
+const total = cohort.at(-1),
+  last = cutoff.at(-1);
+assert.deepEqual(total.slice(1), ["151", "254,792", "125", "94", "328", "247", "27", "87"]);
+function footer(s, note, source) {
+  rule(s, 60, 619, 1156);
+  tx(s, "Interpretation", note, 60, 632, 1160, 35, 22, { color: ink });
+  tx(s, "Source", source, 60, 672, 1160, 25, 16, { color: faint });
+}
+// 2. A firm with two Scope 2 methods still counts only once per fiscal year.
 {
   const s = page(
     2,
-    "Three research questions",
-    "The retrospective STOXX Europe 600 sample cannot establish past membership.",
+    "151 European companies across three sectors",
+    "All 151 have prices. Of the 94 with emissions data, only 27 have a known publication date.",
   );
-  const q = [
-    ["Association", "How do reported emissions relate to\nlater stock returns within each sector?"],
-    ["Allocation", "How does the carbon penalty change long\nand short positions under the same limits?"],
-    ["Subsequent performance", "How do return, risk and carbon exposure\ncompare after each rebalance?"],
+  const qs = [
+    ["Association", "Do earlier disclosures relate\nto subsequent returns?"],
+    ["Allocation", "How does the penalty change\nweights, risk and exposure?"],
+    ["Performance", "What happens when we hold\nboth portfolios over time?"],
   ];
-  q.forEach(([a, b], i) => {
-    const y = 180 + 147 * i;
-    tx(s, "Step " + (i + 1), String(i + 1), 60, y, 57, 51, 41, { font: serif, color: teal });
-    tx(s, "Question " + (i + 1), a, 114, y + 2, 500, 40, 27, { bold: true });
-    tx(s, "Research question " + (i + 1), b, 114, y + 51, 530, 66, 23, { color: soft });
+  qs.forEach(([h, text], i) => {
+    const x = [60, 458, 855][i];
+    tx(s, "Question " + i, h, x, 169, 362, 38, 26, { bold: true });
+    tx(s, "Question text " + i, text, x, 218, 367, 67, 23, { color: soft });
   });
-  tx(s, "Cohort", "Disclosure coverage by sector", 684, 178, 541, 45, 28, { bold: true });
   table(
     s,
     [
-      ["Sector", "Firms", "Both scopes"],
-      ["Energy", "5", "4"],
-      ["Industrials", "4", "2"],
-      ["Pharmaceuticals", "4", "3"],
-      ["Total", "13", "9"],
+      [
+        "Sector",
+        "Firms",
+        "Price rows",
+        "Adj. firms",
+        "With GHG",
+        "GHG rows",
+        "Firm-years",
+        "Dated firms",
+        "Dated years",
+      ],
+      ...cohort,
     ],
-    682,
-    249,
-    [230, 112, 192],
-    52,
-    22,
+    60,
+    315,
+    [181, 70, 119, 115, 126, 126, 132, 142, 145],
+    49,
+    19.5,
     [4],
   );
   tx(
     s,
-    "Availability cutoff",
-    "The last column counts firms that reported\nScope 1 and market-based Scope 2 before\n1 January 2025.",
-    684,
-    528,
-    543,
-    96,
-    21,
+    "Definitions",
+    "Adj. firms have at least one vendor adjustment. GHG rows are greenhouse gas records.",
+    60,
+    570,
+    1160,
+    33,
+    19,
     { color: soft },
   );
-  rule(s, 60, 642, 1156);
-  tx(
+  footer(
     s,
-    "Application",
-    "The web application lets users inspect the inputs and repeat each comparison.",
-    60,
-    657,
-    1157,
-    37,
-    22,
-    { color: teal },
+    "The sample uses the October 2026 STOXX Europe 600 list. Earlier membership is unverified.",
+    "Corporate data  ·  22 December 2026  ·  Paper, Table 3 and Appendix D  ·  Constituent list adapted from Wikipedia contributors, CC BY-SA 4.0",
   );
 }
-// 3. Source and availability are separate checks. The example uses a real release.
+// 3. Accounting year and publication cutoff are different clocks.
 {
   const s = page(
     3,
-    "When was the disclosure available?",
-    "Real data for 2022–2025. Missing prices and emissions stay blank.",
+    "When could an investor use a disclosure?",
+    "Only 87 of 247 company-years have release dates. For 2024, just 11 of 77 firms have one.",
   );
   flow(
     s,
     [
-      ["Data sources", "Share prices and\nannual issuer reports"],
-      ["Validation", "ISIN, venue, units\nand missing values"],
-      ["PostgreSQL", "Source hash, fiscal year\nand publication date"],
-      ["Analytics", "Eligible returns and\ncomparable emissions"],
+      ["Sources", "Prices and annual\nemissions reports"],
+      ["Validation", "ISIN, venue, currency\nand missing values"],
+      ["PostgreSQL", "Source versions and\npublication dates"],
+      ["Analysis", "Use only information\nknown before 1 January"],
     ],
-    180,
+    156,
   );
-  rule(s, 60, 335, 1156);
-  tx(
-    s,
-    "Publication example",
-    "A Novartis disclosure illustrates the timing problem",
-    60,
-    360,
-    1145,
-    50,
-    31,
-    { font: serif },
-  );
-  const dates = [
-    ["FY 2022", "Inventory period", soft],
-    ["1 Jan 2025", "Disclosure cutoff for 2025", coral],
-    ["31 Jan 2025", "Report publication", teal],
-  ];
-  dates.forEach(([day, caption, c], i) => {
-    const a = 60 + 400 * i;
-    tx(s, "Time " + i, day, a, 443, 340, 54, 39, { color: c, bold: true });
-    tx(s, "Event " + i, caption, a, 507, 340, 37, 23, { color: soft });
-    if (i < 2) arrow(s, a + 305, 464, 61, faint);
-  });
-  tx(s, "Exclusion", "This version arrived too late for the 2025 return window.", 60, 596, 1155, 56, 31, {
-    bold: true,
-  });
-}
-// 4. All x/y points are taken directly from distinct synthetic company-year rows.
-{
-  const s = page(4, "Emissions and annual stock returns", "Synthetic 2024 cross-section of eight companies");
-  // The correlations are pooled. A single native series also avoids spreadsheet
-  // readers padding unequal sector lengths with a fictitious (0,0) observation.
-  chart(s, "scatter", pos(43, 165, 692, 399), {
-    title: "Prior emissions and subsequent return",
-    scatterOptions: { style: "marker" },
+  rule(s, 60, 283, 1156);
+  const firms = inventory.map((r) => +r[2]),
+    dated = inventory.map((r) => +r[3]);
+  chart(s, "bar", pos(42, 300, 568, 294), {
+    title: "Companies by reporting year",
+    hasLegend: true,
+    categories: inventory.map((r) => r[0]),
+    barOptions: { direction: "column", grouping: "stacked", gapWidth: 57, overlap: 100 },
     series: [
-      {
-        name: "Annual return",
-        xValues: pairs.map((d) => d.x / 1000),
-        values: pairs.map((d) => d.y),
-        fill: teal,
-        line: none,
-        marker: { symbol: "circle", size: 12, fill: teal },
-      },
+      { name: "Dated", values: dated, fill: teal, line: none },
+      { name: "Date unknown", values: firms.map((n, i) => n - dated[i]), fill: "#6283A6", line: none },
     ],
-    xAxis: axis("Scope 1 and 2 emissions (ktCO₂e)", "0", 0, 1000, 200),
-    yAxis: { ...axis("Annual return", "0%", -0.6, 0.3, 0.15), majorGridlines: ln(grid, 1) },
+    xAxis: axis("", "General"),
+    yAxis: { ...axis("", "0", 0, 80, 20), majorGridlines: ln(grid, 1) },
   });
-  tx(s, "Simple return", "rₜ = Pₜ / Pₜ₋₁ − 1", 760, 161, 450, 67, 40, { font: serif, italic: true });
+  tx(s, "Cutoff meaning", "Prior Scope 1 and market-based Scope 2", 632, 303, 587, 36, 22, { bold: true });
+  table(
+    s,
+    [["Year", "Energy", "Indust.", "Pharma", "Total", "Adj."], ...cutoff],
+    632,
+    357,
+    [86, 105, 109, 108, 95, 80],
+    41,
+    20,
+    [4],
+  );
+  tx(s, "Adjustment field", "Adj. counts firms with any vendor-adjusted price.", 632, 570, 589, 34, 19, {
+    color: soft,
+  });
+  footer(
+    s,
+    "Before 2025, 21 firms had reported both scopes. Only 17 also had a vendor-adjusted price.",
+    "Corporate data  ·  Paper, Figure 3 and Tables 4–5  ·  Date checks allow flagged estimates. An adjusted field alone cannot verify a return series.",
+  );
+}
+// 4. Bin centres are percentages. Exact ties sit outside the nonzero histogram.
+{
+  const s = page(
+    4,
+    "How much does the Scope 2 method matter?",
+    "In 62 of 77 matched company-years, the market-based total was lower.",
+  );
+  const { edges, count, ties } = evidence.gap;
+  assert.equal(ties, 2);
   tx(
     s,
-    "Volatility",
-    "Annual volatility uses the daily return\nstandard deviation multiplied by √252.",
-    760,
-    239,
-    473,
-    66,
-    22,
-    { color: soft },
+    "Definition",
+    "Gap = 100 × [(Scope 1 + market-based Scope 2) / (Scope 1 + location-based Scope 2) − 1]",
+    60,
+    156,
+    1160,
+    48,
+    25,
+    { font: serif, align: "center" },
   );
+  rule(s, 60, 222, 1156);
+  chart(s, "bar", pos(37, 254, 585, 328), {
+    title: "Company-years by percentage gap",
+    categories: count.map((_, i) => String(edges[i] + 5).replace("-", "−")),
+    barOptions: { direction: "column", grouping: "stacked", gapWidth: 17, overlap: 100 },
+    series: [
+      ["Lower", teal],
+      ["Higher", coral],
+    ].map(([name, fill], j) => ({
+      name,
+      fill,
+      line: none,
+      values: count.map((n, i) => (edges[i] < 0 === (j === 0) ? n : 0)),
+    })),
+    xAxis: axis("Bin centre (%)", "General"),
+    yAxis: { ...axis("", "0", 0, 20, 5), majorGridlines: ln(grid, 1) },
+  });
+  tx(s, "Sensitivity", "Market-based vs. location-based totals", 637, 251, 580, 40, 23, { bold: true });
   table(
     s,
     [
-      ["Measure", "Coefficient"],
-      ["Pearson r", corr[0].coefficient_pearson.toFixed(4)],
-      ["Spearman ρ", corr[0].coefficient_spearman.toFixed(4)],
+      ["Sample", "Pairs", "Lower", "Tied", "Higher", "Median"],
+      ...basis.map((r) => [...r.slice(0, 5), r[5] + "%"]),
     ],
-    758,
-    324,
-    [236, 216],
-    50,
-    22,
+    637,
+    313,
+    [175, 69, 82, 63, 89, 101],
+    44,
+    18.5,
+    [1],
   );
-  tx(
+  tx(s, "Zero gaps", "The chart omits two ties. Each bin spans 10 points.", 637, 549, 585, 37, 19, {
+    color: soft,
+  });
+  footer(
     s,
-    "Causality",
-    "The five-firm minimum rules out all sectors.\nCorrelation cannot establish causation.",
-    760,
-    487,
-    475,
-    71,
-    22,
-    { color: soft },
-  );
-  rule(s, 60, 588, 1156);
-  tx(s, "Real coverage", "Real cohort", 60, 613, 213, 43, 26, { color: teal, bold: true });
-  tx(
-    s,
-    "Real finding",
-    "Six raw year-end price changes are available. No company-year has a complete\nadjusted return series paired with a qualifying disclosure.",
-    262,
-    602,
-    958,
-    74,
-    23,
+    "The median gap of −15.6% reflects two ways of accounting for the same operations.",
+    "Corporate data  ·  Paper, Equation 16, Figure 4 and Table 6  ·  26 firms with matching years, source documents, units and Scope 1 values",
   );
 }
-
-// 5. The three terms and their annotations share the same horizontal anchors.
+// 5. Each native scatter panel uses five horizontal quartile intervals plus
+// a separate marker series. All panels use the same local percentage scale.
 {
   const s = page(
     5,
-    "The long–short optimization model",
-    "Synthetic fit with fixed candidate groups and risk aversion γ = 3",
+    "Median price changes by sector and year",
+    "716 changes in local year-end closes across 147 listings. Dots show medians and lines span the middle 50%.",
   );
-  tx(s, "Operation", "maximize", 59, 172, 196, 64, 33, { font: serif });
-  const terms = [
-    ["μᵀw", "Expected return", "μ gives expected returns.\nw holds signed weights.", 229, 233, ink],
-    ["γ (wᵀΣw)", "Risk penalty", "Σ measures covariance.\nγ sets risk aversion.", 551, 259, blue],
-    ["λ C(w)", "Carbon penalty", "C(w) scores the long book.\nλ sets the penalty.", 899, 300, teal],
-  ];
-  for (const [eq, cap, desc, x, w, col] of terms) {
-    tx(s, "Term " + cap, eq, x, 153, w, 77, 52, { color: col, font: serif, italic: true, align: "center" });
-    tx(s, "Label " + cap, cap, x - 15, 240, w + 30, 35, 23, { color: col, bold: true, align: "center" });
-    tx(s, "Definition " + cap, desc, x - 20, 280, w + 40, 65, 21, { color: soft, align: "center" });
+  for (const [idx, [sector, points]] of Object.entries(evidence.sector).entries()) {
+    const color = [coral, blue, teal][idx];
+    // Equal-length series keep Impress from discarding short XY series.
+    // Repeated endpoints draw a single Q1–Q3 segment without changing any statistic.
+    const series = points.map(([year, , q1, med, q3]) => ({
+      name: year + " interval",
+      xValues: [q1, q1, med, q3, q3].map((v) => v / 100),
+      values: Array(5).fill(year),
+      smooth: false,
+      marker: { symbol: "none" },
+      line: ln(color, 3.8),
+      fill: color,
+    }));
+    series.push({
+      name: "Median",
+      xValues: points.map((p) => p[3] / 100),
+      values: points.map((p) => p[0]),
+      smooth: false,
+      line: none,
+      fill: color,
+      marker: { symbol: "circle", size: 9, fill: color },
+    });
+    chart(s, "scatter", pos(44 + idx * 395, 146, 388, 218), {
+      title: sector,
+      series,
+      scatterOptions: { style: "lineWithMarkers" },
+      xAxis: { ...axis("", "0%", -0.4, 0.6, 0.2), majorGridlines: ln(grid, 1) },
+      yAxis: axis("", "0", 2021, 2025, 1),
+    });
   }
-  for (const x of [477, 830]) tx(s, "Minus", "−", x, 159, 55, 67, 48, { align: "center" });
-  rule(s, 60, 366, 1156);
-  tx(s, "Long constraint", "Long   +50%", 60, 399, 451, 45, 29, { color: teal, bold: true });
-  tx(s, "Short constraint", "Short   −50%", 60, 448, 451, 45, 29, { color: coral, bold: true });
-  tx(s, "Limits", "25% cap per position\n100% gross exposure, 0% net", 60, 507, 477, 74, 23, { color: soft });
-  tx(s, "Treatment", "λ = 0 sets the baseline.\nλ > 0 penalizes higher scores.", 60, 590, 464, 71, 22);
-  chart(s, "bar", pos(516, 384, 701, 300), {
+  const prices = endpoint.map((row) => row.map((v, i) => (i < 3 || v === "—" ? v : v + "%")));
+  table(
+    s,
+    [["Year", "Firms", "Positive", "Q1", "Median", "Q3", "Fixed 139", "London 24"], ...prices],
+    60,
+    377,
+    [103, 110, 142, 146, 153, 146, 177, 179],
+    36,
+    19,
+    [2, 5],
+  );
+  footer(
+    s,
+    "The median shifted from −11.42% in 2022 to +19.47% in 2025. The calculation adds no dividends.",
+    "Corporate data  ·  Paavum v145  ·  Paper, Figure 5 and Table 7  ·  The 72 London comparisons form a subset. Corporate action treatment is unverified.",
+  );
+}
+// 6. The model and the experiment share the same slide so the synthetic
+// status remains visible when discussing the effect of lambda.
+{
+  const s = page(
+    6,
+    "How the carbon penalty changes the portfolio",
+    "Synthetic in-sample fit  ·  Eight companies, 260 aligned daily returns and risk aversion γ = 3",
+  );
+  tx(s, "Operation", "maximize", 60, 160, 197, 67, 33, { font: serif });
+  for (const [eq, desc, x, w, c] of [
+    ["μᵀw", "Expected return", 260, 205, ink],
+    ["γ (wᵀΣw)", "Variance penalty", 540, 291, blue],
+    ["λ C(w)", "Long-book penalty", 912, 275, teal],
+  ]) {
+    tx(s, desc + " formula", eq, x, 146, w, 75, 47, { font: serif, align: "center", italic: true, color: c });
+    tx(s, desc, desc, x, 222, w, 37, 22, { align: "center", color: c, bold: true });
+  }
+  for (const x of [470, 842]) tx(s, "Minus", "−", x, 156, 53, 61, 44, { align: "center" });
+  rule(s, 60, 278, 1156);
+  const values = fit.map((d) => [
+    d.carbon_penalty.toFixed(2),
+    pct(d.expected_return_annual),
+    pct(d.volatility_annual),
+    d.carbon_exposure_score.toFixed(4),
+  ]);
+  tx(s, "Estimates", "Annual estimates and long-book score", 60, 301, 533, 42, 23, { bold: true });
+  table(s, [["λ", "Return", "Volatility", "Score"], ...values], 60, 360, [94, 133, 145, 132], 39, 20, [1, 4]);
+  chart(s, "bar", pos(588, 300, 631, 294), {
     title: "Signed weight by company",
     hasLegend: true,
     categories: positions.slice(0, 8).map((d) => "#" + String(d.company_id).slice(-2)),
-    barOptions: { direction: "column", grouping: "clustered", gapWidth: 55, overlap: 0 },
+    barOptions: { direction: "column", grouping: "clustered", gapWidth: 50, overlap: 0 },
     series: chosen.map((l, i) => ({
       name: labels[i],
       values: positions.filter((d) => d.carbon_penalty === l).map((d) => d.weight),
@@ -440,87 +532,18 @@ async function shot(s, file, alt, x, y, w) {
     xAxis: axis("", "General"),
     yAxis: { ...axis("", "0%", -0.3, 0.3, 0.15), majorGridlines: ln(grid, 1) },
   });
-}
-// 6. Numeric x-values preserve the unequal distances between the penalty choices.
-{
-  const s = page(
-    6,
-    "The cost of a lower carbon score",
-    "Synthetic in-sample estimates for five penalties. Return and volatility are annualized.",
-  );
-  tx(
-    s,
-    "Rank explanation",
-    "Rank comparable Scope 1 and market-based Scope 2 totals from lowest to highest.",
-    60,
-    153,
-    1156,
-    43,
-    23,
-  );
-  tx(s, "Rank formula", "Company score = (rank − 1) / (N − 1)", 60, 203, 531, 53, 24, {
-    font: serif,
-    color: teal,
-  });
-  tx(s, "Long book", "C(w) = sum of (weight × score) for long positions", 604, 203, 629, 53, 24, {
-    font: serif,
-    color: teal,
-  });
-  chart(s, "scatter", pos(43, 277, 590, 311), {
-    title: "Five optimal portfolios",
-    scatterOptions: { style: "lineWithMarkers" },
-    series: [
-      {
-        name: "Long-book score",
-        xValues: fit.map((d) => d.carbon_penalty),
-        values: fit.map((d) => d.carbon_exposure_score),
-        fill: teal,
-        line: ln(teal, 3.8),
-        smooth: false,
-        marker: { symbol: "circle", size: 10, fill: teal },
-      },
-    ],
-    xAxis: axis("Carbon penalty λ", "0.00", 0, 0.25, 0.05),
-    yAxis: { ...axis("Long-book score", "0.0", 0, 0.5, 0.1), majorGridlines: ln(grid, 1) },
-  });
-  const a = get(fit, 0),
-    b = get(fit, 0.1);
-  table(
-    s,
-    [
-      ["Fitted measure", ...labels],
-      ["Expected return", pct(a.expected_return_annual), pct(b.expected_return_annual)],
-      ["Annual volatility", pct(a.volatility_annual), pct(b.volatility_annual)],
-      ["Long-book score", a.carbon_exposure_score.toFixed(4), b.carbon_exposure_score.toFixed(4)],
-    ],
-    660,
-    301,
-    [254, 146, 153],
-    59,
-    22,
-    [3],
-  );
-  rule(s, 60, 606, 1156);
-  tx(
-    s,
-    "Interpretation",
-    "At λ = 0.10, expected return falls by " +
-      ((a.expected_return_annual - b.expected_return_annual) * 100).toFixed(2) +
-      " percentage points. The score measures relative exposure.",
-    60,
-    624,
-    1160,
-    52,
-    23,
-    { color: soft },
-  );
+  rule(s, 60, 615, 1156);
+  tx(s, "Long exposure", "Long  +50%", 60, 637, 171, 45, 24, { bold: true, color: teal });
+  tx(s, "Short exposure", "Short  −50%", 245, 637, 172, 45, 24, { bold: true, color: coral });
+  tx(s, "Name limit", "25% cap per stock", 437, 637, 225, 45, 22, { color: soft });
+  tx(s, "Rank", "Company score = (rank − 1) / (N − 1)", 685, 637, 532, 45, 22, { align: "right" });
 }
 // 7. Both entry points call the same service layer. Storage uses the repository path.
 {
   const s = page(
     7,
-    "Software architecture",
-    "The browser and the research runner share the same calculation services",
+    "Software architecture and reproducibility",
+    "The interactive dashboard and the research runner call the same Python services.",
   );
   function node(name, detail, x, y, w, c) {
     const sh = tx(s, "Node " + name, name + "\n" + detail, x, y, w, 91, 22, {
@@ -582,7 +605,7 @@ async function shot(s, file, alt, x, y, w) {
   tx(
     s,
     "Reproducibility",
-    "The runner records input fingerprints, configuration, software versions and outcomes for each step.",
+    "Two runs verified 16 source manifests and produced identical hashes for all 27 research outputs.",
     60,
     629,
     1161,
@@ -653,72 +676,85 @@ async function shot(s, file, alt, x, y, w) {
     align: "center",
   });
 }
-// 9. Five exact browser captures, each independently selectable.
+// 9. Two different input modes, explicitly separated and labelled.
 {
   const s = page(
     9,
-    "The research application",
-    "Synthetic inputs. Change λ to compare positions, then inspect subsequent returns.",
+    "From company records to portfolio decisions",
+    "The application shows which observations qualify before it calculates a result.",
   );
-  [
-    [61, 311, "Company Explorer and analysis"],
-    [430, 261, "Model settings"],
-    [750, 470, "Positions and subsequent returns"],
-  ].forEach(([x, w, t]) => tx(s, t, t, x, 147, w, 38, 21, { bold: true, align: "center" }));
-  await shot(s, "firms", "Three imported synthetic companies in Explorer", 87, 199, 254);
-  await shot(s, "coefficients", "Eight synthetic pairs and two correlation coefficients", 54, 589, 322);
-  await shot(
+  tx(s, "Corporate view", "Real data   /   151-company overview", 60, 160, 590, 44, 24, {
+    color: ink,
+    bold: true,
+  });
+  tx(s, "Simulation view", "Synthetic demo   /   Model and performance", 671, 160, 553, 44, 23, {
+    color: ink,
+    bold: true,
+  });
+  const image = await fs.readFile(path.join(figures, "ui/overview-151.png"));
+  s.images.add({
+    blob: image,
+    contentType: "image/png",
+    alt: "Real company coverage and ECB reference rates in the React overview",
+    fit: "contain",
+    position: pos(60, 222, 579, (579 * image.readUInt32BE(20)) / image.readUInt32BE(16)),
+  });
+  await shot(s, "settings", "Control for changing the carbon penalty on synthetic companies", 671, 222, 179);
+  await shot(s, "weights", "Synthetic long and short weights at two penalties", 870, 222, 343);
+  await shot(s, "backtest", "Two realized equity paths in the synthetic history", 870, 426, 343);
+  tx(
     s,
-    "settings",
-    "Portfolio settings including risk aversion, penalty and gross allocations",
-    457,
-    199,
-    207,
+    "Workflow",
+    "Check a release date in Company Explorer, then compare weights and holding periods in demo mode.",
+    60,
+    650,
+    1160,
+    40,
+    22,
+    { color: soft },
   );
-  await shot(
-    s,
-    "weights",
-    "Baseline and penalized signed weights for eight fictional companies",
-    777,
-    199,
-    417,
-  );
-  await shot(s, "backtest", "Subsequent cumulative P&L for two synthetic strategies", 777, 445, 417);
 }
-// 10. Separate the engineering result from the unanswerable empirical test.
+// 10. The formal eligibility result is separate from the descriptive evidence.
 {
-  const s = page(10, "Results and limitations");
+  const s = page(
+    10,
+    "What can the data establish?",
+    "Corporate study  ·  151 companies over four return years, 2022–2025",
+  );
+  const stages = [
+    ["14,208", "Candidate daily matches", "A disclosure can appear on\nmany trading days."],
+    ["604", "Company-years screened", "Every annual window needs\na joint data review."],
+    ["0", "Eligible annual pairs", "The real sample yields no\nPearson or Spearman estimate."],
+  ];
+  stages.forEach(([n, h, detail], i) => {
+    const x = [60, 455, 853][i];
+    tx(s, "Count " + i, n, x, 163, 362, 97, 74, { font: serif, color: i === 2 ? coral : teal });
+    tx(s, "Meaning " + i, h, x, 273, 366, 41, 24, { bold: true });
+    tx(s, "Limitation " + i, detail, x, 326, 370, 75, 22, { color: soft });
+  });
+  rule(s, 60, 428, 1156);
   tx(
     s,
     "Answer",
-    "The penalty reduced the fitted score in simulation.\nIts effect on real portfolios remains unknown.",
-    59,
-    125,
-    1162,
-    119,
-    40,
-    { font: serif, color: teal },
+    "The penalty lowered the fitted score in simulation.\nIts effect on real portfolio performance remains open.",
+    60,
+    459,
+    1160,
+    115,
+    38,
+    { font: serif },
   );
-  rule(s, 60, 281, 1156);
-  const rows = [
-    [
-      "Engineering validation",
-      "183 backend and 21 frontend tests passed. The runner reproduced\nall eight reference CSV tables.",
-    ],
-    [
-      "Corporate evidence",
-      "The sample has 13 firms and 72 disclosures. The 31 closing prices\nyielded no eligible annual pairs or historical holding periods.",
-    ],
-    [
-      "Next experiment",
-      "Obtain adjusted daily histories, dated membership changes and\ncomparable disclosures, then rerun the same comparison.",
-    ],
-  ];
-  rows.forEach(([h, b], i) => {
-    const y = 317 + i * 118;
-    tx(s, "Finding " + i, h, 60, y, 326, 41, 25, { bold: true, color: i === 1 ? coral : ink });
-    tx(s, "Explanation " + i, b, 402, y - 3, 825, 78, 23, { color: soft });
-  });
+  tx(
+    s,
+    "What is missing",
+    "A financial comparison needs verified adjustments, complete trading calendars,\ncomparable emissions boundaries and historical index membership.",
+    60,
+    596,
+    1162,
+    74,
+    24,
+    { color: soft },
+  );
 }
 await fs.mkdir(dir, { recursive: true });
 await (await PresentationFile.exportPptx(deck)).save(path.join(dir, "draft.pptx"));

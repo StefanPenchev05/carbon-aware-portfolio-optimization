@@ -10,12 +10,12 @@ const { finalizePresentation } = await import(
 );
 const release = path.join(dir, process.argv[2] || "release");
 await fs.mkdir(release);
-const tableOwners = [2, 4, 6, 8];
+const tableOwners = [2, 3, 4, 5, 6, 8];
 const finalPath = path.join(release, "BSP_Final_Presentation.pptx");
 await finalizePresentation({
   explicitTotalSlideCount: 10,
   requiredNativeTableOwnerSlides: tableOwners,
-  requiredNativeChartOwnerSlides: [4, 5, 6, 8],
+  requiredNativeChartOwnerSlides: [3, 4, 5, 6, 8],
   materializeLiteralChartWorkbooks: true,
   workspaceDir: dir,
   candidatePath: path.join(dir, "draft.pptx"),

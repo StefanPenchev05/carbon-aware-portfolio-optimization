@@ -2,17 +2,17 @@
 
 University of Luxembourg · Bachelor Semester Project · Winter 2026/2027
 
-Updated 13 December 2026
+**22 December 2026 · 10 slides · 10 minutes**
 
-Latest detailed materials: [final presentation outline](reports/presentation-outline.md), [demo script](reports/demo-script.md), and [research status](docs/final-research-status.md).
+[PowerPoint](presentations/BSP_Final_Presentation.pptx) · [PDF](presentations/BSP_Final_Presentation.pdf) · [Speaker notes](presentations/speaker-notes.md) · [Supervisor questions](presentations/supervisor-questions.md) · [Corporate tables, graphs and register](presentations/BSP_Corporate_Results.pdf)
 
-This README explains what the project does, what to present, and how to demonstrate it. The suggested format is **12 minutes: 9 minutes of slides and a 3-minute demonstration**. The technical setup remains in [README.md](README.md).
+Use the [timed guide](presentations/README.md) to rehearse and the [main README](README.md) to start the application. The demonstration fits within slide 9.
 
 ## 1. What the project is about
 
 The project builds a research platform for studying the relationship between corporate carbon emissions and financial performance, and for comparing traditional and carbon-aware long–short portfolios.
 
-The intended research context is a selected STOXX Europe 600 universe across **Energy, Industrials and Pharmaceuticals**. A complete verified historical research dataset has not yet been acquired. The implemented software therefore combines a retrospective 13-company cohort with clearly separated synthetic experiments.
+The study follows 151 European issuers across **Energy, Industrials and Pharmaceuticals**. It uses a secondary October 2026 STOXX Europe 600 list. The resulting cohort cannot establish earlier membership. The 2022–2025 analysis requires dated annual disclosures and a reviewed return series for each eligible company-year.
 
 The central research questions are:
 
@@ -21,11 +21,7 @@ The central research questions are:
 3. How does adding a carbon penalty change portfolio allocations and estimated risk/return?
 4. How do those portfolios behave in a controlled historical evaluation using only information available at each decision?
 
-**Current contribution:** a working, validated research platform. **Current limitation:** there is not enough genuine corporate data to answer the empirical research questions yet. Synthetic results demonstrate the implementation; they do not establish an investment advantage.
-
-### Opening script — approximately 40 seconds
-
-> My project investigates how carbon information can be included in financial analysis and portfolio construction. I built a platform that connects company data, emissions disclosures, statistical analysis, portfolio optimization and historical evaluation. It compares a traditional long–short portfolio with one that also penalizes exposure to higher-emitting companies. The software is working, but the genuine corporate dataset is currently too small for reliable empirical conclusions. I will distinguish the real-data pilot from the synthetic experiments used to validate and demonstrate the system.
+The corporate evidence supports a comparison of emissions accounting methods and changes in local year-end prices. A separate simulation tests portfolio behavior. The [opening script](presentations/speaker-notes.md) introduces that distinction through an investor's decision.
 
 ## 2. What has been built
 
@@ -54,35 +50,30 @@ Separate synthetic generators → Demonstration and validation services
 
 The Portfolio and Evaluation synthetic histories are generated separately in memory and do not become genuine database observations.
 
-## 3. Suggested presentation structure
+## 3. Ten-minute structure
 
-The slide times below total **9 minutes**. The live demonstration adds **3 minutes**.
-
-| Slide | Time | Main message and talking points |
-|---|---:|---|
-| 1. Problem and purpose | 0:45 | Financial portfolio decisions can also include an explicit carbon preference. Introduce the project and its research questions. |
-| 2. Platform and architecture | 1:00 | Show the six workspace views and the data-to-dashboard flow. Explain the role of the backend, database and optimizer. |
-| 3. Data and research integrity | 1:15 | Separate the genuine corporate sample and ECB quotes from synthetic data. Explain publication dates, missingness and why the real analysis is blocked. |
-| 4. Statistical analysis | 0:45 | Prices become returns; returns are aligned with eligible disclosures. Explain sector comparisons and the need for enough independent observations. |
-| 5. Portfolio construction | 1:30 | Explain long/short positions, the objective, fixed constraints and the long-book carbon penalty. |
-| 6. Historical evaluation | 1:15 | Train on earlier observations, rebalance, measure subsequent returns, then repeat. Explain weight drift and zero-cost assumptions. |
-| 7. Results and validation | 1:30 | Present the synthetic comparison below. Distinguish fitted estimates from subsequent simulated outcomes. Explain what tests establish. |
-| 8. Limitations and next steps | 1:00 | State what can be concluded now and what genuine data and evaluation work are still needed. |
-
-For a **5-minute version**, use slides 1, 3, 5, 7 and 8; replace the live demonstration with one clearly labeled synthetic dashboard screenshot.
-
-## 4. Explain the data honestly
-
-| Dataset | Current coverage | What it supports |
+| Time | Slides | Purpose |
 |---|---|---|
-| Genuine corporate cohort | 13 issuers, 42 issuer-years, 72 records and 31 sparse closes | Descriptive reporting coverage and six unadjusted price changes |
-| Genuine ECB reference rates | 7,690 observations across five currencies for 2020–2025 | Demonstrating the FX adapter and validated ingestion |
-| Synthetic portfolio example | Eight fictitious companies; 260 common daily returns | Demonstrating in-sample allocation and carbon-penalty sensitivity |
-| Synthetic historical scenario | Eight fictitious securities; simulated histories for 2022–2025 | Demonstrating walk-forward evaluation and accounting |
+| 0:00–1:30 | 1–2 | Introduce the research question and 151 companies. |
+| 1:30–4:45 | 3–5 | Explain publication dates, compare Scope 2 methods and read the sector price distributions. |
+| 4:45–6:55 | 6–7 | Derive the objective, explain the synthetic sensitivity test and trace both paths into the calculation layer. |
+| 6:55–9:05 | 8–9 | Interpret the simulated holding periods and demonstrate the application. |
+| 9:05–10:00 | 10 | Explain the annual exclusions and answer the research question. |
 
-Only seven issuers had both required scopes published before 2024 and nine before 2025. Repeated Scope 1 values across Scope 2 bases refer to a single inventory. The Siemens FY2023 comparative uses 5 December 2024. The Novartis FY2022 comparative uses 31 January 2025. Neither the September nor October 2026 membership reference establishes historical eligibility.
+The [slide outline](reports/presentation-outline.md) identifies which tables and figures support each claim.
 
-There are **zero adjusted equity histories and zero eligible annual pairs**. The six [London price changes](docs/final-research-status.md) exclude distributions and adjustments. They do not enter the models. University permission to store and analyze Bloomberg exports remains unconfirmed.
+## 4. Data and interpretation
+
+| Evidence | Coverage | What it supports |
+|---|---|---|
+| Price data | 254,792 records across 151 issuers, including 210,714 vendor adjustments | 716 price ratios across 147 listings. The 72 London comparisons form a subset. |
+| Corporate inventories | 328 records, 247 issuer-years, 94 firms | 77 pairs covering 26 firms have matching Scope 1 and both Scope 2 methods. The median relative gap is −15.6%. |
+| Publication dates | 87 dated issuer-years for 27 firms | Prior Scope 1 and market-based Scope 2 disclosures reach 21 firms at the start of 2025. Of these, 17 have at least one vendor adjustment. |
+| ECB | 10,728 reference rates, six currencies, 2020–2026 | Currency validation. Price ratios retain their local quotation units. |
+| Synthetic portfolio | Eight fictional companies and 260 common returns | In-sample allocations at five penalties. |
+| Synthetic history | Separate 2024–2025 simulation with 24 holding periods | Signed accounting across 521 daily returns. |
+
+None of the 604 annual windows in the corporate run passed the joint review requirement. The 14,208 provisional daily matches are a coverage measure. The annual coefficients are undefined and the study has no real portfolio performance estimate.
 
 ## 5. Explain the methods in plain language
 
@@ -150,13 +141,13 @@ These two tables use different synthetic datasets and answer different questions
 
 ### Validation evidence
 
-See [final validation](docs/final-validation.md) for the current automated, browser, database and report checks. Tests cover independently calculable portfolio allocations and P&L, short losses, drift, drawdown, turnover, feasibility, future-information exclusion, dated universe changes and missing-data failures.
+The [paper verification](docs/report-validation.md) covers the December run. The [earlier integration record](docs/final-validation.md) documents the automated and browser tests. Tests cover independently calculable portfolio allocations and P&L, short losses, drift, drawdown, turnover, feasibility, future-information exclusion, dated universe changes and missing-data failures.
 
 These checks support implementation correctness under the documented assumptions. They do not establish profitability, empirical carbon relationships or the completeness of real market data.
 
-## 7. Three-minute live demonstration
+## 7. Application walkthrough
 
-Use the [timed walkthrough](reports/demo-script.md) to visit all six screens with the public installation. Use the [actual captures](reports/figures/ui/) as a fallback. Only show private observations to an authorized audience.
+Use the [65-second demonstration](presentations/README.md#optional-live-demonstration) in place of slide 9's narrated screenshots. The separate [three-minute walkthrough](reports/demo-script.md) is available if the supervisor asks for more detail after the talk.
 
 ## 8. Questions to prepare for
 
@@ -172,13 +163,13 @@ Use the [timed walkthrough](reports/demo-script.md) to visit all six screens wit
 
 ## 9. Closing script
 
-> The project now provides an end-to-end platform for inspecting data, testing carbon-aware allocations and evaluating them through time. Its strongest current result is a transparent, validated implementation that makes its assumptions and data limitations visible. The next milestone is to obtain a permitted, sufficiently complete historical dataset so the same workflow can support genuine empirical conclusions.
+> Within the same company and year, changing the accounting method changed measured exposure. The optimizer lowered the score in simulation. The real sample cannot establish what that would have cost an investor. The platform records the evidence needed to answer that question.
 
 ## Supporting documentation
 
 - [Main README and setup](README.md)
 - [Architecture](docs/architecture.md)
-- [Genuine corporate pilot and provenance](docs/corporate-pilot.md)
+- [December cohort and provenance](docs/data-expansion-2026-12-22.md)
 - [Statistical methodology](docs/statistical-methodology.md)
 - [Portfolio optimization and reference results](docs/portfolio-optimization.md)
 - [Historical evaluation, assumptions and validation](docs/historical-evaluation.md)
