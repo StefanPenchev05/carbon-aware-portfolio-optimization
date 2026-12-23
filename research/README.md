@@ -2,6 +2,8 @@
 
 The runner calls the same analysis, optimization and walk-forward services as the dashboard. It never changes observations, signs off real-data reviews, chooses a winning penalty or treats synthetic findings as empirical evidence.
 
+The [22 December expansion](../docs/data-expansion-2026-12-22.md) uses [december-expansion.json](configs/december-expansion.json) and all 16 source bundles. The nine-bundle configuration and two-company panel below describe the 13 December archive.
+
 ## Install and execute
 
 From the repository root, using Python 3.12 and an activated virtual environment:

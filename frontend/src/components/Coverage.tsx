@@ -703,9 +703,9 @@ function Study() {
       <article>
         <h2>Year-end price changes</h2>
         <p>
-          Raw closing prices on the same listing. Dividends and corporate
-          actions are excluded. These changes are kept out of return estimates
-          and model inputs.
+          Each change compares two closing prices from one listing and source.
+          The calculation adds no dividends. The provider may have restated
+          historical prices. These changes stay out of the portfolio model.
         </p>
         {study.price_changes.length ? (
           <div className="table-scroll" tabIndex={0}>

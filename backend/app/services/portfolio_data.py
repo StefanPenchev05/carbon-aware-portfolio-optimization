@@ -18,7 +18,10 @@ def prepare(dataset, config):
         blockers.append(f"Need {config.min_assets} distinct securities; have {len(companies)}")
     if len(companies) > 40:
         blockers.append("Prototype supports at most 40 selected securities")
-    prices = [dict(p, date=day(p["date"])) for p in dataset["prices"] if p["company_id"] in selected_ids]
+    prices = {cid: [] for cid in selected_ids}
+    for price in dataset["prices"]:
+        if price["company_id"] in prices:
+            prices[price["company_id"]].append(price)
     emissions = [e for e in dataset["emissions"] if e["company_id"] in selected_ids]
     readiness = dict(
         status="insufficient",
@@ -29,8 +32,8 @@ def prepare(dataset, config):
         available_companies=available,
         selected_count=len(companies),
         eligible_count=0,
-        price_count=len(prices),
-        adjusted_price_count=sum(p.get("adjusted_close") is not None for p in prices),
+        price_count=sum(map(len, prices.values())),
+        adjusted_price_count=sum(p.get("adjusted_close") is not None for group in prices.values() for p in group),
         emission_count=len(emissions),
         aligned_observations=0,
         long_ids=[],
@@ -40,7 +43,7 @@ def prepare(dataset, config):
     for c in companies:
         cid = c["id"]
         label = c["name"]
-        all_rows = [p for p in prices if p["company_id"] == cid]
+        all_rows = prices[cid]
         if not any(p.get("adjusted_close") is not None for p in all_rows):
             blockers.append(f"{label}: no consistently adjusted daily prices")
         spec = dataset["reviews"].get(str(cid))
@@ -55,9 +58,9 @@ def prepare(dataset, config):
             if not calendar or calendar[0] != config.start_date or calendar[-1] != config.end_date:
                 raise ValueError("Window endpoints must be covered reviewed trading sessions (start is price baseline)")
             rows = [
-                p
+                dict(p, date=day(p["date"]))
                 for p in all_rows
-                if p["source_id"] == spec["price_source_id"] and config.start_date <= p["date"] <= config.end_date
+                if p["source_id"] == spec["price_source_id"] and config.start_date <= day(p["date"]) <= config.end_date
             ]
             fin = financial(
                 rows,

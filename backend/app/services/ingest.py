@@ -58,6 +58,53 @@ def read_rows(path, schema):
     return rows
 
 
+def import_prices(db, rows, path, source):
+    """Validate a full price history before inserting it in batches in the caller's transaction."""
+    from app.services.provenance import valid_isin
+
+    listings = {
+        company.isin: (company, synthetic)
+        for company, synthetic in db.execute(select(Company, Source.synthetic).join(Source))
+    }
+    checked = set()
+    existing = {
+        (p.company_id, p.date): (p.close, p.adjusted_close, p.currency, p.adjustment_method)
+        for p in db.execute(select(StockPrice.__table__).where(StockPrice.source_id == source.id)).mappings()
+    }
+    inserts = []
+    for number, item in enumerate(rows, 2):
+        row = dict(item)
+        isin = row.pop("isin")
+        if isin not in checked:
+            if not source.synthetic and not valid_isin(isin):
+                raise ImportError(f"{path}, row {number}: invalid ISIN checksum")
+            if isin not in listings:
+                raise ImportError(f"{path}, row {number}: unknown ISIN {isin}; import companies first")
+            if listings[isin][1] != source.synthetic:
+                raise ImportError("Cannot mix real and synthetic company/observation sources")
+            checked.add(isin)
+        company = listings[isin][0]
+        if not source.synthetic and row["adjusted_close"] is not None and row["adjustment_method"] == "unknown":
+            raise ImportError("Adjusted price requires adjustment metadata")
+        if row["currency"] != company.currency:
+            raise ImportError(
+                "Price currency differs from selected company listing; verify listing or explicit conversion"
+            )
+        if row["date"].weekday() >= 5:
+            raise ImportError("Weekend price date requires a separately validated market-calendar adapter")
+        key = (company.id, row["date"])
+        value = (row["close"], row["adjusted_close"], row["currency"], row["adjustment_method"])
+        if key in existing:
+            if existing[key] != value:
+                raise ImportError(f"{path}, row {number}: conflicting duplicate {key}")
+            continue
+        existing[key] = value
+        inserts.append(dict(row, company_id=company.id, source_id=source.id))
+    for start in range(0, len(inserts), 2000):
+        db.execute(StockPrice.__table__.insert(), inserts[start : start + 2000])
+    return {"inserted": len(inserts), "skipped": len(rows) - len(inserts)}
+
+
 def import_csv(db, kind, path, *, source_name, reference, synthetic, notes="", provenance=None):
     schema, model = FORMATS[kind]
     rows = read_rows(path, schema)
@@ -74,6 +121,8 @@ def import_csv(db, kind, path, *, source_name, reference, synthetic, notes="", p
         source = Source(name=source_name, reference=reference, synthetic=synthetic, notes=notes, **source_metadata)
         db.add(source)
         db.flush()
+    if kind == "prices":
+        return import_prices(db, rows, path, source)
     inserted = skipped = 0
     for number, row in enumerate(rows, 2):
         row = dict(row)
@@ -105,23 +154,9 @@ def import_csv(db, kind, path, *, source_name, reference, synthetic, notes="", p
                 for scope in ("scope1", "scope2", "scope3"):
                     if row[scope] is not None and row[scope + "_status"] == "unknown":
                         raise ImportError(f"Real {scope} value requires reported/estimated status")
-            if (
-                kind == "prices"
-                and not synthetic
-                and row["adjusted_close"] is not None
-                and row["adjustment_method"] == "unknown"
-            ):
-                raise ImportError("Adjusted price requires adjustment metadata")
-            if kind == "prices" and row["currency"] != company.currency:
-                raise ImportError(
-                    "Price currency differs from selected company listing; verify listing or explicit conversion"
-                )
-            if kind == "prices" and row["date"].weekday() >= 5:
-                raise ImportError("Weekend price date requires a separately validated market-calendar adapter")
             row["company_id"] = company.id
             key = {"company_id": company.id, "source_id": source.id}
             fields = {
-                "prices": ["date"],
                 "emissions": ["year", "methodology", "units", "scope2_basis"],
                 "memberships": ["index_name", "as_of"],
             }
@@ -150,6 +185,9 @@ def main():
     group.add_argument("--synthetic", action="store_true")
     group.add_argument("--real", action="store_true")
     parser.add_argument("--notes", default="")
+    parser.add_argument(
+        "--skip-imported", action="store_true", help="Skip a previously successful file for this source"
+    )
     args = parser.parse_args()
     from app.services.provenance import load_manifest, sha256
 
@@ -173,6 +211,18 @@ def main():
         if not args.source or not args.reference:
             raise ValueError("Provide source/reference or a manifest")
         with SessionLocal.begin() as db:
+            file_hash = sha256(args.path)
+            if args.skip_imported and db.scalar(
+                select(ImportRun.id).filter_by(
+                    source_name=args.source,
+                    synthetic=args.synthetic,
+                    kind=args.kind,
+                    file_sha256=file_hash,
+                    status="success",
+                )
+            ):
+                print(f"Already imported {args.path}")
+                return
             result = import_csv(
                 db,
                 args.kind,
@@ -188,7 +238,7 @@ def main():
                     source_name=args.source,
                     synthetic=args.synthetic,
                     kind=args.kind,
-                    file_sha256=sha256(args.path),
+                    file_sha256=file_hash,
                     status="success",
                     **result,
                 )

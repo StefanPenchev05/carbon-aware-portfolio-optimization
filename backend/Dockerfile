@@ -5,4 +5,5 @@ COPY app app
 RUN pip install --no-cache-dir -c requirements.lock .
 COPY alembic alembic
 COPY alembic.ini .
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+COPY start.sh .
+CMD ["sh", "start.sh"]

@@ -69,6 +69,25 @@ def test_fx_is_ordered_unfilled_and_excludes_other_feeds(client, seeded):
     assert client.get("/api/data/fx?currency=gb").status_code == 422
 
 
+def test_fx_accepts_disjoint_ecb_extensions_only(client, seeded):
+    ecb = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml"
+    for year in (2025, 2026):
+        source = Source(name=f"Archive {year}", synthetic=False, reference=ecb)
+        seeded.add(source)
+        seeded.flush()
+        seeded.add(
+            FXRate(source_id=source.id, date=date(year, 1, 2), base_currency="EUR", quote_currency="PLN", rate=4)
+        )
+    seeded.commit()
+    assert client.get("/api/data/fx?currency=PLN").json() == [
+        {"date": "2025-01-02", "rate": 4},
+        {"date": "2026-01-02", "rate": 4},
+    ]
+    seeded.add(FXRate(source_id=source.id, date=date(2024, 1, 2), base_currency="EUR", quote_currency="PLN", rate=4))
+    seeded.commit()
+    assert client.get("/api/data/fx?currency=PLN").status_code == 409
+
+
 def test_membership_audit_keeps_distinct_sources_and_dates_in_order(client, seeded):
     from app.models.entities import IndexMembership
 

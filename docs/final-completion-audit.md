@@ -1,6 +1,6 @@
 # Winter scope audit · 13 December 2026
 
-The [reference review](report-validation.md) records the available Summer paper, Winter declaration, previous report and missing alternatives. The [validation log](final-validation.md) covers the original baseline and the integrated system. This matrix maps the declaration and evaluation phase to inspectable evidence.
+The [reference review](report-validation.md) records the Summer paper, Winter declaration and previous report. The [validation log](final-validation.md) covers the original baseline and the integrated system. This matrix maps the declaration and evaluation phase to inspectable evidence.
 
 | Objective | Delivery | Scientific limit |
 |---|---|---|
@@ -13,6 +13,6 @@ The [reference review](report-validation.md) records the available Summer paper,
 | Strategy comparison | Matched inputs and constraints, position and sector tables | No genuine weights |
 | Application | [Six views, two themes, responsive workflows](browser-validation.md) | Local development, no production deployment |
 | Historical evaluation | [Training, temporal checks, drift and signed P&L](historical-evaluation.md) | 24 artificial periods, zero genuine periods |
-| Academic documentation | [Paper](../reports/final-report.pdf), [editable source](../reports/final-report.tex), [presentation](../reports/presentation-outline.md) and [demo](../reports/demo-script.md) | Draft requires independent authorship, academic checks and empirical completion |
+| Academic documentation | [Final report](../reports/final-report.pdf), [editable source](../reports/final-report.tex), [presentation](../reports/presentation-outline.md) and [demo](../reports/demo-script.md) | The paper reports the 13 December study. Appendix A isolates the synthetic experiments. |
 
 The priority is an authorized adjusted-price export and a contemporaneous universe with verified disclosure vintages. [Remaining acquisition steps](final-data-acquisition.md#reproduce-or-extend) describe the necessary evidence.

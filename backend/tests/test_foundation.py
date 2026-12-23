@@ -130,3 +130,27 @@ def test_rollback_partial_file(seeded, tmp_path):
     assert not seeded.scalars(
         select(StockPrice).where(StockPrice.date == __import__("datetime").date(2025, 2, 3))
     ).all()
+
+
+def test_skip_imported_only_skips_successful_files(db, monkeypatch, tmp_path):
+    from sqlalchemy.orm import sessionmaker
+
+    from app.models.entities import ImportRun
+    from app.services import ingest
+
+    path = tmp_path / "companies.csv"
+    path.write_bytes((SAMPLES / "synthetic_companies.csv").read_bytes())
+    monkeypatch.setattr(ingest, "SessionLocal", sessionmaker(bind=db.get_bind()))
+    args = ["ingest", "companies", str(path), "--synthetic", "--source", "demo", "--reference", "samples"]
+    monkeypatch.setattr("sys.argv", [*args, "--skip-imported"])
+    ingest.main()
+    ingest.main()
+    assert len(db.scalars(select(ImportRun)).all()) == 1
+
+    path.write_bytes(path.read_bytes() + b"\n")
+    ingest.main()
+    assert len(db.scalars(select(ImportRun)).all()) == 2
+
+    monkeypatch.setattr("sys.argv", args)
+    ingest.main()
+    assert len(db.scalars(select(ImportRun)).all()) == 3

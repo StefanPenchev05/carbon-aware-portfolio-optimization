@@ -98,6 +98,14 @@ def reference_rates(currency: str = Query(pattern="^[A-Z]{3}$"), db=Depends(get_
         .order_by(FXRate.date)
     )
     rates = list(db.scalars(query))
-    if len({r.source_id for r in rates}) > 1:
-        raise HTTPException(409, "Multiple ECB vintages available. Select a single reviewed source before plotting.")
+    # Allow a later ECB archive to extend a completed period. Do not mix
+    # overlapping vintages or choose between competing quotes on the same day.
+    seen_sources = set()
+    previous = None
+    for rate in rates:
+        if previous is None or rate.source_id != previous.source_id:
+            if rate.source_id in seen_sources or (previous and previous.date == rate.date):
+                raise HTTPException(409, "Overlapping ECB vintages. Select a single reviewed source before plotting.")
+            seen_sources.add(rate.source_id)
+        previous = rate
     return rates

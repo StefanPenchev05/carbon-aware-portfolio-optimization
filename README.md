@@ -4,45 +4,29 @@ University of Luxembourg · Bachelor in Computer Science · Winter 2026/27
 
 Stefan Penchev · Supervisor Giacomo Di Tollo
 
-[Academic draft](reports/final-report.pdf) · [Research findings](docs/final-research-status.md) · [Sources](docs/final-data-acquisition.md) · [Validation](docs/final-validation.md) · [Demo](reports/demo-script.md)
+[Final report](reports/final-report.pdf) · [Research findings](docs/final-research-status.md) · [Sources](docs/final-data-acquisition.md) · [Validation](docs/final-validation.md) · [Demo](reports/demo-script.md)
 
 The workspace connects dated company disclosures to financial observations and compares traditional and carbon-penalized long–short portfolios. It separates evidence about real companies from deterministic demonstrations of the methods.
 
-**13 December 2026.** The private study covers 13 issuers, 42 issuer-years, 72 emissions records and 31 sparse closes. Two London listings support six year-end price changes. Zero adjusted daily histories, eligible annual pairs or historical holding periods are available. The [paper](reports/final-report.tex) is a working draft. No empirical investment or decarbonization claim follows.
+## Run with Docker
 
-![Overview with the private cohort's aggregate counts and public ECB history](reports/figures/ui/overview.png)
-
-## Run the public demonstration
-
-Use Docker Compose, Node.js 22.12+ or 24, npm and, for local tests and experiments, Python 3.12. Run commands from the repository root. No private corporate data or provider keys are needed. Keep this unauthenticated development application on localhost.
+Start Docker Desktop or Docker Engine with Docker Compose v2. Run this command from the repository root.
 
 ```sh
-# On first setup only, choose a local URL-safe password in .env
-test -f .env || cp .env.example .env
-# After setting POSTGRES_PASSWORD
-docker compose up --build -d
-docker compose exec -T backend alembic current
-curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8000/api/health
+docker compose up --build --wait
 ```
 
-The API waits for PostgreSQL and applies Alembic migrations during startup. Check for `e8db33820287 (head)`. If startup is still in progress, check `docker compose logs backend` and repeat the migration status command after health succeeds. Keep the existing database volume.
+Open **[the workspace](http://127.0.0.1:5173/)** when the command finishes. Try the [Company Explorer with sample data](http://127.0.0.1:5173/#explorer?mode=synthetic), or select **Synthetic demo** on the analysis and portfolio pages. A fresh checkout contains no private company records, so the real-company view starts empty.
 
-```sh
-for kind in companies prices emissions; do
-  docker compose exec -T backend python -m app.services.ingest "$kind" \
-    "/data/samples/synthetic_${kind}.csv" --source "Synthetic demonstration v1" \
-    --reference "data/samples" --synthetic || exit 1
-done
-docker compose exec -T backend python -m app.services.ingest fx \
-  /data/real/ecb_2020_2025/real_fx.csv \
-  --manifest /data/real/ecb_2020_2025/manifest.json --real
-docker compose exec -T backend python -m app.services.quality
-cd frontend
-npm ci
-npm run dev
-```
+The first build needs internet access to download images and dependencies. Docker builds the frontend and API, starts PostgreSQL, applies migrations and imports the sample CSVs and public ECB exchange rates. No local Python, Node.js, provider keys or `.env` file are required. The services keep running in the background.
 
-Open the [workspace](http://127.0.0.1:5173/) and [FastAPI schemas](http://127.0.0.1:8000/docs). The Vite proxy forwards `/api` locally. An optional `VITE_API_URL` requires a matching backend `CORS_ORIGINS` entry. Stop Vite with Ctrl+C and use `docker compose stop` to stop the services without deleting observations.
+- **Stop** with `docker compose down`. The database stays in the `postgres_data` volume. Run the same startup command again to reuse it. Previously imported files are skipped.
+- **Check startup** with `docker compose ps` or `docker compose logs backend`. The [health endpoint](http://127.0.0.1:5173/api/health) should report a connected database. [API documentation](http://127.0.0.1:8000/docs) is available on port 8000.
+- **If a port is busy**, stop the other process using 5173 (frontend), 8000 (API) or 5432 (PostgreSQL) and retry.
+
+This unauthenticated demo binds to localhost. Compose uses `carbon-demo` as the local database password unless you set `POSTGRES_PASSWORD` in `.env`. Keep the original password for an existing volume. Set `SEED_DEMO_DATA=0` to skip automatic imports.
+
+### Explore the public demo
 
 | Page | Public installation |
 |---|---|
@@ -53,9 +37,21 @@ Open the [workspace](http://127.0.0.1:5173/) and [FastAPI schemas](http://127.0.
 | [Historical Evaluation](http://127.0.0.1:5173/#evaluation) | Use the separate historical demonstration to inspect subsequent signed P&L, drawdowns and rebalances. |
 | [Data Quality](http://127.0.0.1:5173/#quality) | Inspect source coverage and gaps. With the local cohort, review publication cutoffs, snapshot dates and unadjusted year-end changes. |
 
+## Research context
+
+**22 December 2026 · [Private data expansion](docs/data-expansion-2026-12-22.md)**
+The local database covers 151 issuers, 254,792 price records, 328 emissions records across 247 issuer-years and 10,728 ECB rates. The new [study configuration](research/configs/december-expansion.json) yields 72 year-end price changes across 24 London listings. Adjustment methods and carbon comparability still need review. The study has no eligible annual correlation pairs or real backtest.
+
+**13 December 2026 · Archived study**
+The [paper](reports/final-report.tex), presentation and screenshot below describe the earlier 13-issuer sample with 42 issuer-years, 72 emissions records and 31 sparse closes. Their results and figures predate the expansion.
+
+![Overview with the private cohort's aggregate counts and public ECB history](reports/figures/ui/overview.png)
+
 ## Experiments and development
 
-Open a second terminal at the root. Use a new virtual environment if necessary.
+The steps below are optional. For local frontend development, use Node.js 22.12+ or 24 and npm. Run `docker compose stop frontend` to free port 5173, then run `cd frontend`, `npm ci` and `npm run dev`. Vite forwards `/api` to the local backend. Stop Vite with Ctrl+C before restarting the Docker frontend.
+
+For local experiments, run these commands from the repository root with Python 3.12.
 
 ```sh
 python3.12 -m venv .venv
@@ -69,11 +65,11 @@ Choose a fresh output directory for each run. Inspect `manifest.json`, CSVs, JSO
 
 To reproduce the genuine run, the [source ledger and import order](docs/final-data-acquisition.md) require the authorized private bundles. Set a host `DATABASE_URL` using the local `postgresql+psycopg` connection, user `carbon`, server `127.0.0.1:5432` and database `carbon`. Keep credentials outside Git. Follow the [runner guide](research/README.md). Review files use different paths inside Compose and on the host. A public checkout intentionally cannot regenerate the corporate data. The [manifest workflow](docs/manual-data-import.md) documents new exports and immutable source versions.
 
-For host API development, stop only the Compose backend, activate the Python environment, set `DATABASE_URL`, then run `cd backend`, `alembic upgrade head` and `uvicorn app.main:app --reload`. The host reads `../research/configs/real.json` for the coverage study unless `RESEARCH_CONFIG_FILE` is set. Compose mounts the same config read-only.
+For host API development, use the Vite frontend above, run `docker compose stop backend`, activate the Python environment, set `DATABASE_URL`, then run `cd backend`, `alembic upgrade head` and `uvicorn app.main:app --reload`. The host reads `../research/configs/real.json` for the coverage study unless `RESEARCH_CONFIG_FILE` is set. Compose mounts the same config read-only by default. For the expanded private study, set `BSP_RESEARCH_CONFIG=december-expansion.json` in the local Compose `.env` file.
 
 ## Tests
 
-With the Python environment active, run these from the root. HTTP and browser checks require the public imports and running services above.
+With the Python environment active, run these from the root. HTTP and browser checks require the running Docker demo. Frontend tests also require Node.js and npm on the host.
 
 ```sh
 (cd backend && pytest -q && ruff check app tests alembic && ruff format --check app tests alembic)
@@ -83,7 +79,7 @@ docker compose exec -T backend alembic check
 for file in scripts/smoke.py scripts/smoke_research.py scripts/smoke_portfolio.py scripts/smoke_backtest.py; do
   python "$file" || exit 1
 done
-(cd frontend && npm test && npm run build && npm run format:check && npm audit)
+(cd frontend && npm ci && npm test && npm run build && npm run format:check && npm audit)
 (cd frontend && npx playwright install chromium && npm run test:browser)
 ```
 

@@ -2,6 +2,7 @@
 
 import json
 import os
+from collections import defaultdict
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -12,6 +13,7 @@ from sqlalchemy import select
 
 from app.core.database import get_db
 from app.models.entities import CarbonEmission, Company, Source, StockPrice
+from app.repositories.observations import observations
 from app.services.analysis import DEFAULTS, MESSAGE, SECTORS, build_pairs, carbon_value, correlate, financial
 from app.services.synthetic_history import dataset, synthetic_analysis
 
@@ -112,7 +114,7 @@ class CompanyReview(BaseModel):
     display: DisplayReview | None = None
 
 
-def load(db, f):
+def load(db, f, *, include_prices=True):
     if not 1900 <= f.start_year <= f.end_year <= 2199:
         raise HTTPException(422, "Require 1900 <= start_year <= end_year <= 2199")
     if f.mode == "cross-section" and f.start_year != f.end_year:
@@ -133,11 +135,7 @@ def load(db, f):
     ids = {c["id"] for c in companies}
 
     def rows(model):
-        return [
-            {**{col.name: getattr(r, col.name) for col in model.__table__.columns}, "synthetic": f.synthetic}
-            for r in db.scalars(select(model))
-            if r.company_id in ids and r.source_id in sources
-        ]
+        return observations(db, model, ids, sources, synthetic=f.synthetic)
 
     # Optional local analyst review, never generated from observation counts or exposed as request overrides.
     path = os.environ.get("ANALYSIS_REVIEW_FILE")
@@ -152,7 +150,7 @@ def load(db, f):
         raise HTTPException(503, "Analysis review file cannot be read; no verification inferred") from None
     return (
         companies,
-        rows(StockPrice),
+        rows(StockPrice) if include_prices else [],
         [e for e in rows(CarbonEmission) if f.methodology is None or e["methodology"] == f.methodology],
         selected_reviews,
     )
@@ -238,8 +236,12 @@ def readiness(f: Filters = Query(), db=Depends(get_db)):
 def returns(f: Filters = Query(), db=Depends(get_db)):
     companies, prices, emissions, reviews = load(db, f)
     series = []
+    by_company = defaultdict(list)
+    for price in prices:
+        if f.start_year <= price["date"].year <= f.end_year:
+            by_company[price["company_id"]].append(price)
     for c in companies:
-        rows = [p for p in prices if p["company_id"] == c["id"] and f.start_year <= p["date"].year <= f.end_year]
+        rows = by_company[c["id"]]
         # Whole selection uses a separately reviewed calendar; annual correlation reviews are window-specific.
         review = reviews.get(str(c["id"]), {}).get("display", {})
         calendar = [date.fromisoformat(d) for d in review["expected_dates"]] if review.get("expected_dates") else None
@@ -286,7 +288,7 @@ def coverage_study(db=Depends(get_db)):
     except (OSError, KeyError, TypeError, ValueError):
         raise HTTPException(503, "Reviewed study configuration unavailable") from None
 
-    companies, _, emissions, _ = load(db, filters)
+    companies, _, emissions, _ = load(db, filters, include_prices=False)
     try:
         observations = year_end_changes(db, panel, panel.manifest_sha256)["observations"]
     except ValueError:

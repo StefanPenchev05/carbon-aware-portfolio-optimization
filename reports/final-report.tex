@@ -14,8 +14,8 @@
 \hypersetup{
   colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
   pdftitle={Carbon-Aware Portfolio Optimization and Financial Analytics Platform},
-  pdfsubject={Winter 2026/2027 Bachelor Semester Project, AI-assisted working draft},
-  pdfauthor={Stefan Penchev (project student)},
+  pdfsubject={Bachelor Semester Project, University of Luxembourg, Winter 2026/2027},
+  pdfauthor={Stefan Penchev},
   pdfkeywords={portfolio optimization, carbon disclosures, walk-forward evaluation}}
 \setlength{\columnsep}{6mm}
 \setlength{\parindent}{1.1em}
@@ -30,19 +30,19 @@
 \renewcommand{\topfraction}{.9}
 \renewcommand{\bottomfraction}{.75}
 \renewcommand{\textfraction}{.10}
+\newcommand{\reportdate}{13 December 2026}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\sffamily\footnotesize\color{ink}University of Luxembourg\enspace / \enspace Bachelor Semester Project}
 \fancyhead[R]{\sffamily\footnotesize\color{ink}Winter 2026/2027}
 \fancyfoot[L]{\sffamily\footnotesize\color{ink}Stefan Penchev}
 \fancyfoot[C]{\thepage}
-\fancyfoot[R]{\sffamily\footnotesize\color{ink}Research draft}
+\fancyfoot[R]{\sffamily\footnotesize\color{ink}\reportdate}
 \renewcommand{\headrulewidth}{0.3pt}
 \raggedbottom
 \clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
 \newcommand{\coeq}{\ensuremath{\mathrm{tCO}_{2}\mathrm{e}}}
 \newcommand{\sourcepath}[1]{\texttt{\small\detokenize{#1}}}
-\newcommand{\draftdate}{13 December 2026}
 \newcommand{\screensource}[1]{\includegraphics[width=\linewidth,height=.395\textheight,keepaspectratio]{figures/ui/#1.png}}
 
 \begin{document}
@@ -57,7 +57,7 @@
   \vspace{1.5mm}
   Bachelor in Computer Science, University of Luxembourg\\[2pt]
   Advisor Giacomo Di Tollo\\[3pt]
-  {\sffamily\small\color{teal}AI-assisted research draft\enspace $\cdot$ \enspace \draftdate}
+  {\sffamily\small\color{teal}\reportdate}
 \end{center}
 \vspace{2mm}
 {\color{ink}\hrule height .55pt}
@@ -66,7 +66,7 @@
 \thispagestyle{plain}
 
 \section*{Abstract}
-An emissions figure labelled 2024 may first appear after the last trading day of that year. Using it to construct a portfolio in January 2024 would give the model information it could not have had. This project implements a web application that preserves disclosure vintages, checks the trading sessions behind each return and applies the same eligibility rules to two long--short portfolios. A relative emissions penalty distinguishes the carbon-aware allocation from its traditional counterpart. The intended study covers Energy, Industrials and Pharmaceuticals in a European equity universe during 2022--2025. The pilot contains 72 disclosure records for 13 issuers across 42 distinct company--years. The 31 closing observations permit a price-only comparison of two London listings. They yield no eligible annual return--emissions pairs and no evaluable holding periods. Separate experiments on artificial histories exercise the statistical, optimization and accounting procedures. They illustrate why a lower fitted carbon score alone says little about subsequent risk or the physical emissions of an issuer.
+An emissions figure labelled 2024 may first appear after the last trading day of that year. Using it to construct a portfolio in January 2024 would give the model information it could not have had. This project implements a web application that preserves disclosure vintages, checks the trading sessions behind each return and applies the same eligibility rules to two long--short portfolios. A relative emissions penalty distinguishes the carbon-aware allocation from its traditional counterpart. The study examines European equities in Energy, Industrials and Pharmaceuticals over 2022--2025. The sample comprises 72 disclosure records for 13 issuers across 42 distinct company--years. The 31 closing observations permit a price-only comparison of two London listings. They yield no eligible annual return--emissions pairs and no evaluable holding periods. Separate experiments on artificial histories exercise the statistical, optimization and accounting procedures. They illustrate why a lower fitted carbon score alone says little about subsequent risk or the physical emissions of an issuer.
 
 \medskip\noindent\textbf{Keywords}\quad
 Portfolio optimization, greenhouse gas accounting, point-in-time data, long--short portfolios, walk-forward evaluation.
@@ -108,14 +108,14 @@ Scope~3 covers other indirect emissions along the value chain. Category coverage
 \label{sec:data}
 
 \subsection{Universe and evidence}
-The retrospective cohort contains four to five issuers per sector. The original pilot records Siemens in a September 2026 STOXX Europe 600 factsheet~\cite{stoxx}. All 13 identifiers also appear in a \href{https://en.wikipedia.org/w/index.php?title=STOXX_Europe_600\&oldid=1388023549}{secondary list dated 30 October 2026} (Wikipedia contributors). Neither source establishes investability in 2022--2025. Both are excluded from model construction.
+The retrospective cohort contains four to five issuers per sector. A September 2026 STOXX Europe 600 factsheet lists Siemens~\cite{stoxx}. All 13 identifiers also appear in a \href{https://en.wikipedia.org/w/index.php?title=STOXX_Europe_600\&oldid=1388023549}{secondary list dated 30 October 2026} (Wikipedia contributors). Neither source establishes investability in 2022--2025. Both are excluded from model construction.
 
 The security record associates a company with an International Securities Identification Number (ISIN), ticker, venue, quote currency and classification. A valid ISIN checksum is a useful transcription check, but the listing and share class still require independent confirmation. An ordinary share and its depositary receipt can differ in currency and conversion ratio. Even for a single listing, confusing pence with pounds introduces a factor of 100 into a price level.
 
 A source review distinguishes the right to inspect a document from permission to retain a dataset or distribute derived tables. Corporate records remain in private storage. The public evidence catalogue describes source identity, coverage and checksums. Where the required use could not be established, the proposed series remained outside the experiment.
 
 \subsection{Disclosure vintages}
-The Siemens 2024 sustainability report supplies two fiscal years of Scope~1 and market-based Scope~2 information~\cite{siemens}. Both use 5 December 2024 as their availability date in the pilot. Its investor-relations material supplies selected Xetra closing observations~\cite{siemensprices}. Without a full adjustment and session history, those closes support inspection of the quoted levels only.
+The Siemens 2024 sustainability report supplies two fiscal years of Scope~1 and market-based Scope~2 information~\cite{siemens}. The study assigns both years the release date of 5 December 2024. Its investor-relations material supplies selected Xetra closing observations~\cite{siemensprices}. Without a full adjustment and session history, those closes support inspection of the quoted levels only.
 
 The Novartis 2024 report presents three years of comparatives and two bases for Scope~2~\cite{novartis}. The importer stores six rows. They represent three issuer--years. Scope~1 appears in both rows for a given year and must be counted only once. The 2024 operational figures include estimates, which remain flagged. All three years belong to the 31 January 2025 release. Consequently, this vintage cannot inform an annual return window starting on 1 January 2025, even for its 2022 figures.
 
@@ -374,7 +374,7 @@ The retrospective sample contains 13 issuers and 42 distinct company--years. Tab
 
 \begin{table}[htbp]
 \caption{Issuers with a published Scope~1 and market-based Scope~2 record strictly before 1 January. Counts include flagged estimates and apply no financial, historical universe or boundary review.}
-\label{tab:pilot}
+\label{tab:availability}
 \small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
@@ -389,7 +389,7 @@ Total & 0 & 0 & 7 & 9\\
 \end{tabular*}
 \end{table}
 
-The difference between publication and reporting year is material. Table~\ref{tab:pilot} counts each company once if any qualifying record had been published by the relevant cutoff. At the start of 2024, only seven issuers meet the date and scope screen. At the start of 2025, the count reaches nine. Even if all price histories were complete, no sector could reach five firms at either cutoff with these disclosures.
+The difference between publication and reporting year is material. Table~\ref{tab:availability} counts each company once if any qualifying record had been published by the relevant cutoff. At the start of 2024, only seven issuers meet the date and scope screen. At the start of 2025, the count reaches nine. Even if all price histories were complete, no sector could reach five firms at either cutoff with these disclosures.
 
 \subsection{Financial coverage}
 The collection contains 31 dated equity closes for seven issuers. The industrial observations comprise seven Siemens closes, one DSV close and two Rentokil Initial closes~\cite{siemensprices,dsv,rentokil}. The remaining 21 observations come from public filings by Shell, AstraZeneca, Novartis and GSK. None has a documented total-return adjustment.
@@ -415,13 +415,13 @@ The two price changes differ in sign in 2023, are both negative in 2024 and are 
 \subsection{Research questions}
 \textbf{RQ1.} The 2022--2025 panel has no eligible pairs after financial and methodological review. There is no empirical Pearson or Spearman coefficient to interpret and no return comparison by sector. Pooling dates or companies with unreviewed histories cannot repair this absence. The source coverage itself is informative about availability, publication lag and methodological differences.
 
-\textbf{RQ2.} The pilot lacks a compatible, fully reviewed return matrix and a matched set of reported inventories. Neither strategy has genuine fitted weights, expected returns or an estimated risk difference. The restriction on $C$ derived from Equation~\eqref{eq:objective} describes how optimal solutions must relate if the inputs exist. It supplies no estimate of the size of that effect for the issuers in this sample.
+\textbf{RQ2.} The sample lacks a fully reviewed return matrix matched to comparable reported inventories. Neither strategy has genuine fitted weights, expected returns or an estimated risk difference. The restriction on $C$ derived from Equation~\eqref{eq:objective} describes how optimal solutions must relate if the inputs exist. It supplies no estimate of the size of that effect for the issuers in this sample.
 
-\textbf{RQ3.} The requested historical protocol has no eligible real holding periods. A later selection of surviving firms cannot supply the unavailable historical universe or price-adjustment evidence. Real cumulative returns, annualized volatility, drawdown and turnover therefore remain unavailable. Appendix~\ref{app:synthetic} examines the corresponding calculations under controlled artificial inputs.
+\textbf{RQ3.} No holding period in the corporate sample met the evaluation criteria. A later selection of surviving firms cannot supply the unavailable historical universe or price-adjustment evidence. Real cumulative returns, annualized volatility, drawdown and turnover therefore remain unavailable. Appendix~\ref{app:synthetic} examines the corresponding calculations under controlled artificial inputs.
 
 \section{Discussion and limitations}
 \subsection{What the comparison can identify}
-Holding the financial inputs fixed isolates the effect of $\lambda$ within the optimization problem. This design deliberately restricts the baseline to firms with comparable carbon disclosures. A traditional investor without such a restriction could hold other securities. The comparison therefore answers a conditional question even if the dataset is eventually expanded.
+Holding the financial inputs fixed isolates the effect of $\lambda$ within the optimization problem. This design deliberately restricts the baseline to firms with comparable carbon disclosures. A traditional investor without such a restriction could hold other securities. The conclusions therefore apply only to the common set of eligible securities.
 
 Disclosure availability may itself be related to size, sector or geography. Excluding companies with missing observations can introduce selection bias. The availability rule addresses timing for known records, but it cannot reconstruct a first publication from a restated report. A current list of firms may omit historical exits. These mechanisms could affect both the sign of a descriptive correlation and the risk profile of an eligible portfolio.
 
@@ -430,15 +430,15 @@ Sample means are noisy, and the same estimates determine both the candidate part
 
 The accounting also assumes frictionless trading, zero financing and borrowing costs, and no constraints from collateral, margin or stock-loan availability. Target weights are set at a closing valuation without slippage. A common holding calendar limits the exchanges that can be combined. Even a complete historical run under these assumptions would describe a modelled comparison and would require separate evidence before any claim about execution.
 
-\subsection{Next empirical study}
-The first priority is a permitted history of consistently adjusted prices with precise exchange calendars, security transitions and documented corporate actions. A 2022 annual observation needs the preceding December baseline and a disclosure available before 2022. A later starting date is preferable to backdating either input.
+\subsection{Conditions for empirical inference}
+An annual comparison requires consistently adjusted prices, exchange calendars and records of security transitions and corporate actions. For example, the 2022 window requires a December 2021 baseline and a disclosure available before 2022. If either input is missing, the 2022 window is ineligible.
 
-The second priority is a prespecified selection of comparable inventories and historical inclusion rules. At least five eligible firms per sector are needed under the default cross-sectional screens. A larger study should justify its sample size and account for dependence across companies and years. If $\lambda$ is tuned, the evaluation should reserve an independent final interval. Choosing the most attractive value after inspecting every subsequent return would overstate the evidence.
+A comparison across sectors requires common rules for defining emissions boundaries and historical membership. The analysis requires at least five eligible firms per sector. This minimum alone cannot establish statistical power or account for dependence across firms and years. Selecting $\lambda$ on the same returns used to evaluate it would overstate performance. A valid test of a tuned penalty requires a separate evaluation interval.
 
 \section{Conclusion}
 The platform connects source inspection, annual pairing, constrained long--short allocation and subsequent signed-equity accounting. Its main methodological contribution is to carry a record's availability through all three research questions. The same disclosure can be valid for an issuer's historical profile and unavailable to a portfolio formed before the report appeared.
 
-The genuine evidence currently supports an audit of coverage and timing. It leaves the proposed sector relationships and historical portfolio comparison unresolved. The software supplies an executable protocol for revisiting them when the required observations and reviews become available.
+By 1 January 2025, nine of the 13 issuers had published both Scope~1 and market-based Scope~2 figures. No sector met the five-firm threshold. The available prices supported six year-end comparisons, but the sample could establish neither a sector-level correlation nor a historical performance difference between the strategies. The synthetic experiments demonstrate how the penalty changes allocations under controlled conditions.
 
 \begin{otherlanguage}{ngerman}
 \section*{Zusammenfassung}
@@ -446,11 +446,11 @@ Diese Arbeit untersucht, wie sich die Treibhausgasemissionen europäischer Unter
 
 Das Optimierungsmodell vergleicht zwei Portfolios unter denselben finanziellen Annahmen. Ein zusätzlicher Strafterm gewichtet die relativen Emissionsränge der Long-Positionen. Leerverkäufe gleichen dabei keine Emissionen aus. Ein niedrigerer Rangwert belegt daher keine tatsächliche Emissionsminderung.
 
-Für den Zeitraum 2022 bis 2025 fehlen hinreichend geprüfte, um Kapitalmaßnahmen und Dividenden bereinigte Kursreihen. Auf Grundlage der Unternehmensdaten lassen sich bislang weder belastbare Korrelationen noch historische Renditeunterschiede berechnen. Getrennte Versuche mit künstlich erzeugten Daten prüfen die Berechnungen und die zeitliche Zuordnung der Informationen.
+Für den Zeitraum 2022 bis 2025 fehlen hinreichend geprüfte, um Kapitalmaßnahmen und Dividenden bereinigte Kursreihen. Die Stichprobe erlaubt daher weder belastbare Aussagen über Korrelationen noch einen historischen Renditevergleich der beiden Strategien. Getrennte Versuche mit künstlich erzeugten Daten prüfen die Berechnungen und die zeitliche Zuordnung der Informationen.
 \end{otherlanguage}
 
-\section*{Drafting and tool disclosure}
-This working draft uses the Winter project declaration, the November report and the repository's implementation and experiment outputs. OpenAI Codex generated and revised report text, the German summary, typesetting, diagrams and plotting code. It also assisted with the interface, source review, programming and test execution. The software produced the numerical outputs, and the interface figures are browser captures. This version has not undergone independent student revision or supervisor approval. It is an aid to that work and must not be submitted as the student's own writing~\cite{ai}.
+\section*{Use of AI tools}
+OpenAI Codex generated and revised report text, the German summary, diagrams, typesetting and plotting code. It also assisted with source review, interface design, software implementation and test execution. The research software computed the numerical results from the data described in each experiment. The application figures are screenshots of the running system. The University of Luxembourg provides guidance on documenting the use of generative AI~\cite{ai}.
 
 \appendix
 \section{Synthetic validation}

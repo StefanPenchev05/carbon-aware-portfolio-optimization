@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 
 from app.models.entities import CarbonEmission, Company, Source, StockPrice
+from app.repositories.observations import observations
 from app.schemas.portfolio import PortfolioReview
 from app.services.portfolio import PortfolioError
 from app.services.synthetic_portfolio import dataset
@@ -23,11 +24,7 @@ def load_dataset(db, mode, *, load_reviews=True):
     ids = {c["id"] for c in companies}
 
     def rows(model):
-        return [
-            {**{col.name: getattr(r, col.name) for col in model.__table__.columns}, "synthetic": False}
-            for r in db.scalars(select(model))
-            if r.company_id in ids and r.source_id in sources
-        ]
+        return observations(db, model, ids, sources, synthetic=False)
 
     path = os.environ.get("PORTFOLIO_REVIEW_FILE") if load_reviews else None
     try:

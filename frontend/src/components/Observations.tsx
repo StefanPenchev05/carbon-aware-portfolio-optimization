@@ -13,6 +13,24 @@ import {
   Legend,
 } from "recharts";
 import type { Price, Emission, Source } from "../types/data";
+
+function DisclosureNotes({ text }: { text?: string | null }) {
+  if (!text) return <>No quality notes supplied.</>;
+  const credit = text.match(
+    /https:\/\/carbon3\.net\/data\/companies\/[a-z0-9-]+/i,
+  );
+  if (!credit || credit.index === undefined) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, credit.index)}
+      <a href={credit[0]} rel="noreferrer" target="_blank">
+        company data page
+      </a>
+      {text.slice(credit.index + credit[0].length)}
+    </>
+  );
+}
+
 export function Provenance({ source }: { source: Source }) {
   return (
     <p className="provenance">
@@ -307,7 +325,7 @@ export function Observations({
             </div>
             {rows.map((e) => (
               <p key={e.year} className="provenance">
-                {e.year}: {e.notes || "No quality notes supplied."}
+                {e.year}: <DisclosureNotes text={e.notes} />
                 <br />
                 {e.disclosure_date
                   ? `Disclosure date: ${e.disclosure_date}`

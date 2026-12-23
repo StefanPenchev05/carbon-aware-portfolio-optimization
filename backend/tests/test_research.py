@@ -1,11 +1,11 @@
 import json
 import math
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
 
-from app.models.entities import ImportRun
+from app.models.entities import ImportRun, StockPrice
 from app.services.ecb import parse_ecb
 from app.services.ingest import ImportError, import_csv
 from app.services.preparation import align_emissions, convert_to_eur, normalize_emissions, prepare_returns
@@ -58,6 +58,28 @@ def test_real_isin_currency_and_separation(real, tmp_path):
         import_csv(db, "prices", path, source_name="synthetic", reference="test", synthetic=True)
     assert import_csv(db, "prices", path, **metadata)["inserted"] == 1
     assert import_csv(db, "prices", path, **metadata)["skipped"] == 1
+
+
+def test_price_import_validates_before_batching_and_replays(real, tmp_path):
+    db, metadata = real
+    path = tmp_path / "prices.csv"
+    header = "isin,date,close,currency\n"
+    # More than one insert batch. A conflict at the end must leave no partial history.
+    days = (date(2016, 1, 4) + timedelta(days=n) for n in range(2801))
+    rows = [f"GB00BP6MXD84,{day},100,EUR\n" for day in days if day.weekday() < 5]
+    assert len(rows) == 2001
+    conflict = rows[0].replace(",100,", ",101,")
+    path.write_text(header + "".join(rows) + conflict)
+    with pytest.raises(ImportError, match="conflicting duplicate"):
+        import_csv(db, "prices", path, **metadata)
+    assert db.scalar(select(StockPrice)) is None
+    path.write_text(header + "".join(rows) + rows[0])
+    assert import_csv(db, "prices", path, **metadata) == {"inserted": 2001, "skipped": 1}
+    assert import_csv(db, "prices", path, **metadata) == {"inserted": 0, "skipped": 2002}
+    path.write_text(header + conflict)
+    with pytest.raises(ImportError, match="conflicting duplicate"):
+        import_csv(db, "prices", path, **metadata)
+    assert db.scalar(select(StockPrice.close)) == 100
 
 
 def test_scope2_basis_and_quality(real, tmp_path):

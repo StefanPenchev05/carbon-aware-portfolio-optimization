@@ -1,19 +1,18 @@
 # Report sources and validation
 
-The [editable paper](../reports/final-report.tex) is the source of the [PDF](../reports/final-report.pdf). It uses a [BibTeX database](../reports/references.bib), two [TikZ diagrams](../reports/figures/), three synthetic vector plots and six [browser captures](../reports/figures/ui/). The paper is a working draft. Empirical portfolio results and independently authored submission text remain outstanding.
+The [editable paper](../reports/final-report.tex) is the source of the [PDF](../reports/final-report.pdf). It uses a [BibTeX database](../reports/references.bib), two [TikZ diagrams](../reports/figures/), three synthetic vector plots and six [browser captures](../reports/figures/ui/). The final report documents the 13 December 2026 study. The [22 December expansion](data-expansion-2026-12-22.md) uses a separate dataset and research configuration.
 
 ## Reference review
 
 * The 13-page `BSP_Summer.pdf` in the local Downloads folder supplied the visual reference. The review covered the title and academic affiliation, A4 columns, section hierarchy, captions, architecture illustration, embedded application views, limitations and numbered bibliography. The current report uses its own text, figures and subject matter.
 * The four-page `BSP_Winter_Semester_2026_Declaration-2.pdf` specified the title, programme, semester, advisor and project scope. Objectives 1–4 map to Sections 3–4 and 8, objectives 5–7 to Sections 5–6 and 8, and objective 8 to Section 7 and Appendix C. The evaluation and documentation phase also informs Sections 6, 8–10 and the validation appendices.
 * The local Downloads and project copies of the previous nine-page `final-report.pdf` were identical before regeneration. Their SHA-256 was `d4f94a3839309a96f1adfe410a6e1bef1b73094fd14ba508d798c1345fed783c`. The 30 November report was read alongside the calculation services and exported tables. Its data counts and unavailable-declaration note are superseded.
-* No `Winter_BSP_Academic_Report_Draft.pdf` or `Winter_BSP_LaTeX_Source.zip` was found in the repository, local university documents, Downloads or Desktop. Neither was used. The reference PDFs remain outside the repository.
 
-## University and authorship checks
+## Programme and use of AI tools
 
-The [University’s 2026/27 programme annex, p. 75](https://www.uni.lu/wp-content/uploads/sites/11/2026/02/09090903/Annexe-2026-27-au-reglement-des-etudes-%E2%80%93-programmes-de-bachelor_web.pdf#page=75) lists BICS-128 as the fifth-semester project. Public [BiCS programme information](https://www.uni.lu/fstm-en/study-programs/bachelor-in-computer-science/programme/) shows BSP assessment examples with secondary-language summaries. German follows the Summer report’s secondary language and should be confirmed for Winter. The consulted materials did not establish a mandatory Winter template, submission channel, word count or deadline. Current course and advisor instructions still need to be checked.
+The [University’s 2026/27 programme annex, p. 75](https://www.uni.lu/wp-content/uploads/sites/11/2026/02/09090903/Annexe-2026-27-au-reglement-des-etudes-%E2%80%93-programmes-de-bachelor_web.pdf#page=75) lists BICS-128 as the fifth-semester project. Public [BiCS programme information](https://www.uni.lu/fstm-en/study-programs/bachelor-in-computer-science/programme/) shows BSP assessment examples with secondary-language summaries. The German summary follows the language choice of the Summer report.
 
-The [University’s AI guidance, pp. 3–5](https://www.uni.lu/wp-content/uploads/sites/9/2025/09/22084834/guidelines-use-generative-ai-tools-for-learning-and-teaching-2025-09.pdf#page=3) calls for transparent documentation of tools, purpose and revisions. It identifies submitting AI-generated text as one’s own as unacceptable. The report discloses the assistance provided in this pass. Before assessment, the student must follow the course rules, verify the analysis independently, prepare their own submission text and record the actual tools and revisions. No claim is made about independent authorship, course approval or submission readiness.
+The [University’s AI guidance, pp. 3–5](https://www.uni.lu/wp-content/uploads/sites/9/2025/09/22084834/guidelines-use-generative-ai-tools-for-learning-and-teaching-2025-09.pdf#page=3) calls for transparent documentation of tools, purpose and revisions. It identifies submitting AI-generated text as one’s own as unacceptable. The disclosure on page 8 records how OpenAI Codex contributed to the text, German summary, figures, implementation and testing. The research software generated the numerical results.
 
 ## Build and inspect
 

@@ -1,0 +1,76 @@
+{
+  "experiment_id": "winter-expansion-2026-12-22",
+  "data_mode": "real",
+  "dataset_version": "december-v1-2020-2026",
+  "analysis": {
+    "start_year": 2022,
+    "end_year": 2025,
+    "mode": "panel"
+  },
+  "portfolio": {
+    "data_mode": "real"
+  },
+  "evaluation": {
+    "data_mode": "real"
+  },
+  "source_manifests": [
+    "data/real/ecb_2020_2025/manifest.json",
+    "data/private/siemens_pilot_v1/manifest.json",
+    "data/private/novartis_pilot_v1/manifest.json",
+    "data/private/industry_winter_v1/manifest.json",
+    "data/private/rentokil_winter_v1/manifest.json",
+    "data/private/edgar_winter_v1/manifest.json",
+    "data/private/sec_closes_v1/manifest.json",
+    "data/private/sandvik_winter_v1/manifest.json",
+    "data/private/universe_check_v1/manifest.json",
+    "data/private/december_fx_v1/manifest.json",
+    "data/private/december_universe_v1/manifest.json",
+    "data/private/december_market_v1/manifest.json",
+    "data/private/december_sci_v1/manifest.json",
+    "data/private/december_nopperl_v1/manifest.json",
+    "data/private/december_osi_v1/manifest.json",
+    "data/private/december_carbon3_v1/manifest.json"
+  ],
+  "access_blockers": [
+    "BLOCKED_BY_LICENSE",
+    "BLOCKED_BY_ACCESS"
+  ],
+  "year_end_panel": {
+    "manifest": "data/private/december_market_v1/manifest.json",
+    "exchange": "XLON",
+    "isins": [
+      "GB0009895292",
+      "GB0002634946",
+      "GB0007980591",
+      "GB0009697037",
+      "GB00B0744B38",
+      "IE0002424939",
+      "GB0001826634",
+      "GB00B19NLV48",
+      "GB00BN7SWP63",
+      "GB0004052071",
+      "GB00B0LCW083",
+      "GB00BGLP8L22",
+      "GB0031638363",
+      "GB00BNGDN821",
+      "GB0004657408",
+      "GB00BMWC6P49",
+      "GB00B0WMWD03",
+      "GB0003096442",
+      "GB00B63H8491",
+      "GB00BVFNZH21",
+      "GB0007973794",
+      "GB00B1WY2338",
+      "GB00BWFGQN14",
+      "GB0009465807"
+    ],
+    "sessions": [
+      "2022-12-30",
+      "2023-12-29",
+      "2024-12-31",
+      "2025-12-31"
+    ],
+    "evidence": "Paavum STOXX600 v145, one GBX close at each endpoint for each exact XLON record in the selected sample. Sessions cross-checked against exchange_calendars 4.13.4 and the existing London study. Price ratios only. Corporate action treatment unverified. See docs/data-expansion-2026-12-22.md.",
+    "manifest_sha256": "9068b8bde27c71aba71d023fb942777c4691e48195333f29337168bf4aa95985"
+  }
+}
