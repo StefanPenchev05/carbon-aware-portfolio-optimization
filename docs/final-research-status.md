@@ -1,8 +1,21 @@
-# Research results · 13 December 2026
+# Research results · 22 December 2026
 
-**The study can describe disclosure coverage and six unadjusted price movements. It cannot yet estimate a real carbon–return relationship, construct the proposed portfolios or evaluate their historical performance.** The [source ledger](final-data-acquisition.md) covers 13 companies, 42 issuer-years, 72 records, 31 closes and 7,690 separate FX rates. The [paper](../reports/final-report.pdf) reports genuine results in Section 8 and simulations in Appendix A.
+The [paper](../reports/final-report.pdf) uses the [expanded cohort](data-expansion-2026-12-22.md) of 151 companies. Section 8 on pages 7–9 contains the results. Appendix D lists every company.
 
-## Real companies
+- Of 94 companies with emissions records, 27 have a known publication date for at least one disclosure. Counting each company once per fiscal year gives 247 issuer-years, of which 87 are dated.
+- For 77 paired issuer-years across 26 companies, the median percentage difference in combined Scope 1 and 2 totals was −15.6% using market-based Scope 2 relative to location-based Scope 2. This measures a difference in accounting methods.
+- Among 716 changes in local closing prices, the annual median was −11.42% in 2022 and +19.47% in 2025. The comparison adds no dividends. The 72 London changes are part of the 716.
+- The configured 2022–2025 run excluded all 604 candidate issuer-years at the joint review of trading sessions, price adjustments and emissions boundaries. No real correlation, fitted portfolio or backtest follows from the sample. The experiments in Appendix A use synthetic inputs.
+
+The [verification record](report-validation.md) describes how to reproduce the tables and figures.
+
+---
+
+## Archived results · 13 December 2026
+
+The earlier study described disclosure coverage and six price changes. The [source ledger](final-data-acquisition.md) covers 13 companies, 42 issuer-years, 72 records, 31 closes and 7,690 separate FX rates.
+
+### Real companies
 
 The [2022–25 configuration](../research/configs/real.json) verifies nine source manifests. The runner reads a repeatable snapshot of PostgreSQL. The status was `INSUFFICIENT_DATA`. Source checks, descriptive coverage, endpoint changes, tables and figures completed. Correlations, optimization, sensitivity and historical evaluation were requested and returned insufficient evidence. No previews of synthetic weights or paths are used to fill the gaps.
 
@@ -36,7 +49,7 @@ Both prices fell in 2024 and rose in 2025. These endpoints omit income and capit
 2. **Allocation.** There are no aligned adjusted daily observations. The real CVXPY requests stop before estimation. Neither the baseline nor a positive penalty yields weights, sector exposures or a financial forecast.
 3. **Subsequent performance.** The 2024–25 protocol produces zero eligible real holding periods. Dated membership and classification events, price vintages, actions, review evidence and pre-decision disclosures are needed. Costs, financing, borrow constraints and independent validation also matter before drawing economic conclusions.
 
-## Synthetic software experiments
+### Synthetic software experiments
 
 The [public reference](../research/outputs/synthetic/reference-2026-11-30/) and December reproduction yield the same eight common CSVs. The data are artificial. The three experiments below answer different software questions.
 

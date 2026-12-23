@@ -5,11 +5,13 @@
 \usepackage{amsmath,amssymb,booktabs,graphicx,array,tabularx}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
-\usepackage{microtype,caption,enumitem,balance}
+\usepackage{microtype,caption,enumitem}
 \usepackage{fancyhdr}
 \usepackage{hyperref}
 \definecolor{ink}{HTML}{213C59}
 \definecolor{teal}{HTML}{006C60}
+\definecolor{ochre}{HTML}{A45415}
+\input{figures/real-tables}
 \definecolor{ice}{HTML}{F1F5F7}
 \hypersetup{
   colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
@@ -30,7 +32,7 @@
 \renewcommand{\topfraction}{.9}
 \renewcommand{\bottomfraction}{.75}
 \renewcommand{\textfraction}{.10}
-\newcommand{\reportdate}{13 December 2026}
+\newcommand{\reportdate}{22 December 2026}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\sffamily\footnotesize\color{ink}University of Luxembourg\enspace / \enspace Bachelor Semester Project}
@@ -66,7 +68,7 @@
 \thispagestyle{plain}
 
 \section*{Abstract}
-An emissions figure labelled 2024 may first appear after the last trading day of that year. Using it to construct a portfolio in January 2024 would give the model information it could not have had. This project implements a web application that preserves disclosure vintages, checks the trading sessions behind each return and applies the same eligibility rules to two long--short portfolios. A relative emissions penalty distinguishes the carbon-aware allocation from its traditional counterpart. The study examines European equities in Energy, Industrials and Pharmaceuticals over 2022--2025. The sample comprises 72 disclosure records for 13 issuers across 42 distinct company--years. The 31 closing observations permit a price-only comparison of two London listings. They yield no eligible annual return--emissions pairs and no evaluable holding periods. Separate experiments on artificial histories exercise the statistical, optimization and accounting procedures. They illustrate why a lower fitted carbon score alone says little about subsequent risk or the physical emissions of an issuer.
+Can a long--short portfolio lower its carbon exposure while preserving financial performance? The answer depends on which disclosures an investor could have observed at each decision date. This study links 254,792 price records for 151 European companies to a disclosure inventory covering 94 of them. Of 247 issuer--years with emissions, only 87 have a known publication date. Among 77 issuer--years reporting comparable figures under both Scope~2 methods, the market-based Scope~1 and 2 total was lower in 62, with a median difference of $-15.6\%$ across all pairs. Across 716 changes in local year-end prices, the annual median was $-11.42\%$ in 2022 and $+19.47\%$ in 2025. None of the 604 candidate issuer--years for 2022--2025 satisfies the joint review of prices, calendars and emissions boundaries. The evidence supports descriptive comparisons but leaves the relationship with returns and the financial effect of the penalty unresolved. Controlled simulations test the optimization and historical accounting procedures.
 
 \medskip\noindent\textbf{Keywords}\quad
 Portfolio optimization, greenhouse gas accounting, point-in-time data, long--short portfolios, walk-forward evaluation.
@@ -108,18 +110,29 @@ Scope~3 covers other indirect emissions along the value chain. Category coverage
 \label{sec:data}
 
 \subsection{Universe and evidence}
-The retrospective cohort contains four to five issuers per sector. A September 2026 STOXX Europe 600 factsheet lists Siemens~\cite{stoxx}. All 13 identifiers also appear in a \href{https://en.wikipedia.org/w/index.php?title=STOXX_Europe_600\&oldid=1388023549}{secondary list dated 30 October 2026} (Wikipedia contributors). Neither source establishes investability in 2022--2025. Both are excluded from model construction.
+The study selects 151 companies from a secondary snapshot of the STOXX Europe 600 dated 30 October 2026~\cite{universe}. The research groups include 25 Energy companies, 104 Industrials and 22 Pharmaceuticals. Industrials include four construction and building groups alongside industrial goods and services firms. Pharmaceuticals include diversified biopharmaceutical producers. The original classification and mapping rationale accompany the records.
+
+The snapshot supplies one observation per issuer. A September 2026 index factsheet also lists Siemens~\cite{stoxx}. These 152 observations establish neither membership dates nor investability during 2022--2025. The analysis treats the selection as a retrospective cohort.
 
 The security record associates a company with an International Securities Identification Number (ISIN), ticker, venue, quote currency and classification. A valid ISIN checksum is a useful transcription check, but the listing and share class still require independent confirmation. An ordinary share and its depositary receipt can differ in currency and conversion ratio. Even for a single listing, confusing pence with pounds introduces a factor of 100 into a price level.
 
-A source review distinguishes the right to inspect a document from permission to retain a dataset or distribute derived tables. Corporate records remain in private storage. The public evidence catalogue describes source identity, coverage and checksums. Where the required use could not be established, the proposed series remained outside the experiment.
+The source review distinguishes access to a document from permission to store data or distribute derived tables. Corporate records remain in private storage. The public evidence catalogue describes source identity, coverage and checksums. Where the required use could not be established, the proposed series remained outside the experiment.
+
+\subsection{Price sources and trading sessions}
+Paavum's daily feed~\cite{paavum} contributes 254,761 prices for 150 listings on 15 venues between 2 January 2020 and 21 December 2026. Individual spans vary. The import excludes Verisure because of currency uncertainty and rejects the Amsterdam series for Shell because the study tracks its London listing. Shell retains four issuer-sourced closes.
+
+The database also holds 31 issuer-sourced observations, including Shell's. The two sources overlap on 27 issuer--dates and agree within 0.0001 quotation units on 24. Two Novartis closes and one Siemens close differ. Keeping both versions yields 254,792 source records for 254,765 distinct issuer--dates. The year-end analysis uses the daily feed alone to avoid mixing sources within a ratio.
+
+The session audit uses \texttt{exchange\_calendars} version 4.13.4. All retained daily observations fall on exchange sessions, but 18 expected sessions are missing within the listing histories. The importer leaves the gaps open. The audit flags 21 absolute changes above 35\% in the provider-adjusted series. A large move warrants investigation because both market events and corporate actions can cause discontinuities.
+
+The database retains 210,714 vendor-adjusted observations across 125 listings. For 25 London series, the adjustment factors raise a pounds-versus-pence ambiguity. Only the closes in pence enter the database for those listings. For the other venues, a populated adjustment field alone cannot establish consistent dividend or split treatment.
 
 \subsection{Disclosure vintages}
 The Siemens 2024 sustainability report supplies two fiscal years of Scope~1 and market-based Scope~2 information~\cite{siemens}. The study assigns both years the release date of 5 December 2024. Its investor-relations material supplies selected Xetra closing observations~\cite{siemensprices}. Without a full adjustment and session history, those closes support inspection of the quoted levels only.
 
 The Novartis 2024 report presents three years of comparatives and two bases for Scope~2~\cite{novartis}. The importer stores six rows. They represent three issuer--years. Scope~1 appears in both rows for a given year and must be counted only once. The 2024 operational figures include estimates, which remain flagged. All three years belong to the 31 January 2025 release. Consequently, this vintage cannot inform an annual return window starting on 1 January 2025, even for its 2022 figures.
 
-The expansion draws on foreign issuers' public filings in the US Securities and Exchange Commission's EDGAR archive~\cite{edgar}, together with reports from DSV and Sandvik~\cite{dsv,sandvik}. The recorded date normally follows the filing or the dated release containing the figures. For example, Eni's full-year release contains direct emissions only in the selected table~\cite{eni}. Rentokil Initial supplies a location-based series~\cite{rentokil}. Neither record can be used to calculate the required market-based sum. In contrast, Shell and AstraZeneca present both Scope~2 bases in their selected annual tables~\cite{shell,azn}. Sandvik reports Scope~2 in CO$_2$ equivalents but explains that its 2024 factors cover only CO$_2$~\cite{sandvik}. A recorded basis and unit alone cannot establish compatibility.
+The filing sample draws on foreign issuers' public filings in the US Securities and Exchange Commission's EDGAR archive~\cite{edgar}, together with reports from DSV and Sandvik~\cite{dsv,sandvik}. The recorded date normally follows the filing or the dated release containing the figures. For example, Eni's full-year release contains direct emissions only in the selected table~\cite{eni}. Rentokil Initial supplies a location-based series~\cite{rentokil}. Neither record can be used to calculate the required market-based sum. In contrast, Shell and AstraZeneca present both Scope~2 bases in their selected annual tables~\cite{shell,azn}. Sandvik reports Scope~2 in CO$_2$ equivalents but explains that its 2024 factors cover only CO$_2$~\cite{sandvik}. A recorded basis and unit alone cannot establish compatibility.
 
 \begin{table}[t]
 \caption{Dates kept separate by the research protocol.}
@@ -138,12 +151,16 @@ Retrieval & When did the project obtain this particular version?\\
 \end{tabularx}
 \end{table}
 
+The filing sample supplies 72 records for 42 issuer--years. For each remaining issuer--year the import gives precedence, in order, to Herradi's SCI dataset~\cite{sci} (27 records), Corporate Emission Reports~\cite{nopperl} (6), the Open Sustainability Index~\cite{osi} (127) and Carbon3 Data Hub~\cite{carbonthree} (96). These sources contribute 27, 5, 77 and 96 additional issuer--years, respectively. Matching uses the group identity and linked document to exclude subsidiaries and namesakes. The source order keeps the two Scope~2 bases from one document together. A secondary transcription classified as reported carries no independent assurance.
+
+For example, Alfa Laval's 2023 sustainability notes contain a comparative figure for 2020~\cite{alfa}. The release on 28 March 2024 dates both observations. Neither can enter a decision in January 2024. The study leaves the publication date blank where no document date can be established. An API update gives no evidence of when the original inventory became public.
+
 \subsection{Validation and units}
 Each real import identifies a source version, retrieval time, permission reference and file digests. The importer validates keys, dates, numeric domains and units. An exact replay skips duplicates. A conflicting duplicate or invalid row rolls back the file. A later source version can retain a revision alongside the earlier observation. A checksum identifies the bytes read and supplies no independent evidence of historical publication.
 
-For emissions, conversion to \coeq{} multiplies kilograms by $10^{-3}$, kilotonnes by $10^3$ and megatonnes by $10^6$ when the source explicitly states CO$_2$ equivalence. The original observation and unit remain available. A missing scope propagates to any total requiring that scope. An isolated facility release, a value expressed only in CO$_2$ or an inventory with an unknown boundary cannot stand in for consolidated greenhouse gas emissions.
+For emissions, conversion to \coeq{} multiplies kilograms by $10^{-3}$, kilotonnes by $10^3$ and megatonnes by $10^6$ when the source explicitly states CO$_2$ equivalence. The original observation and unit remain available. A missing scope propagates to any total requiring that scope. An isolated facility release, a value expressed only in CO$_2$ or an inventory with an unknown boundary cannot stand in for consolidated greenhouse gas emissions. Eight Metso records retain their original CO$_2$ units because the source specifies CO$_2$ alone~\cite{metso}.
 
-The foreign exchange bundle contains 7,690 European Central Bank reference quotes for GBP, CHF, DKK, SEK and NOK in 2020--2025~\cite{ecb}. A quote $q_t$ is in foreign units per euro, so a value $P_t$ in the quoted currency converts to $P_t/q_t$ on the same date. The analytical protocols require a common currency and perform no automatic conversion. This avoids silently assigning an investor a currency exposure.
+The foreign exchange bundle contains 10,728 European Central Bank reference quotes for CHF, DKK, GBP, NOK, PLN and SEK from 2 January 2020 to 22 December 2026~\cite{ecb}. A quote $q_t$ is in foreign units per euro, so a value $P_t$ in the quoted currency converts to $P_t/q_t$ on the same date. A GBX quote first requires division by 100 to obtain pounds. The analytical protocols require a common currency and perform no automatic conversion. This avoids silently assigning an investor a currency exposure.
 
 \subsection{Returns and completeness}
 For adjacent reviewed sessions $t-1,t$, let $P_{it}>0$ denote the consistently adjusted price of asset $i$. The simple return $r_{it}$ and log return $\ell_{it}$ satisfy
@@ -183,7 +200,7 @@ For $n$ eligible pairs, suppress the company and year indices and define $u_j=x_
 \end{equation}
 Spearman's coefficient applies Equation~\eqref{eq:pearson} to ranks with average ranks for ties~\cite{scipy}. A large difference between the two coefficients can motivate inspection of extreme observations or nonlinear ordering. Constant or numerically degenerate inputs leave the coefficient undefined.
 
-Default screens require five pairs from five distinct companies and at least 60 verified daily returns per annual input, in addition to full window coverage. A descriptive panel requires at least three years. Each sector faces the same sample screens as the pooled cross-section. Four firms in a sector can therefore meet the lower end of the acquisition target and still leave its coefficient unavailable.
+Default screens require five pairs from five distinct companies and at least 60 verified daily returns per annual input, in addition to full window coverage. A descriptive panel requires at least three years. Each sector faces the same sample screens as the pooled cross-section. A sector with only four qualifying companies therefore has no reported coefficient.
 
 These screens are computational safeguards. They provide no assurance of statistical power. Repeated issuers, common market shocks and reused inventories can make observations dependent. The application withholds significance tests and reports eligibility counts, exclusions and descriptive coefficients where defined. No compatible revenue denominator has been established for an intensity measure.
 
@@ -262,7 +279,7 @@ Thus $C_2\le C_1$ up to numerical tolerance. This conclusion applies within a fi
 \subsection{Information and execution}
 The first evaluation session and the first session of each subsequent month or quarter are decision dates. A final observation marks the remaining holdings to market. For a decision at $d$, the rolling protocol estimates parameters from 126 prior returns by default. This requires 127 prices ending at the previous session. The expanding option retains the first training baseline and adds newly observed intervals.
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
 \centering
 \input{figures/timing}
 \caption{One decision interval. The close at $d$ sets the execution price. Training ends one session earlier. The portfolio earns returns over $(d,d']$ until the next rebalance or final valuation.}
@@ -272,6 +289,13 @@ The first evaluation session and the first session of each subsequent month or q
 A membership change must be effective by $d$ and published strictly before $d$. Classification follows the available historical record before sector filtering. A known identifier change or corporate action without verified price continuity blocks construction. Price-adjustment conventions and their availability also need review. A back-adjusted series downloaded today can contain information about an event that occurred after a simulated decision.
 
 The optimizer uses the eligible universe, emissions and financial estimates available before the trade. The execution convention assumes the target can be established exactly at the decision close. At the next rebalance the preceding portfolio earns the return through that close before replacement (Figure~\ref{fig:timing}). Every penalty shares the same schedule and eligibility set at each decision. A missing required holding price invalidates the comparison. Removing the affected asset after observing the gap would condition the sample on its subsequent survival.
+
+\begin{figure*}[t]
+\centering
+\input{figures/architecture}
+\caption{Flow of genuine records, research decisions and outputs. The interactive application and configured experiments call the same analytical services. A separate generator supplies artificial inputs directly to those services for numerical validation.}
+\label{fig:architecture}
+\end{figure*}
 
 \subsection{Signed accounting}
 Start with equity $V_0=1$. At a trade, target signed notionals are $n_{id}=V_dw_{id}$ and residual cash is $B_d=V_d-\sum_i n_{id}$. A negative notional is a liability. Cash already includes the proceeds of the short sale. Between trades the total-return units stay fixed, subject to the reviewed reinvestment convention. With zero interest,
@@ -295,13 +319,6 @@ Maximum drawdown is reported as a positive loss magnitude. Full turnover at a re
 \end{align}
 The sum includes entries, exits and initial establishment. It omits terminal liquidation. The carbon summary averages target scores over decision dates. A paired difference on the same date holds the ranking universe fixed, whereas a comparison across dates can also reflect changes in membership.
 
-\begin{figure*}[t]
-\centering
-\input{figures/architecture}
-\caption{Flow of genuine records, research decisions and outputs. The interactive application and configured experiments call the same analytical services. A separate generator supplies artificial inputs directly to those services for numerical validation.}
-\label{fig:architecture}
-\end{figure*}
-
 \section{System implementation}
 
 \subsection{Storage and service boundaries}
@@ -309,7 +326,7 @@ Figure~\ref{fig:architecture} follows a record from its source to the final disp
 
 Pydantic validates request parameters. FastAPI routes delegate to repositories and calculation services. Pandas groups financial periods, NumPy prepares the common return matrix and SciPy evaluates correlations. The historical service reuses the fitted optimizer at each decision. A separate accounting routine tracks subsequent equity, so the estimate used to choose a position cannot appear as that position's realized return.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \caption{Main HTTP resources under \texttt{/api}. Readiness checks precede comparisons.}
 \label{tab:api}
 \footnotesize
@@ -326,6 +343,21 @@ Resource & Responsibility\\
 \end{tabularx}
 \end{table}
 
+\begin{table*}[t]
+\caption{Coverage of the 151 companies by sector. Prices count source records. Adj.\ counts companies with at least one vendor adjustment. The last two columns require a known publication date. An issuer--year can contribute two Scope~2 records.}
+\label{tab:firms}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Stock prices} & \multicolumn{3}{c}{Emissions} & \multicolumn{2}{c}{Dated emissions}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Sector & Firms & Prices & Adj. & Firms & Records & Issuer--years & Firms & Issuer--years\\
+\midrule
+\CohortRows
+\bottomrule
+\end{tabular*}
+\end{table*}
+
 \subsection{Interactive workflow}
 The React and TypeScript application exposes six views through a persistent navigation rail or a compact menu. Overview and Data quality distinguish stored observations from eligible inputs. The Company explorer connects individual observations to their source and units. Statistical analysis exposes the reporting basis, annual window and exclusions behind a coefficient.
 
@@ -338,86 +370,120 @@ The command-line runner records parameters, random seeds, input fingerprints, so
 
 The real workflow keeps restricted outputs private. The public demonstration uses deterministic generators for the fitted portfolio and for the historical experiment. The small synthetic examples imported for interface testing have a separate purpose. None of these artificial records augments the genuine sample.
 
-\begin{table*}[t]
-\caption{Corporate disclosure coverage by issuer. Each linked name opens a representative source. The quote unit identifies the chosen listing. Years refer to accounting periods, and rows count separate inventory records. The last three columns count distinct years with a recorded value under the respective Scope~2 basis or for Scope~3. Zero means no such observation in the acquired records.}
-\label{tab:firms}
+\section{Corporate results}
+\label{sec:results}
+\subsection{Disclosure coverage}
+All 151 companies have a closing price. Of these, 94 have an emissions record and 27 have an inventory with a known publication date (Table~\ref{tab:firms}). Appendix~\ref{app:register} retains the 57 firms without inventories. Setting their emissions to zero would reward missing disclosure.
+
+The 328 emissions records describe 247 issuer--years. Of the 146 records with a publication date, several describe the same year under two Scope~2 methods. Counting the year once leaves 87 dated issuer--years. Industrials have the highest inventory coverage ($67/104$, or $64.4\%$) but the lowest share with a publication date ($14/104$, or $13.5\%$). The dated shares are $28.0\%$ in Energy and $27.3\%$ in Pharmaceuticals.
+
+\begin{table}[!htb]
+\caption{Disclosure inventory by fiscal year. M, L and U count market-based, location-based and unclassified records. U includes four missing Scope~2 values. Dated and S3 count firms with a publication date or a Scope~3 value, respectively.}
+\label{tab:inventory}
 \small
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
-Research sector & Issuer & Quote & Years & Rows & Market & Location & Scope 3\\
+Year & Rows & Firms & Dated & M & L & U & S3\\
 \midrule
-Energy & \href{https://www.sec.gov/Archives/edgar/data/313807/000031380724000008/bp-20231231.htm}{BP} & GBX & 2022--23 & 4 & 2 & 2 & 0\\
-& \href{https://www.sec.gov/Archives/edgar/data/1002242/000117494725000264/form6k-33689_eni.htm}{Eni} & EUR & 2022--25 & 4 & 0 & 0 & 0\\
-& \href{https://www.sec.gov/Archives/edgar/data/1140625/000114062525000062/exhibit154equinor2024ann.htm}{Equinor} & NOK & 2022--25 & 8 & 4 & 4 & 0\\
-& \href{https://www.sec.gov/Archives/edgar/data/1306965/000130696525000007/shel-20241231.htm}{Shell} & GBX & 2022--25 & 8 & 4 & 4 & 0\\
-& \href{https://www.sec.gov/Archives/edgar/data/879764/000110465925029751/tot-20241231xex15d1.htm}{TotalEnergies} & EUR & 2022--25 & 6 & 4 & 2 & 0\\
+\InventoryRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/real-coverage.pdf}
+\caption{Companies with a disclosure by fiscal year. The dated portion uses the release of the specific document supplying the figure, including comparative data.}
+\label{fig:coverage}
+\end{figure}
+
+Fiscal 2024 has the widest coverage, with 77 issuers, yet only 11 have a documented release date. For 2023 the corresponding counts are 59 and 27 (Figure~\ref{fig:coverage}). Most of the unclassified records also fall in 2024 (Table~\ref{tab:inventory}). The apparent peak in coverage therefore gives little guidance about which carbon scores an investor could have computed.
+
+\subsection{Availability on 1 January}
+Of the 167 market-based records, 163 supply both scopes in supported units for 60 firms. Of these records, 73 carry a publication date. Table~\ref{tab:availability} counts each company once if it has such a disclosure strictly before 1 January. This screen permits flagged estimates and tests timing independently of subsequent financial eligibility.
+
+\begin{table}[!htb]
+\caption{Issuers with prior Scope~1 and market-based Scope~2. E, I and P denote Energy, Industrials and Pharmaceuticals. Adj.\ counts the subset with any vendor-adjusted observation in the database, irrespective of the price window.}
+\label{tab:availability}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Return year & E & I & P & All & Adj.\\
 \midrule
-Industrials & \href{https://www.globenewswire.com/news-release/2025/02/04/3019988/0/en/dsv-1150-2024-annual-report.html}{DSV} & DKK & 2022--24 & 6 & 3 & 3 & 3\\
-& \href{https://www.sec.gov/Archives/edgar/data/930157/000110465925027955/tm251260d2_ex99-1.pdf}{Rentokil Initial} & GBX & 2022--24 & 3 & 0 & 3 & 0\\
-& \href{https://www.annualreport.sandvik/en/2024/_assets/downloads/entire-en-svk-ar24.pdf}{Sandvik} & SEK & 2022--25 & 8 & 4 & 4 & 2\\
-& \href{https://assets.new.siemens.com/siemens/assets/api/uuid:32a7154d-edba-47bc-8e9b-9761617ba774/sustainability-report.pdf}{Siemens} & EUR & 2023--24 & 2 & 2 & 0 & 0\\
+\CutoffRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The date screen first reaches five companies in each sector in 2025. Requiring even one vendor adjustment reduces the 21 candidates to 17, comprising four Energy, ten Industrials and three Pharmaceuticals firms. Eight trade in euros, six in Swedish kronor, two in Danish kroner and one in Norwegian kroner. A consistent investment currency and verified annual windows would impose further restrictions.
+
+\subsection{Sensitivity to the Scope 2 basis}
+Reporting both bases allows a comparison holding the issuer, fiscal year and Scope~1 amount fixed. Let $S$ denote Scope~1, $M$ market-based Scope~2 and $L$ location-based Scope~2. The percentage gap relative to the location-based total is
+\begin{equation}
+ D=100\left(\frac{S+M}{S+L}-1\right),\qquad S+L>0.
+ \label{eq:basis}
+\end{equation}
+Each pair comes from one source and methodology with the same disclosure reference and release date, including cases where both dates are unknown. This retrospective calculation requires no investment date. Four of the 81 dual-basis issuer--years report CO$_2$ alone and fall outside the \coeq{} comparison.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/real-basis.pdf}
+\caption{Percentage gap in the combined Scope~1 and 2 inventory. Bars group the 75 nonzero gaps into intervals of ten percentage points. Two observations have equal totals.}
+\label{fig:basis}
+\end{figure}
+
+\begin{table}[!htb]
+\caption{Market-based total relative to the location-based total. Each row recomputes Equation~\eqref{eq:basis} for a subset of the 77 pairs. The median is a percentage.}
+\label{tab:basis}\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Sample & $n$ & Lower & Equal & Higher & Median\\
 \midrule
-Pharmaceuticals & \href{https://www.sec.gov/Archives/edgar/data/901832/000110465925014750/azn-20241231xex15d4.htm}{AstraZeneca} & GBX & 2022--25 & 8 & 4 & 4 & 4\\
-& \href{https://www.sec.gov/Archives/edgar/data/1131399/000113139924000007/gsk-20231231.htm}{GSK} & GBX & 2022--23 & 4 & 2 & 2 & 0\\
-& \href{https://www.novartis.com/sites/novartis_com/files/novartis-integrated-report-2024.pdf}{Novartis} & CHF & 2022--24 & 6 & 3 & 3 & 3\\
-& \href{https://www.sec.gov/Archives/edgar/data/353278/000162828025003920/nvo-20241231_d2.htm}{Novo Nordisk} & DKK & 2023--25 & 5 & 3 & 2 & 3\\
+\BasisRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Across 26 companies, the market-based total is lower in 62 issuer--years and higher in 13. The median gap is $-15.6\%$, with the middle half between $-40.1\%$ and $-1.4\%$ (Figure~\ref{fig:basis}). Both methods describe the same operations. A negative gap measures an accounting difference and cannot establish a physical reduction.
+
+Some firms supply several years. Retaining only the latest paired year per firm gives 23 lower totals among 26 firms and a median of $-17.8\%$. Excluding the one pair containing estimates gives $-14.7\%$, while requiring a known release date gives $-19.1\%$ (Table~\ref{tab:basis}). These overlapping samples illustrate how the choice of observations affects the magnitude. Companies publishing both bases may differ systematically from other issuers.
+
+\begin{table*}[t]
+\caption{Year-end price changes in local quotation units (\%). Positive counts strictly positive changes. Q1 and Q3 are the 25th and 75th percentiles. The final columns give medians for the same 139 listings in all five years and for the 24 London listings in the three-year comparison. A dash indicates a year outside that comparison.}
+\label{tab:prices}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Year & Firms & Positive & Q1 & Median & Q3 & Fixed sample & London\\
 \midrule
-\multicolumn{4}{@{}l}{\textbf{Total across the retrospective cohort}} & 72 & 35 & 33 & 15\\
+\EndpointRows
 \bottomrule
 \end{tabular*}
 \end{table*}
 
-\section{Corporate results}
-\label{sec:results}
-\subsection{Coverage audit}
-The retrospective sample contains 13 issuers and 42 distinct company--years. Table~\ref{tab:firms} separates the 72 recorded rows from the years covered by each measure. All 42 company--years include a Scope~1 figure. Of these, 35 have market-based Scope~2, 33 have location-based Scope~2 and 15 contain Scope~3. An absent value describes the collection, since additional reports may contain information outside the selected source tables.
+\subsection{Year-end price changes}
+For each listing, let $Q_{iy}$ be its close on the final scheduled session of year $y$ at its exchange. The descriptive change is $100(Q_{iy}/Q_{i,y-1}-1)$ in percent. Both endpoints must come from the same feed, listing and quotation unit. The first baseline is December 2020. The sample ends in December 2025 because 2026 lacks a final close at the observation date. There are 716 comparisons across 147 listings. This calculation adds no dividends, applies no currency conversion and relies on the provider's closing field. Corporate actions can affect these ratios.
 
-\begin{table}[htbp]
-\caption{Issuers with a published Scope~1 and market-based Scope~2 record strictly before 1 January. Counts include flagged estimates and apply no financial, historical universe or boundary review.}
-\label{tab:availability}
-\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule
-Sector & 2022 & 2023 & 2024 & 2025\\
-\midrule
-Energy & 0 & 0 & 4 & 4\\
-Industrials & 0 & 0 & 1 & 2\\
-Pharmaceuticals & 0 & 0 & 2 & 3\\
-\midrule
-Total & 0 & 0 & 7 & 9\\
-\bottomrule
-\end{tabular*}
-\end{table}
+Only 55 of 141 prices rose in 2022, when the cross-sectional median was $-11.42\%$. In 2025, 107 of 147 rose and the median reached $+19.47\%$. Holding the 139 listings with all five changes fixed preserves the sign in every year. The 2025 median falls to $+16.74\%$ under this restriction (Table~\ref{tab:prices}). This check controls the changing composition of the observed sample but retains survivorship bias.
 
-The difference between publication and reporting year is material. Table~\ref{tab:availability} counts each company once if any qualifying record had been published by the relevant cutoff. At the start of 2024, only seven issuers meet the date and scope screen. At the start of 2025, the count reaches nine. Even if all price histories were complete, no sector could reach five firms at either cutoff with these disclosures.
+Sector medians vary (Figure~\ref{fig:pricechange}). In 2022 Energy rose by $11.95\%$ at the median and Pharmaceuticals by $2.82\%$, while Industrials fell by $16.19\%$. In 2025, the median change was $18.83\%$ in Energy, $16.40\%$ in Industrials and $23.56\%$ in Pharmaceuticals. Industrials account for 104 of the 151 companies, so the pooled distribution gives that sector considerable weight.
 
-\subsection{Financial coverage}
-The collection contains 31 dated equity closes for seven issuers. The industrial observations comprise seven Siemens closes, one DSV close and two Rentokil Initial closes~\cite{siemensprices,dsv,rentokil}. The remaining 21 observations come from public filings by Shell, AstraZeneca, Novartis and GSK. None has a documented total-return adjustment.
+The research runner restricts the comparison to London listings with the exact XLON venue code and four December closes from 2022 to 2025 in pence. Shell lacks that series and Rentokil uses an older venue label. All 72 changes for these 24 listings agree with the corresponding observations in the broader study. They enter the 716 comparisons only once.
 
-Two London listings have consecutive year-end closing observations. Shell's remuneration disclosures identify the final market dates as 30 December 2022, 29 December 2023 and 31 December in 2024 and 2025~\cite{shellprices}. AstraZeneca's year-end ordinary share quotes were matched to the same exchange dates~\cite{aznprices}. After expressing sterling prices consistently in pence, the proportional price change between successive endpoints is $Q_y/Q_{y-1}-1$, where $Q_y$ denotes the raw closing quote at year end.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{figures/real-prices.pdf}
+\caption{Within-sector distributions of local closing-price changes. Each dot marks the median and each horizontal interval spans the middle 50\% of firms. The three panels use one scale. Each eligible listing has equal weight. The calculations use exchange-specific year-end dates and Paavum closes~\cite{paavum}.}
+\label{fig:pricechange}
+\end{figure*}
 
-\begin{table}[htbp]
-\caption{Observed changes between London year-end closes. The calculation uses unadjusted ordinary share prices and includes no dividend reinvestment.}
-\label{tab:prices}
-\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule
-Issuer & 2023 & 2024 & 2025\\
-\midrule
-Shell & $+10.576\%$ & $-3.733\%$ & $+10.662\%$\\
-AstraZeneca & $-5.509\%$ & $-1.245\%$ & $+31.735\%$\\
-\bottomrule
-\end{tabular*}
-\end{table}
+\subsection{Research findings}
+\textbf{RQ1.} The application reports 14,208 daily matches using provisional weekday rules. These matches can reuse an inventory across many dates. The annual protocol considers $151\times4=604$ issuer--years for 2022--2025. The run excludes all 604 because its configuration lacks a joint review of trading sessions, price adjustments and emissions boundaries. The annual sample contains zero eligible pairs. Pearson and Spearman coefficients are undefined, including within sectors. The distributions alone cannot identify a relationship with returns.
 
-The two price changes differ in sign in 2023, are both negative in 2024 and are both positive in 2025 (Table~\ref{tab:prices}). This is a description of two securities. The price endpoints do not establish total returns, the intervening daily path or the depth of a drawdown. They are excluded from correlations, covariance estimation and historical evaluation.
+\textbf{RQ2.} The study requires at least four securities and the optimizer permits at most 40. No reviewed subset supplies both the common return matrix and comparable carbon ranks. Equation~\eqref{eq:objective} constrains how the optimal score responds to a penalty, but its effect on fitted risk, returns and weights cannot be estimated for this sample.
 
-\subsection{Research questions}
-\textbf{RQ1.} The 2022--2025 panel has no eligible pairs after financial and methodological review. There is no empirical Pearson or Spearman coefficient to interpret and no return comparison by sector. Pooling dates or companies with unreviewed histories cannot repair this absence. The source coverage itself is informative about availability, publication lag and methodological differences.
-
-\textbf{RQ2.} The sample lacks a fully reviewed return matrix matched to comparable reported inventories. Neither strategy has genuine fitted weights, expected returns or an estimated risk difference. The restriction on $C$ derived from Equation~\eqref{eq:objective} describes how optimal solutions must relate if the inputs exist. It supplies no estimate of the size of that effect for the issuers in this sample.
-
-\textbf{RQ3.} No holding period in the corporate sample met the evaluation criteria. A later selection of surviving firms cannot supply the unavailable historical universe or price-adjustment evidence. Real cumulative returns, annualized volatility, drawdown and turnover therefore remain unavailable. Appendix~\ref{app:synthetic} examines the corresponding calculations under controlled artificial inputs.
+\textbf{RQ3.} The historical evaluation schedules zero eligible holding periods. Neither realized portfolio returns nor differences in drawdown or turnover can be estimated. Appendix~\ref{app:synthetic} tests the calculations with controlled artificial inputs.
 
 \section{Discussion and limitations}
 \subsection{What the comparison can identify}
@@ -436,9 +502,9 @@ An annual comparison requires consistently adjusted prices, exchange calendars a
 A comparison across sectors requires common rules for defining emissions boundaries and historical membership. The analysis requires at least five eligible firms per sector. This minimum alone cannot establish statistical power or account for dependence across firms and years. Selecting $\lambda$ on the same returns used to evaluate it would overstate performance. A valid test of a tuned penalty requires a separate evaluation interval.
 
 \section{Conclusion}
-The platform connects source inspection, annual pairing, constrained long--short allocation and subsequent signed-equity accounting. Its main methodological contribution is to carry a record's availability through all three research questions. The same disclosure can be valid for an issuer's historical profile and unavailable to a portfolio formed before the report appeared.
+The platform links financial observations to the disclosures available on a decision date. The distinction matters in practice. Of 151 firms, 94 have some emissions data, but only 21 have a dated Scope~1 and market-based Scope~2 total before 2025. For the 77 matched issuer--years, the median gap between market-based and location-based totals is $-15.6\%$.
 
-By 1 January 2025, nine of the 13 issuers had published both Scope~1 and market-based Scope~2 figures. No sector met the five-firm threshold. The available prices supported six year-end comparisons, but the sample could establish neither a sector-level correlation nor a historical performance difference between the strategies. The synthetic experiments demonstrate how the penalty changes allocations under controlled conditions.
+The 716 price comparisons show variation across years and sectors. They cannot establish whether a lower portfolio carbon score preserves investment performance. That question requires reviewed return histories and comparable inventories for the same securities. The software makes each exclusion explicit and tests the optimization and accounting separately under controlled conditions.
 
 \begin{otherlanguage}{ngerman}
 \section*{Zusammenfassung}
@@ -446,7 +512,10 @@ Diese Arbeit untersucht, wie sich die Treibhausgasemissionen europäischer Unter
 
 Das Optimierungsmodell vergleicht zwei Portfolios unter denselben finanziellen Annahmen. Ein zusätzlicher Strafterm gewichtet die relativen Emissionsränge der Long-Positionen. Leerverkäufe gleichen dabei keine Emissionen aus. Ein niedrigerer Rangwert belegt daher keine tatsächliche Emissionsminderung.
 
-Für den Zeitraum 2022 bis 2025 fehlen hinreichend geprüfte, um Kapitalmaßnahmen und Dividenden bereinigte Kursreihen. Die Stichprobe erlaubt daher weder belastbare Aussagen über Korrelationen noch einen historischen Renditevergleich der beiden Strategien. Getrennte Versuche mit künstlich erzeugten Daten prüfen die Berechnungen und die zeitliche Zuordnung der Informationen.
+Die 151 Unternehmen der Stichprobe weisen insgesamt 254\,792 Kursbeobachtungen auf. Für 94 Unternehmen liegen Emissionsdaten vor. Von 247 Unternehmensjahren haben 87 ein belegtes Veröffentlichungsdatum. Bei 62 von 77 vergleichbaren Wertepaaren war die Summe aus Scope~1 und Scope~2 nach der marktbasierten Methode niedriger als nach der standortbasierten Methode. Die mediane Abweichung betrug $-15{,}6\,\%$.
+
+Die 716 Kursveränderungen zwischen Jahresschlusskursen zeigen deutliche Unterschiede zwischen Jahren und Branchen. Für 2022 bis 2025 erfüllt keines der 604 möglichen Unternehmensjahre alle Prüfkriterien. Eine Korrelation mit den Emissionen und ein Renditevergleich der Portfolios lassen sich daher nicht bestimmen. Getrennte Versuche mit künstlich erzeugten Daten prüfen die Berechnungen.
+
 \end{otherlanguage}
 
 \section*{Use of AI tools}
@@ -460,19 +529,19 @@ All numerical results in this appendix use artificial companies. They concern im
 \subsection{Annual observations}
 The 2024 cross-section has eight fictional companies. Its latest eligible disclosures concern 2022 and were published on 3 April 2023 in the simulated record. The next vintage becomes available on 15 July 2024, too late to enter this annual calculation.
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/synthetic-pairs.pdf}
 \caption{Artificial company--year pairs. Each marker represents one company. The horizontal axis uses kilotonnes of CO$_2$ equivalent and market-based Scope~2.}
 \label{fig:pairs}
 \end{figure}
 
-Figure~\ref{fig:pairs} yields Pearson $\hat\rho_P=0.6575$ and Spearman $\hat\rho_S=0.5714$. Energy and Industrials each contribute three firms and Pharmaceuticals contributes two. No sector reaches the five-company threshold. The fixed cohort in this cross-section differs from the dated membership process in the historical exercise. These coefficients do not estimate a relationship among real firms.
+The synthetic sample in Figure~\ref{fig:pairs} yields Pearson $\hat\rho_P=0.6575$ and Spearman $\hat\rho_S=0.5714$. Energy and Industrials each contribute three firms and Pharmaceuticals contributes two. No sector reaches the five-company threshold. The fixed cohort in this cross-section differs from the dated membership process in the historical exercise. These coefficients do not estimate a relationship among real firms.
 
 \subsection{A fitted comparison}
 The separate optimization sample contains 260 common return intervals between 2 January and 31 December 2024. The formation date is 2 January 2025. All five fits use $\gamma=3$, $b=0.25$, $g_L=g_S=0.5$ and $\alpha=0.05$. Clarabel returned optimal status at each grid point (Table~\ref{tab:fit}).
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \caption{Synthetic in-sample sensitivity. The return is an annualized arithmetic estimate. Volatility is annualized and the long-book score is unitless.}
 \label{tab:fit}
 \small
@@ -491,7 +560,7 @@ $\lambda$ & Return & Volatility & $C(\mathbf w)$\\
 
 At $\lambda=0.1$, the score falls by 0.1148 relative to the baseline. Estimated annual return falls by 1.56 percentage points and volatility falls by 1.28 percentage points. At $\lambda=0.25$, volatility rises relative to the preceding fit even as the score continues to fall. This illustrates the limit of the monotonicity result.
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/synthetic-weights.pdf}
 \caption{Signed weights for eight artificial securities. The first four are long candidates. Candidate 05 receives a weight indistinguishable from zero at this scale.}
@@ -503,7 +572,7 @@ The largest position change in Figure~\ref{fig:weights} concerns Company~01, who
 \subsection{Walk-forward comparison}
 The historical demonstration runs from 2 January 2024 through 31 December 2025. There are 24 monthly decisions, each based on 126 training returns, followed in total by 521 daily returns. The first training window ends on 1 January 2024 in the simulated calendar. Security~08 enters in July 2024 and Security~07 exits in July 2025. The July 2024 disclosure first enters the August decision.
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \caption{Synthetic outcomes after formation. Turnover is full traded notional relative to equity, summed across decisions. The score is a mean of target values.}
 \label{tab:walk}
 \small
@@ -522,7 +591,7 @@ Mean target score & 0.2689 & 0.2539\\
 \end{tabular*}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/synthetic-history.pdf}
 \caption{Artificial subsequent equity from a starting value of one and drawdown from each strategy's own running peak. Both paths assume zero trading and financing costs.}
@@ -535,7 +604,9 @@ The historical grid also includes $\lambda=0.05$ and $0.25$. Their cumulative re
 
 \section{Reproduction notes}
 \label{app:repro}
-The public demonstration uses the file \sourcepath{synthetic.json} in the configuration directory. Run the following command at the project root after installing the Python research dependencies. Use a new directory for every repetition.
+The corporate run uses \sourcepath{december-expansion.json} in \sourcepath{research/configs}. Two runs verified the same 16 source manifests and returned identical hashes for 27 data products. The separate calendar audit supplies the full price panel. The research run supplies the London subset, annual exclusions and disclosure cutoffs. With access to the authorized inputs, the command \sourcepath{python scripts/build_report_data.py} regenerates the corporate tables, figures and issuer register. Adding \sourcepath{--check} compares the regenerated files with the published assets.
+
+The public example uses \sourcepath{synthetic.json} in the configuration directory. Run the following command at the project root after installing the Python research dependencies. Use a new directory for every repetition.
 \begin{flushleft}
 \footnotesize\ttfamily
 python scripts/run\_research.py \textbackslash\\
@@ -548,7 +619,8 @@ A reviewer can trace Figure~\ref{fig:pairs} to the company--year pairs, Figure~\
 
 Tests verify the sign of a short loss and the treatment of future prices, late disclosures and missing holding observations. The latter must stop the comparison rather than select survivors. The public report can be recompiled with Tectonic and the checked-in figures by running \sourcepath{python scripts/build_report_pdf.py}. The repository's validation record documents the test execution, browser checks, commands and environment. These checks assess the implementation. A genuine replication also requires authorized source bundles, original trading calendars and independent review of inventory boundaries and historical inclusion.
 
-\IfFileExists{\jobname.bbl}{\balance}{}
+
+% References follow the reproduction notes.
 {\small\raggedright
 \bibliographystyle{unsrt}
 \bibliography{references}
@@ -558,17 +630,17 @@ Tests verify the sign of a short loss and the treatment of future prices, late d
 \captionsetup{hypcap=false}
 \section{Application walkthrough}
 \label{app:ui}
-\noindent\textit{Coverage and provenance.} These desktop captures show the running application. Only aggregate counts and public ECB rates appear from the genuine dataset. The remaining views illustrate the workflow with labelled artificial inputs.
+\noindent\textit{Coverage and provenance.} These desktop captures show the running application. The first two screens show the 151 companies, source coverage and public ECB rates. The following pages illustrate the workflow with labelled artificial inputs.
 
 \begin{center}
-  \screensource{overview}
+  \screensource{overview-151}
   \captionof{figure}{Overview. The exchange-rate series describes reference data availability. The research checks separately report the number of eligible pairs and portfolio inputs.}
   \label{fig:overview}
 \end{center}
 \vfill
 \begin{center}
-  \screensource{quality}
-  \captionof{figure}{Data quality. The synthetic CSV sample illustrates the distinction between an absent observation and a missing scope within an existing row.}
+  \screensource{quality-151}
+  \captionof{figure}{Data quality. The 14,208 daily matches describe provisional overlap. The annual study applies the calendar, adjustment and inventory checks in Section~\ref{sec:results}.}
   \label{fig:quality}
 \end{center}
 
@@ -603,4 +675,18 @@ Tests verify the sign of a short loss and the treatment of future prices, late d
   \captionof{figure}{Historical evaluation. The artificial walk-forward comparison tracks positions formed using earlier information. Its zero-cost returns describe the simulated holding periods.}
   \label{fig:evaluation}
 \end{center}
+\clearpage
+\section{Issuer coverage register}
+\label{app:register}
+\newcommand{\datedcell}{\textcolor{teal}{\textbf{D}}}
+\newcommand{\undatedcell}{\textcolor{ochre}{\textbf{U}}}
+\newcommand{\emptycell}{\textcolor{gray}{\textperiodcentered}}
+\newcommand{\registerpage}[1]{%
+\ifnum#1=2\relax\newpage\noindent{\Large\bfseries Issuer coverage register (continued)}\par\medskip\fi
+\noindent\small Each row describes one listing. S denotes the research sector (E Energy, I Industrials, P Pharmaceuticals). Prices count source observations. An asterisk marks listings without a vendor-adjusted field. Columns 20--25 refer to fiscal years 2020--2025.\par\smallskip
+\noindent\datedcell\enspace Publication date known \hfill\undatedcell\enspace Publication date unknown \hfill\emptycell\enspace No inventory in the sample\par\medskip
+\begingroup\sffamily\fontsize{8}{10.6}\selectfont\setlength{\tabcolsep}{1.1pt}\renewcommand{\arraystretch}{1.32}\noindent\ignorespaces}
+\input{figures/issuer-index}
+\medskip\noindent\small Issuer names and groupings adapted from Wikipedia contributors~\cite{universe} under CC BY-SA 4.0. Coverage counts use the price and disclosure sources in Section~\ref{sec:data}. A dated record may still fail the unit, scope or publication cutoff for a particular decision.
+
 \end{document}

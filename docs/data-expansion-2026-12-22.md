@@ -1,6 +1,6 @@
 # Real data expansion · 22 December 2026
 
-The expanded local PostgreSQL database supports issuer-level price charts, emissions histories, publication-date checks and descriptive year-end comparisons. The [research configuration](../research/configs/december-expansion.json) and local data use the same source versions. The paper, presentation and [original acquisition ledger](final-data-acquisition.md) retain the 13 December snapshot.
+The expanded local PostgreSQL database supports issuer-level price charts, emissions histories, publication-date checks and descriptive year-end comparisons. The [research configuration](../research/configs/december-expansion.json) and local data use the same source versions. The [paper](../reports/final-report.pdf) uses this dataset for Section 8 and Appendix D. The presentation and [original acquisition ledger](final-data-acquisition.md) retain the 13 December snapshot.
 
 ## Coverage
 

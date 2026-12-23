@@ -42,10 +42,12 @@ This unauthenticated demo binds to localhost. Compose uses `carbon-demo` as the 
 **22 December 2026 · [Private data expansion](docs/data-expansion-2026-12-22.md)**
 The local database covers 151 issuers, 254,792 price records, 328 emissions records across 247 issuer-years and 10,728 ECB rates. The new [study configuration](research/configs/december-expansion.json) yields 72 year-end price changes across 24 London listings. Adjustment methods and carbon comparability still need review. The study has no eligible annual correlation pairs or real backtest.
 
-**13 December 2026 · Archived study**
-The [paper](reports/final-report.tex), presentation and screenshot below describe the earlier 13-issuer sample with 42 issuer-years, 72 emissions records and 31 sparse closes. Their results and figures predate the expansion.
+The [paper](reports/final-report.pdf) covers all 151 companies in Appendix D. Section 8 reports 716 local closing-price changes, including the 72 London comparisons, and compares Scope 2 accounting methods for 77 issuer-years. [Build and verification](docs/report-validation.md) describe the inputs and checks.
 
-![Overview with the private cohort's aggregate counts and public ECB history](reports/figures/ui/overview.png)
+**13 December 2026 · Archived study**
+The presentation and [original acquisition ledger](docs/final-data-acquisition.md) describe the earlier 13-issuer sample.
+
+![Overview showing the 151-company cohort and ECB exchange rates](reports/figures/ui/overview-151.png)
 
 ## Experiments and development
 
@@ -91,7 +93,7 @@ Install [Tectonic](https://tectonic-typesetting.github.io/) on PATH. The first c
 
 ```sh
 python3 scripts/build_report_pdf.py
-SOURCE_DATE_EPOCH=1797120000 python scripts/build_report_pdf.py --refresh-plots
+SOURCE_DATE_EPOCH=1797897600 python scripts/build_report_pdf.py --refresh-plots
 ```
 
 - [LaTeX](reports/final-report.tex), [BibTeX](reports/references.bib), [figures](reports/figures/), [build and authorship notes](docs/report-validation.md), [presentation guide](PRESENTATION_README.md).

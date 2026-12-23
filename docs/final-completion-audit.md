@@ -13,6 +13,6 @@ The [reference review](report-validation.md) records the Summer paper, Winter de
 | Strategy comparison | Matched inputs and constraints, position and sector tables | No genuine weights |
 | Application | [Six views, two themes, responsive workflows](browser-validation.md) | Local development, no production deployment |
 | Historical evaluation | [Training, temporal checks, drift and signed P&L](historical-evaluation.md) | 24 artificial periods, zero genuine periods |
-| Academic documentation | [Final report](../reports/final-report.pdf), [editable source](../reports/final-report.tex), [presentation](../reports/presentation-outline.md) and [demo](../reports/demo-script.md) | The paper reports the 13 December study. Appendix A isolates the synthetic experiments. |
+| Academic documentation | [Final report](../reports/final-report.pdf), [editable source](../reports/final-report.tex), [presentation](../reports/presentation-outline.md) and [demo](../reports/demo-script.md) | The [updated paper](report-validation.md) uses the 22 December data. This audit covers 13 December. Appendix A isolates the synthetic experiments. |
 
 The priority is an authorized adjusted-price export and a contemporaneous universe with verified disclosure vintages. [Remaining acquisition steps](final-data-acquisition.md#reproduce-or-extend) describe the necessary evidence.
