@@ -306,10 +306,13 @@ def annual_table(c, e, market, paired, p, london, out):
     )
     balanced = p[p.groupby("isin").year.transform("size") == 5]
     check(balanced["isin"].nunique() == 139, "Balanced cohort changed")
+
+    def value(x):
+        return f"${x:+.2f}$" if pd.notna(x) else r"\textemdash"
+
     price = []
     for y, g in p.groupby("year"):
         v = g.pct
-        value = lambda x: f"${x:+.2f}$" if pd.notna(x) else r"\textemdash"
         price.append(
             row(
                 y,
